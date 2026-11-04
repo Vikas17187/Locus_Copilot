@@ -1,0 +1,132 @@
+{
+  "dataset_size": 916,
+  "cross_validation_benchmark": {
+    "Baseline Ridge Regression": {
+      "cv_r2": 0.8193,
+      "cv_mae": 7.65,
+      "cv_mape": 13.02,
+      "cv_rmse": 11.1
+    },
+    "Random Forest Regressor": {
+      "cv_r2": 0.9109,
+      "cv_mae": 4.54,
+      "cv_mape": 6.89,
+      "cv_rmse": 7.77
+    },
+    "Extra Trees Regressor": {
+      "cv_r2": 0.9109,
+      "cv_mae": 4.51,
+      "cv_mape": 6.74,
+      "cv_rmse": 7.77
+    },
+    "HistGradientBoosting Regressor": {
+      "cv_r2": 0.914,
+      "cv_mae": 4.16,
+      "cv_mape": 6.38,
+      "cv_rmse": 7.5
+    }
+  },
+  "selected_best_model": "HistGradientBoosting Regressor",
+  "holdout_test_metrics": {
+    "r2_score": 0.8785,
+    "mae_inr": 4.58,
+    "rmse_inr": 8.24,
+    "mape_percent": 6.99
+  },
+  "top_features": {
+    "dist_to_tnagar": 0.3913,
+    "dist_to_guindy_omr": 0.2516,
+    "lon": 0.0815,
+    "dist_to_airport": 0.0441,
+    "transit_stops": 0.0298,
+    "lat": 0.0121,
+    "bus_stops": 0.0045,
+    "poi_count": 0.004,
+    "dist_to_nungambakkam": 0.0039,
+    "dist_to_parrys_cbd": 0.0028
+  },
+  "sample_undervalued": [
+    {
+      "name": "Near Kilpauk",
+      "actual_rent": 58.41,
+      "predicted_fair_rent": 83.1,
+      "arbitrage_pct": 29.7,
+      "poi_count": 268,
+      "transit_stops": 2
+    },
+    {
+      "name": "Near Nerkundram",
+      "actual_rent": 67.47,
+      "predicted_fair_rent": 92.8,
+      "arbitrage_pct": 27.3,
+      "poi_count": 267,
+      "transit_stops": 4
+    },
+    {
+      "name": "Near Kandanchavadi",
+      "actual_rent": 50.17651366834052,
+      "predicted_fair_rent": 67.4,
+      "arbitrage_pct": 25.6,
+      "poi_count": 20,
+      "transit_stops": 0
+    },
+    {
+      "name": "Near Nolambur",
+      "actual_rent": 55.28238347774415,
+      "predicted_fair_rent": 69.8,
+      "arbitrage_pct": 20.8,
+      "poi_count": 396,
+      "transit_stops": 0
+    },
+    {
+      "name": "Shenoy Nagar",
+      "actual_rent": 82.0,
+      "predicted_fair_rent": 102.9,
+      "arbitrage_pct": 20.3,
+      "poi_count": 335,
+      "transit_stops": 0
+    }
+  ],
+  "sample_overvalued": [
+    {
+      "name": "Nungambakkam",
+      "actual_rent": 156.25,
+      "predicted_fair_rent": 91.4,
+      "arbitrage_pct": -71.0,
+      "poi_count": 814,
+      "transit_stops": 5
+    },
+    {
+      "name": "Near Alapakkam",
+      "actual_rent": 65.37951237720534,
+      "predicted_fair_rent": 46.5,
+      "arbitrage_pct": -40.6,
+      "poi_count": 39,
+      "transit_stops": 0
+    },
+    {
+      "name": "Near George Town",
+      "actual_rent": 88.42,
+      "predicted_fair_rent": 66.7,
+      "arbitrage_pct": -32.6,
+      "poi_count": 780,
+      "transit_stops": 2
+    },
+    {
+      "name": "Near Alapakkam",
+      "actual_rent": 67.30078752547509,
+      "predicted_fair_rent": 51.9,
+      "arbitrage_pct": -29.7,
+      "poi_count": 152,
+      "transit_stops": 0
+    },
+    {
+      "name": "Lattice Bridge Road",
+      "actual_rent": 105.0,
+      "predicted_fair_rent": 82.3,
+      "arbitrage_pct": -27.6,
+      "poi_count": 650,
+      "transit_stops": 0
+    }
+  ]
+}

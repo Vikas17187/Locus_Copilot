@@ -6,9 +6,17 @@ Score = sum(weight_i * normalized_value_i)
 """
 
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional
 import json
 import math
+
+try:
+    from .hedonic_model import hedonic_predictor
+except ImportError:
+    try:
+        from hedonic_model import hedonic_predictor
+    except ImportError:
+        hedonic_predictor = None
 
 
 BUSINESS_TYPES = ["medical", "restaurant", "laptop", "mobile", "automobile", "stationery"]
@@ -307,6 +315,10 @@ class ScoringEngine:
                 "accessibility": weights.get("accessibility", 0) * locality.get("accessibility_normalized", 0),
             }
 
+            pred_fair_rent, rent_arb_pct, arb_verdict = None, None, "UNAVAILABLE"
+            if hedonic_predictor and hedonic_predictor.is_available:
+                pred_fair_rent, rent_arb_pct, arb_verdict = hedonic_predictor.predict_fair_rent(locality)
+
             nearby.append(
                 {
                     "id": locality_id,
@@ -320,6 +332,9 @@ class ScoringEngine:
                     "score_percent": round(score * 100, 1),
                     "breakdown": breakdown,
                     "distance_km": round(dist_km, 2),
+                    "ml_fair_rent": pred_fair_rent,
+                    "rent_arbitrage_pct": rent_arb_pct,
+                    "arbitrage_verdict": arb_verdict,
                     "features": {
                         "poi_count": locality.get("poi_count", 0),
                         "transit_stops": locality.get("transit_stops", 0),

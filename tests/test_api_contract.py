@@ -198,3 +198,38 @@ def test_ml_clusters_map():
     assert "cluster_name" in first
     assert "cluster_color" in first
 
+
+def test_hedonic_rent_prediction_contract():
+    # 1. Test /api/analyze includes ML fair rent & arbitrage
+    analyze_payload = {
+        "reference_lat": 13.0062,
+        "reference_lon": 80.2433,
+        "search_radius_km": 5.0,
+        "weights": {"rent": 0.25, "crowd": 0.25, "competition": 0.25, "accessibility": 0.25},
+        "business_type": "restaurant",
+        "limit": 3,
+    }
+    res = request("POST", "/api/analyze", payload=analyze_payload)
+    assert res.status_code == 200
+    data = res.json()
+    assert data.get("success") is True
+    results = data.get("results", [])
+    assert len(results) > 0
+    top = results[0]
+    assert "ml_fair_rent" in top
+    assert "rent_arbitrage_pct" in top
+    assert "arbitrage_verdict" in top
+    if top["ml_fair_rent"] is not None:
+        assert isinstance(top["ml_fair_rent"], (int, float))
+
+    # 2. Test /api/ml/predict-rent/{locality_id}
+    loc_id = top["id"]
+    pred_res = request("GET", f"/api/ml/predict-rent/{loc_id}")
+    assert pred_res.status_code == 200
+    pred_data = pred_res.json()
+    assert pred_data.get("success") is True
+    assert "ml_fair_rent" in pred_data
+    assert "arbitrage_pct" in pred_data
+    assert "arbitrage_verdict" in pred_data
+
+

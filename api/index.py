@@ -29,6 +29,7 @@ try:
     from .ml_engine import MLEngine
     from .google_maps import fetch_live_competitors_and_footfall
     from .ai_memo import generate_due_diligence_memo
+    from .hedonic_model import hedonic_predictor
 except ImportError:
     from scoring_engine import ScoringEngine, load_localities
     from database import (
@@ -42,6 +43,7 @@ except ImportError:
     from ml_engine import MLEngine
     from google_maps import fetch_live_competitors_and_footfall
     from ai_memo import generate_due_diligence_memo
+    from hedonic_model import hedonic_predictor
 
 
 # ============================================================================
@@ -169,6 +171,9 @@ class LocationScore(BaseModel):
     distance_km: float
     features: Dict
     constraint_details: Dict = {}
+    ml_fair_rent: Optional[float] = None
+    rent_arbitrage_pct: Optional[float] = None
+    arbitrage_verdict: Optional[str] = None
 
 
 class AnalyzeResponse(BaseModel):
@@ -245,6 +250,8 @@ class DueDiligenceRequest(BaseModel):
     cluster_info: Optional[Dict[str, Any]] = None
     features: Optional[Dict[str, Any]] = None
     google_intel: Optional[Dict[str, Any]] = None
+    ml_fair_rent: Optional[float] = None
+    rent_arbitrage_pct: Optional[float] = None
 
 
 class ContactRequest(BaseModel):
@@ -771,11 +778,45 @@ async def get_due_diligence_report(req: DueDiligenceRequest):
             cluster_info=req.cluster_info,
             features=req.features,
             google_intel=req.google_intel,
-            radius_km=req.radius_km
+            radius_km=req.radius_km,
+            ml_fair_rent=req.ml_fair_rent,
+            rent_arbitrage_pct=req.rent_arbitrage_pct,
         )
         return {"success": True, "memo": memo}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/ml/predict-rent/{locality_id}", tags=["ML"])
+async def predict_locality_rent(locality_id: str):
+    """Predict intrinsic fair commercial rent and arbitrage using the trained ML model."""
+    loc = localities_data.get("localities", {}).get(locality_id)
+    if not loc:
+        # Search by name if ID didn't match directly
+        for k, v in localities_data.get("localities", {}).items():
+            if (v.get("locality_name") or v.get("name") or "").lower() == locality_id.lower():
+                loc = v
+                locality_id = k
+                break
+
+    if not loc:
+        raise HTTPException(status_code=404, detail="Locality not found")
+
+    if not hedonic_predictor or not hedonic_predictor.is_available:
+        raise HTTPException(status_code=503, detail="Hedonic rent ML model is not available")
+
+    pred_rent, arb_pct, verdict = hedonic_predictor.predict_fair_rent(loc)
+    return {
+        "success": True,
+        "locality_id": locality_id,
+        "locality_name": loc.get("locality_name") or loc.get("name"),
+        "actual_rent": loc.get("rent"),
+        "ml_fair_rent": pred_rent,
+        "arbitrage_pct": arb_pct,
+        "arbitrage_verdict": verdict,
+        "model_algorithm": hedonic_predictor.algorithm,
+        "model_accuracy": hedonic_predictor.metrics,
+    }
 
 
 @app.get("/api/ml/personalized", tags=["ML"])

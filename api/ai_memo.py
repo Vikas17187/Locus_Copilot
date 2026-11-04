@@ -16,7 +16,9 @@ def generate_due_diligence_memo(
     cluster_info: Optional[Dict[str, Any]] = None,
     features: Optional[Dict[str, Any]] = None,
     google_intel: Optional[Dict[str, Any]] = None,
-    radius_km: float = 5.0
+    radius_km: float = 5.0,
+    ml_fair_rent: Optional[float] = None,
+    rent_arbitrage_pct: Optional[float] = None,
 ) -> Dict[str, Any]:
     """
     Generate an Executive Investment Memo for a candidate storefront location.
@@ -42,6 +44,10 @@ def generate_due_diligence_memo(
             )
             if live_report and "executive_summary" in live_report:
                 live_report["powered_by"] = "Google Gemini Flash (Live AI)"
+                if ml_fair_rent is not None:
+                    live_report.setdefault("financial_guardrails", {})["ml_intrinsic_valuation"] = f"₹{ml_fair_rent:.1f} / sq.ft"
+                    if rent_arbitrage_pct is not None:
+                        live_report["financial_guardrails"]["arbitrage_alpha"] = f"{rent_arbitrage_pct:+.1f}% ({'Undervalued Bargain' if rent_arbitrage_pct > 0 else 'Rent Premium'})"
                 return live_report
         except Exception as e:
             print(f"[AI Memo] Gemini API call exception, falling back to Spatial AI model: {e}")
@@ -54,7 +60,9 @@ def generate_due_diligence_memo(
         cluster_info=cluster_info,
         features=features,
         google_intel=google_intel,
-        radius_km=radius_km
+        radius_km=radius_km,
+        ml_fair_rent=ml_fair_rent,
+        rent_arbitrage_pct=rent_arbitrage_pct,
     )
 
 
@@ -143,7 +151,9 @@ def _generate_spatial_analyst_report(
     cluster_info: Dict[str, Any],
     features: Dict[str, Any],
     google_intel: Dict[str, Any],
-    radius_km: float
+    radius_km: float,
+    ml_fair_rent: Optional[float] = None,
+    rent_arbitrage_pct: Optional[float] = None,
 ) -> Dict[str, Any]:
     """
     Deterministic Spatial Economist synthesis engine.
@@ -259,6 +269,8 @@ def _generate_spatial_analyst_report(
             "competitor_summary": f"{comp_count} direct competitors detected in immediate radial boundary with average market rating of {avg_rating:.1f} / 5.0."
         },
         "financial_guardrails": {
+            "ml_intrinsic_valuation": f"₹{ml_fair_rent:.1f} / sq.ft (Model Intrinsic)" if ml_fair_rent is not None else "₹65 – ₹80 / sq.ft (Model Baseline)",
+            "arbitrage_alpha": f"{rent_arbitrage_pct:+.1f}% ({'Undervalued Bargain' if rent_arbitrage_pct >= 0 else 'Rent Premium Overpriced'})" if rent_arbitrage_pct is not None else "Market Parity",
             "target_rent_sqft": f"₹{target_min} – ₹{target_max} / sq.ft",
             "walk_away_ceiling_rent": f"₹{walk_away} / sq.ft",
             "estimated_payback_months": prof["payback"],

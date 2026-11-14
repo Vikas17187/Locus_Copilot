@@ -383,10 +383,22 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/></svg>
             <span>Auto Garage</span>
           </button>
+
+          <!-- View Display Mode Switcher (Radar vs ASCII Pulse) -->
+          <div class="sim-view-toggle" role="group" aria-label="Simulator View Mode">
+            <button type="button" class="sim-view-btn" id="btnViewRadar" onclick="toggleSimView('radar')" aria-label="Geospatial Radar View" title="Geospatial Radar View">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>
+              <span>Radar</span>
+            </button>
+            <button type="button" class="sim-view-btn active" id="btnViewAscii" onclick="toggleSimView('ascii')" aria-label="ASCII Urban Pulse Flow Field" title="Living ASCII Commercial Matrix">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h3l3-8 4 16 3-8h7"/><circle cx="12" cy="12" r="1"/></svg>
+              <span>ASCII Pulse</span>
+            </button>
+          </div>
         </div>
 
         <!-- Simulated Geospatial Radar Viewport -->
-        <div class="sim-viewport" id="simViewport" aria-hidden="true">
+        <div class="sim-viewport" id="simViewport" style="display:none;" aria-hidden="true">
           <div class="sim-grid-lines"></div>
           <div class="sim-radar-sweep"></div>
           
@@ -396,6 +408,11 @@
           <div class="sim-pin" id="simPin3" style="top:64%;left:72%;" title="Rank #3" onclick="focusSimPin(3)">3</div>
           <div class="sim-pin" id="simPin2" style="top:28%;left:68%;" title="Rank #2" onclick="focusSimPin(2)">2</div>
           <div class="sim-pin rank-1" id="simPin1" style="top:44%;left:52%;" title="Rank #1 Top Pick" onclick="focusSimPin(1)">1</div>
+        </div>
+
+        <!-- Interactive Living ASCII Urban Pulse Viewport -->
+        <div class="ascii-viewport" id="asciiViewport" style="display:block;" aria-label="ASCII Urban Living Flow Field">
+          <canvas id="asciiPulseCanvas"></canvas>
         </div>
 
         <!-- Live Metrics and AI Suitability Card -->
@@ -881,6 +898,7 @@
   <script src="js/theme.js?v=3.1"></script>
   <script src="js/auth.js?v=3.1"></script>
   <script src="js/api.js?v=3.1"></script>
+  <script src="js/ascii_pulse.js?v=3.1"></script>
 
   <!-- ==================== CLIENT-SIDE HERO SIMULATOR SCRIPT ==================== -->
   <script>
@@ -1035,6 +1053,65 @@
           pinEl.style.transform = '';
         }, 600);
       };
+
+      // View Switcher: Geospatial Radar vs ASCII Urban Pulse
+      var asciiPulseInstance = null;
+
+      window.toggleSimView = function (mode) {
+        var radarViewport = document.getElementById('simViewport');
+        var asciiViewport = document.getElementById('asciiViewport');
+        var btnRadar = document.getElementById('btnViewRadar');
+        var btnAscii = document.getElementById('btnViewAscii');
+        var canvas = document.getElementById('asciiPulseCanvas');
+
+        if (mode === 'ascii') {
+          if (radarViewport) radarViewport.style.display = 'none';
+          if (asciiViewport) asciiViewport.style.display = 'block';
+          if (btnRadar) {
+            btnRadar.classList.remove('active');
+            btnRadar.setAttribute('aria-selected', 'false');
+          }
+          if (btnAscii) {
+            btnAscii.classList.add('active');
+            btnAscii.setAttribute('aria-selected', 'true');
+          }
+
+          if (!asciiPulseInstance && canvas && window.AsciiUrbanPulse) {
+            asciiPulseInstance = new window.AsciiUrbanPulse(canvas, {
+              showHud: true
+            });
+          } else if (asciiPulseInstance) {
+            asciiPulseInstance.resize();
+            asciiPulseInstance.start();
+          }
+        } else {
+          if (radarViewport) radarViewport.style.display = 'block';
+          if (asciiViewport) asciiViewport.style.display = 'none';
+          if (btnRadar) {
+            btnRadar.classList.add('active');
+            btnRadar.setAttribute('aria-selected', 'true');
+          }
+          if (btnAscii) {
+            btnAscii.classList.remove('active');
+            btnAscii.setAttribute('aria-selected', 'false');
+          }
+
+          if (asciiPulseInstance) {
+            asciiPulseInstance.stop();
+          }
+        }
+      };
+
+      // Auto-initialize ASCII Urban Pulse living field by default
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () {
+          toggleSimView('ascii');
+        });
+      } else {
+        setTimeout(function () {
+          toggleSimView('ascii');
+        }, 50);
+      }
 
     })();
   </script>

@@ -702,6 +702,80 @@ body:not(.dark-theme) .sim-viewport {
   background: #0B192C;
 }
 
+/* Mode Switcher inside Simulator Strip */
+.sim-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  padding: 2px;
+  gap: 2px;
+  margin-left: auto;
+}
+
+body.dark-theme .sim-view-toggle {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.sim-view-btn {
+  background: transparent;
+  border: none;
+  border-radius: 9999px;
+  padding: 0.25rem 0.65rem;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: all 0.18s ease;
+  user-select: none;
+}
+
+.sim-view-btn:hover {
+  color: var(--color-ink);
+}
+
+.sim-view-btn.active {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-sm);
+}
+
+body.dark-theme .sim-view-btn.active {
+  background: #FFFFFF;
+  color: #000000;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+}
+
+/* ASCII Pulse Living Field Viewport */
+.ascii-viewport {
+  height: 240px;
+  position: relative;
+  background: #000000;
+  overflow: hidden;
+  user-select: none;
+}
+
+body.dark-theme .ascii-viewport {
+  background: #000000;
+}
+
+body:not(.dark-theme) .ascii-viewport {
+  background: #F8F9FA;
+}
+
+.ascii-viewport canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
 /* Radar Grid Background */
 .sim-grid-lines {
   position: absolute;

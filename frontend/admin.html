@@ -3,25 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Console - Locus Copilot</title>
+  <title>Admin Console - LOCUS</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/layout.css">
-  <link rel="stylesheet" href="css/components.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
-    (function() {
-      var t = localStorage.getItem('theme');
-      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (t === 'dark' || (!t && prefersDark)) {
-        document.documentElement.classList.add('dark-theme');
-      } else {
-        document.documentElement.classList.remove('dark-theme');
-      }
+    (function () {
+      var savedTheme = localStorage.getItem('theme');
+      var isDark = savedTheme !== 'light';
+      document.documentElement.classList.toggle('dark-theme', isDark);
+      document.documentElement.setAttribute('data-theme', isDark ? 'glass-mono' : 'executive-class');
+
+      var savedGlass = localStorage.getItem('liquidGlass');
+      var isGlass = savedGlass !== 'off';
+      document.documentElement.classList.toggle('liquid-glass', isGlass);
+      document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
+  <link rel="stylesheet" href="css/tokens.css?v=5.0">
+  <link rel="stylesheet" href="css/base.css?v=5.0">
+  <link rel="stylesheet" href="css/layout.css?v=5.0">
+  <link rel="stylesheet" href="css/components.css?v=5.0">
   <style>
     .admin-container {
       max-width: 1200px;
@@ -159,37 +162,7 @@
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="nav-container">
-      <a href="index.html" class="brand-logo" aria-label="Locus Copilot Home">
-        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M12 2a10 10 0 0 1 10 10c0 5.25-7 10-10 10S2 17.25 2 12A10 10 0 0 1 12 2z"/>
-        </svg>
-        <span>Locus <span class="brand-accent">Copilot</span></span>
-      </a>
-
-      <nav aria-label="Global Navigation">
-        <ul class="nav-links">
-          <li><a href="index.html">Overview</a></li>
-          <li><a href="app.html">Analysis</a></li>
-          <li><a href="index.html#verticals">Industries</a></li>
-          <li><a href="dashboard.html">Dashboard</a></li>
-          <li><a href="about.html">About</a></li>
-          <li><a href="contact.html">Contact</a></li>
-          <li id="navAdminItem"><a href="admin.html" class="active" aria-current="page">Admin</a></li>
-        </ul>
-      </nav>
-
-      <div class="nav-actions">
-        <button type="button" class="theme-switch-pill" id="themeToggleBtn" onclick="Theme.toggleTheme()" aria-label="Toggle theme" title="Toggle between Obsidian Glass and Executive Class">
-          <span class="theme-pill-dot"></span>
-          <span class="theme-pill-text">Obsidian Glass</span>
-        </button>
-        <div id="navAuthContainer"></div>
-      </div>
-    </div>
-  </header>
+  <header data-shell="header" data-active="admin"></header>
 
   <main class="admin-container">
     <div class="admin-header-row">
@@ -284,25 +257,14 @@
     </div>
   </div>
 
-  <footer class="site-footer">
-    <div class="footer-container">
-      <div class="footer-copy">
-        &copy; 2026 Locus Copilot. Built with Google Maps Platform &amp; Python FastAPI.
-      </div>
-      <ul class="footer-nav">
-        <li><a href="app.html">Analysis Tool</a></li>
-        <li><a href="about.html">About</a></li>
-        <li><a href="contact.html">Contact</a></li>
-        <li><a href="privacy.html">Privacy</a></li>
-        <li><a href="terms.html">Terms</a></li>
-      </ul>
-    </div>
-  </footer>
+  <footer data-shell="footer"></footer>
+  <nav data-shell="mobile" data-active="dashboard"></nav>
 
-  <script src="js/dom.js"></script>
-  <script src="js/theme.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/auth.js"></script>
+  <script src="js/dom.js?v=5.0"></script>
+  <script src="js/theme.js?v=5.0"></script>
+  <script src="js/api.js?v=5.0"></script>
+  <script src="js/shell.js?v=5.0"></script>
+  <script src="js/auth.js?v=5.0"></script>
   <script>
     // Enforce admin authorization
     if (!Auth.getToken()) {

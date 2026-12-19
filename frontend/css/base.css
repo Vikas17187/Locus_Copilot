@@ -24,9 +24,55 @@ body {
   background-image: var(--page-gradient);
   background-attachment: fixed;
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Serene Atmospheric Horizon Layer (Shared Across Entire Site) */
+.locus-ambient-field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.45;
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  background:
+    radial-gradient(90% 54% at 50% 106%, rgba(14, 116, 144, 0.11) 0%, rgba(14, 116, 144, 0.03) 44%, transparent 72%);
+}
+
+html.liquid-glass .locus-ambient-field {
+  opacity: 1;
+  background:
+    radial-gradient(90% 54% at 50% 106%, rgba(14, 116, 144, 0.16) 0%, rgba(14, 116, 144, 0.04) 44%, transparent 72%),
+    radial-gradient(52% 46% at 14% 18%, rgba(14, 116, 144, 0.08) 0%, transparent 66%),
+    radial-gradient(48% 42% at 88% 20%, rgba(217, 119, 6, 0.06) 0%, transparent 66%);
+}
+
+html.dark-theme .locus-ambient-field {
+  opacity: 0.85;
+  background:
+    radial-gradient(95% 58% at 50% 108%, rgba(14, 116, 144, 0.28) 0%, rgba(13, 148, 136, 0.09) 42%, transparent 72%);
+}
+
+html.dark-theme.liquid-glass .locus-ambient-field {
+  opacity: 1;
+  background:
+    radial-gradient(95% 58% at 50% 108%, rgba(14, 116, 144, 0.34) 0%, rgba(45, 212, 191, 0.10) 42%, transparent 74%),
+    radial-gradient(56% 48% at 16% 18%, rgba(56, 189, 248, 0.09) 0%, transparent 66%),
+    radial-gradient(46% 44% at 86% 24%, rgba(251, 191, 36, 0.06) 0%, transparent 66%);
+}
+
+body > header,
+body > main,
+body > footer,
+body > aside,
+body > nav {
+  position: relative;
+  z-index: 1;
 }
 
 /* ==================== TABULAR NUMERALS ==================== */

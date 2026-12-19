@@ -3,25 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LOCUS — Spatial Commercial Intelligence">
   <title>LOCUS</title>
 
-  <!-- Typography -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Shared Design System -->
-  <link rel="stylesheet" href="css/tokens.css?v=4.0">
-  <link rel="stylesheet" href="css/base.css?v=4.0">
-  <link rel="stylesheet" href="css/layout.css?v=4.0">
-  <link rel="stylesheet" href="css/components.css?v=4.0">
-
-  <!-- Flicker-Free Bootstrapper: Theme + Liquid Glass -->
+  <!-- Flicker-free Midnight Obsidian + Liquid Glass bootstrapper -->
   <script>
     (function () {
       var savedTheme = localStorage.getItem('theme');
-      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      var isDark = savedTheme === 'dark' || (!savedTheme && prefersDark);
+      var isDark = savedTheme !== 'light';
       document.documentElement.classList.toggle('dark-theme', isDark);
       document.documentElement.setAttribute('data-theme', isDark ? 'glass-mono' : 'executive-class');
 
@@ -32,750 +26,310 @@
     })();
   </script>
 
+  <link rel="stylesheet" href="css/tokens.css?v=5.0">
+  <link rel="stylesheet" href="css/base.css?v=5.0">
+  <link rel="stylesheet" href="css/layout.css?v=5.0">
+  <link rel="stylesheet" href="css/components.css?v=5.0">
+
   <style>
-    /* Minimal LOCUS Canvas */
-    body.locus-minimal-page {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      background-color: var(--color-sheet);
-      background-image: none;
+    /* Borderless minimal landing chrome preserving the serene obsidian horizon */
+    .locus-landing-header {
       position: relative;
-      overflow-x: hidden;
+      z-index: 40;
+      width: 100%;
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: transparent;
     }
 
-    html.dark-theme body.locus-minimal-page {
-      background-color: #050507;
+    .locus-mark-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-brand-mark);
+      text-decoration: none;
+      opacity: 0.92;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
-    html.dark-theme.liquid-glass body.locus-minimal-page {
-      background-color: #000000;
+    .locus-mark-link:hover {
+      opacity: 1;
+      transform: scale(1.04);
+      text-decoration: none;
     }
 
-    /* Calm Optical Field Layer for Liquid Glass Refraction */
-    .locus-ambient-field {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-      background:
-        radial-gradient(64% 56% at 14% 18%, rgba(14, 116, 144, 0.14) 0%, rgba(14, 116, 144, 0) 68%),
-        radial-gradient(52% 48% at 88% 22%, rgba(217, 119, 6, 0.10) 0%, rgba(217, 119, 6, 0) 66%),
-        radial-gradient(58% 54% at 72% 84%, rgba(4, 120, 87, 0.10) 0%, rgba(4, 120, 87, 0) 68%),
-        radial-gradient(48% 44% at 22% 82%, rgba(29, 78, 216, 0.08) 0%, rgba(29, 78, 216, 0) 68%);
+    .locus-mark-link .brand-icon {
+      width: 22px;
+      height: 22px;
     }
 
-    html.dark-theme .locus-ambient-field {
-      background:
-        radial-gradient(60% 52% at 16% 18%, rgba(56, 189, 248, 0.14) 0%, rgba(56, 189, 248, 0) 68%),
-        radial-gradient(50% 46% at 86% 24%, rgba(251, 191, 36, 0.09) 0%, rgba(251, 191, 36, 0) 68%),
-        radial-gradient(56% 52% at 72% 82%, rgba(52, 211, 153, 0.10) 0%, rgba(52, 211, 153, 0) 68%),
-        radial-gradient(44% 42% at 22% 82%, rgba(96, 165, 250, 0.09) 0%, rgba(96, 165, 250, 0) 68%);
+    .locus-whisper-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      opacity: 0.78;
+      transition: opacity 0.22s ease;
     }
 
-    html.liquid-glass .locus-ambient-field {
+    .locus-whisper-controls:hover,
+    .locus-whisper-controls:focus-within {
       opacity: 1;
     }
 
-    /* Minimal Top Header */
-    .locus-header {
-      position: sticky;
-      top: 0;
-      z-index: var(--z-header);
-      border-bottom: 1px solid var(--color-border);
-      background: rgba(255, 255, 255, 0.94);
-    }
-
-    html.liquid-glass .locus-header {
-      background: rgba(255, 255, 255, 0.58);
-      backdrop-filter: blur(24px) saturate(185%);
-      -webkit-backdrop-filter: blur(24px) saturate(185%);
-      border-bottom-color: rgba(255, 255, 255, 0.72);
-      box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.05);
-    }
-
-    html.dark-theme .locus-header {
-      background: rgba(12, 12, 16, 0.94);
-      border-bottom-color: rgba(255, 255, 255, 0.10);
-    }
-
-    html.dark-theme.liquid-glass .locus-header {
-      background: rgba(14, 15, 20, 0.54);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
-      border-bottom-color: rgba(255, 255, 255, 0.14);
-      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08);
-    }
-
-    .locus-header-inner {
-      max-width: 1040px;
-      margin: 0 auto;
-      min-height: 60px;
-      padding: 0.65rem 1.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .locus-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      text-decoration: none;
-      color: var(--color-ink);
-      font-weight: 700;
-      font-size: 16px;
-      letter-spacing: -0.025em;
-    }
-
-    .locus-brand:hover {
-      text-decoration: none;
-      opacity: 0.85;
-    }
-
-    .locus-brand-mark {
-      width: 22px;
-      height: 22px;
-      color: var(--color-primary);
-      flex-shrink: 0;
-    }
-
-    .locus-controls {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-    }
-
-    /* Tactile Switch Control */
-    .locus-switch-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .locus-switch-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      padding: 0.3rem 0.6rem 0.3rem 0.55rem;
-      border-radius: 9999px;
-      border: 1px solid var(--color-border);
-      background: var(--color-surface);
-      color: var(--color-text-secondary);
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      user-select: none;
-      transition:
-        background-color 0.2s ease,
-        border-color 0.2s ease,
-        color 0.2s ease,
-        box-shadow 0.2s ease;
-    }
-
-    .locus-switch-btn:hover {
-      color: var(--color-ink);
-      border-color: var(--color-border-hover);
-    }
-
-    html.liquid-glass .locus-switch-btn {
-      background: rgba(255, 255, 255, 0.56);
-      backdrop-filter: blur(16px) saturate(180%);
-      -webkit-backdrop-filter: blur(16px) saturate(180%);
-      border-color: rgba(255, 255, 255, 0.75);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 8px rgba(15, 23, 42, 0.05);
-    }
-
-    html.dark-theme .locus-switch-btn {
-      background: #141418;
-      border-color: rgba(255, 255, 255, 0.12);
-      color: var(--color-text-secondary);
-    }
-
-    html.dark-theme.liquid-glass .locus-switch-btn {
-      background: rgba(24, 26, 32, 0.58);
-      backdrop-filter: blur(18px) saturate(180%);
-      -webkit-backdrop-filter: blur(18px) saturate(180%);
-      border-color: rgba(255, 255, 255, 0.16);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    }
-
-    .locus-switch-btn.is-on {
-      color: var(--color-ink);
-    }
-
-    .locus-switch-icon {
-      width: 14px;
-      height: 14px;
-      flex-shrink: 0;
-    }
-
-    .locus-switch-track {
+    /* Full-viewport above-the-fold sanctuary */
+    .locus-hero-stage {
       position: relative;
-      width: 28px;
-      height: 16px;
-      border-radius: 9999px;
-      background: rgba(15, 23, 42, 0.16);
-      border: 1px solid rgba(15, 23, 42, 0.08);
-      flex-shrink: 0;
-    }
-
-    html.dark-theme .locus-switch-track {
-      background: rgba(255, 255, 255, 0.18);
-      border-color: rgba(255, 255, 255, 0.12);
-    }
-
-    .locus-switch-btn.is-on .locus-switch-track {
-      background: #0E7490;
-      border-color: #0E7490;
-    }
-
-    html.dark-theme .locus-switch-btn.is-on .locus-switch-track {
-      background: #38BDF8;
-      border-color: #38BDF8;
-    }
-
-    .locus-switch-btn[data-glass-switch].is-on .locus-switch-track {
-      background: #047857;
-      border-color: #047857;
-    }
-
-    html.dark-theme .locus-switch-btn[data-glass-switch].is-on .locus-switch-track {
-      background: #34D399;
-      border-color: #34D399;
-    }
-
-    .locus-switch-thumb {
-      position: absolute;
-      top: 1px;
-      left: 1px;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .locus-switch-btn.is-on .locus-switch-thumb {
-      transform: translateX(12px);
-    }
-
-    html.dark-theme .locus-switch-btn.is-on .locus-switch-thumb {
-      background: #050507;
-    }
-
-    .locus-divider {
-      width: 1px;
-      height: 18px;
-      background: var(--color-border);
-    }
-
-    .nav-auth-pair {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-    }
-
-    .nav-signup-btn {
-      border-radius: 9999px !important;
-      padding: 0.42rem 0.9rem !important;
-      font-size: 12.5px !important;
-      font-weight: 600 !important;
-    }
-
-    /* Main Minimal Canvas */
-    .locus-main {
-      position: relative;
-      z-index: 1;
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2.5rem 1.5rem 3.5rem;
-    }
-
-    .locus-shell {
-      width: 100%;
-      max-width: 960px;
+      z-index: 2;
+      min-height: calc(100vh - 76px);
       display: flex;
       flex-direction: column;
-      gap: 2.25rem;
-    }
-
-    /* Pure Title Bar (Zero Taglines) */
-    .locus-title-row {
-      display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 1.5rem;
-      flex-wrap: wrap;
-      animation: locusFadeUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+      justify-content: center;
+      padding: 2rem 1.5rem 4.5rem;
+      text-align: center;
     }
 
     .locus-wordmark {
-      font-size: clamp(2.75rem, 5.5vw, 4rem);
-      font-weight: 700;
-      letter-spacing: -0.045em;
-      line-height: 1;
-      color: var(--color-ink);
       margin: 0;
-    }
-
-    .locus-launch-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.65rem 1.15rem;
-      border-radius: 9999px;
-      font-size: 13.5px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: clamp(3rem, 7.6vw, 5.25rem);
       font-weight: 600;
-      text-decoration: none;
-      color: #FFFFFF;
-      background: #0E7490;
-      border: 1px solid #0E7490;
-      box-shadow: 0 4px 14px rgba(14, 116, 144, 0.22);
-      transition:
-        background-color 0.2s ease,
-        border-color 0.2s ease,
-        transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-        box-shadow 0.2s ease;
-    }
-
-    .locus-launch-link:hover {
-      background: #084C61;
-      border-color: #084C61;
-      text-decoration: none;
-      transform: translateY(-1px);
-    }
-
-    html.dark-theme .locus-launch-link {
-      background: #FFFFFF;
-      color: #000000;
-      border-color: #FFFFFF;
-      box-shadow: 0 4px 20px rgba(255, 255, 255, 0.16);
-    }
-
-    html.dark-theme .locus-launch-link:hover {
-      background: #E4E4E7;
-      border-color: #E4E4E7;
-    }
-
-    /* Feature Bento Grid */
-    .locus-feature-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
-    }
-
-    @media (max-width: 680px) {
-      .locus-feature-grid {
-        grid-template-columns: 1fr;
-      }
-      .locus-header-inner {
-        padding: 0.65rem 1rem;
-      }
-      .locus-divider {
-        display: none;
-      }
-    }
-
-    .locus-feature-card {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      gap: 0.9rem;
-      padding: 1.5rem;
-      border-radius: 16px;
-      text-decoration: none;
+      line-height: 1;
+      letter-spacing: 0.24em;
+      padding-left: 0.24em;
       color: var(--color-ink);
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-      overflow: hidden;
-      animation: locusFadeUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
-      transition:
-        transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-        border-color 0.24s ease,
-        background-color 0.32s ease,
-        box-shadow 0.28s ease,
-        backdrop-filter 0.32s ease;
+      user-select: none;
     }
 
-    .locus-feature-card:nth-child(1) { animation-delay: 40ms; }
-    .locus-feature-card:nth-child(2) { animation-delay: 90ms; }
-    .locus-feature-card:nth-child(3) { animation-delay: 140ms; }
-    .locus-feature-card:nth-child(4) { animation-delay: 190ms; }
-
-    /* Accent Line along top rim */
-    .locus-feature-card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: var(--feat-accent);
-      opacity: 0.85;
-    }
-
-    html.liquid-glass .locus-feature-card {
-      background: rgba(255, 255, 255, 0.56);
-      backdrop-filter: blur(26px) saturate(185%);
-      -webkit-backdrop-filter: blur(26px) saturate(185%);
-      border-color: rgba(255, 255, 255, 0.82);
-      box-shadow:
-        0 14px 36px -10px rgba(15, 23, 42, 0.10),
-        inset 0 1px 0 rgba(255, 255, 255, 0.94);
-    }
-
-    html.dark-theme .locus-feature-card {
-      background: #111115;
-      border-color: rgba(255, 255, 255, 0.10);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-    }
-
-    html.dark-theme.liquid-glass .locus-feature-card {
-      background: rgba(20, 22, 28, 0.56);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
-      border-color: rgba(255, 255, 255, 0.14);
-      box-shadow:
-        0 18px 44px -10px rgba(0, 0, 0, 0.78),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18);
-    }
-
-    .locus-feature-card:hover {
-      text-decoration: none;
-      transform: translateY(-2px);
-      border-color: var(--feat-accent);
-    }
-
-    .locus-feature-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-
-    .locus-feature-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      display: flex;
+    .locus-launch-pill {
+      margin-top: 2rem;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: var(--feat-tint);
-      color: var(--feat-accent);
-      border: 1px solid var(--feat-border);
-      flex-shrink: 0;
+      gap: 0.55rem;
+      padding: 0.78rem 1.65rem;
+      border-radius: 9999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      background: var(--color-primary);
+      color: var(--color-primary-text);
+      border: 1px solid transparent;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.22s ease;
     }
 
-    .locus-feature-icon svg {
-      width: 18px;
-      height: 18px;
+    .locus-launch-pill:hover {
+      transform: translateY(-2px);
+      background: var(--color-primary-hover);
+      text-decoration: none;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3);
     }
 
-    .locus-feature-arrow {
-      width: 16px;
-      height: 16px;
-      color: var(--color-text-tertiary);
-      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+    .locus-launch-pill .locus-arrow {
+      display: inline-block;
+      transition: transform 0.2s ease;
     }
 
-    .locus-feature-card:hover .locus-feature-arrow {
+    .locus-launch-pill:hover .locus-arrow {
       transform: translateX(3px);
-      color: var(--feat-accent);
     }
 
-    .locus-feature-title {
-      font-size: 17px;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-      color: var(--color-ink);
-      margin: 0;
+    html.dark-theme .locus-launch-pill {
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48);
     }
 
-    .locus-feature-meta {
-      font-size: 13.5px;
-      color: var(--color-text-secondary);
-      line-height: 1.5;
-      margin: 0;
+    html.dark-theme.liquid-glass .locus-launch-pill {
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.16);
     }
 
-    .locus-feature-metric {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--feat-accent);
-      font-variant-numeric: tabular-nums;
-      margin-top: auto;
+    /* Calm scroll-reveal region below the first viewport */
+    .locus-below-fold {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 2rem 2rem 5.5rem;
     }
 
-    .locus-feature-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--feat-accent);
+    a.locus-feature-card {
+      text-decoration: none;
+      color: inherit;
+      display: block;
     }
 
-    /* Feature Color Palettes (Light & Dark Contrast-Calibrated) */
-    .feat-teal {
-      --feat-accent: #0E7490;
-      --feat-tint: rgba(14, 116, 144, 0.10);
-      --feat-border: rgba(14, 116, 144, 0.22);
-    }
-    .feat-amber {
-      --feat-accent: #B45309;
-      --feat-tint: rgba(217, 119, 6, 0.10);
-      --feat-border: rgba(217, 119, 6, 0.24);
-    }
-    .feat-emerald {
-      --feat-accent: #047857;
-      --feat-tint: rgba(4, 120, 87, 0.10);
-      --feat-border: rgba(4, 120, 87, 0.22);
-    }
-    .feat-cobalt {
-      --feat-accent: #1D4ED8;
-      --feat-tint: rgba(29, 78, 216, 0.10);
-      --feat-border: rgba(29, 78, 216, 0.22);
+    a.locus-feature-card:hover {
+      text-decoration: none;
     }
 
-    html.dark-theme .feat-teal {
-      --feat-accent: #38BDF8;
-      --feat-tint: rgba(56, 189, 248, 0.12);
-      --feat-border: rgba(56, 189, 248, 0.26);
-    }
-    html.dark-theme .feat-amber {
-      --feat-accent: #FBBF24;
-      --feat-tint: rgba(251, 191, 36, 0.12);
-      --feat-border: rgba(251, 191, 36, 0.26);
-    }
-    html.dark-theme .feat-emerald {
-      --feat-accent: #34D399;
-      --feat-tint: rgba(52, 211, 153, 0.12);
-      --feat-border: rgba(52, 211, 153, 0.26);
-    }
-    html.dark-theme .feat-cobalt {
-      --feat-accent: #60A5FA;
-      --feat-tint: rgba(96, 165, 250, 0.12);
-      --feat-border: rgba(96, 165, 250, 0.26);
-    }
-
-    @keyframes locusFadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
+    @media (max-width: 720px) {
+      .locus-landing-header {
+        padding: 1rem 1.25rem;
       }
-      to {
+
+      .locus-whisper-controls {
         opacity: 1;
-        transform: translateY(0);
+        gap: 0.45rem;
       }
-    }
 
-    @media (prefers-reduced-motion: reduce) {
-      .locus-title-row,
-      .locus-feature-card {
-        animation: none;
+      .locus-switch-label {
+        display: none;
       }
-      .locus-feature-card,
-      .locus-feature-arrow,
-      .locus-launch-link,
-      .locus-switch-thumb,
-      .locus-ambient-field {
-        transition: none;
+
+      .locus-hero-stage {
+        min-height: calc(100vh - 68px);
+        padding-bottom: 3.5rem;
+      }
+
+      .locus-below-fold {
+        padding: 1.5rem 1.25rem 4rem;
       }
     }
   </style>
 </head>
-<body class="locus-minimal-page">
-  <div class="locus-ambient-field" aria-hidden="true"></div>
+<body>
 
-  <!-- Minimal Header -->
-  <header class="locus-header" role="banner">
-    <div class="locus-header-inner">
-      <a href="index.html" class="locus-brand" aria-label="LOCUS">
-        <svg class="locus-brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-          <circle cx="12" cy="10" r="3"></circle>
-        </svg>
-        <span>LOCUS</span>
-      </a>
+  <!-- Borderless top bar matching obsidian minimalism -->
+  <header class="locus-landing-header" role="banner">
+    <a href="index.html" class="locus-mark-link" aria-label="LOCUS">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 3.5H5A1.5 1.5 0 0 0 3.5 5v3"></path>
+        <path d="M16 3.5h3A1.5 1.5 0 0 1 20.5 5v3"></path>
+        <path d="M20.5 16v3a1.5 1.5 0 0 1-1.5 1.5h-3"></path>
+        <path d="M3.5 16v3A1.5 1.5 0 0 0 5 20.5h3"></path>
+        <circle cx="12" cy="12" r="4.1"></circle>
+        <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"></circle>
+      </svg>
+    </a>
 
-      <div class="locus-controls">
-        <div class="locus-switch-group">
-          <button
-            type="button"
-            class="locus-switch-btn"
-            id="darkModeSwitch"
-            data-dark-switch
-            role="switch"
-            aria-checked="false"
-            aria-label="Toggle dark mode"
-            onclick="Theme.toggleTheme()"
-          >
-            <svg class="locus-switch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-            </svg>
-            <span>Dark</span>
-            <span class="locus-switch-track" aria-hidden="true">
-              <span class="locus-switch-thumb"></span>
-            </span>
-          </button>
+    <div class="locus-whisper-controls">
+      <div class="locus-switch-group">
+        <button
+          type="button"
+          class="locus-switch-btn"
+          id="darkModeSwitch"
+          data-dark-switch
+          role="switch"
+          aria-checked="true"
+          aria-label="Toggle dark mode"
+          title="Toggle Dark / Light Mode"
+          onclick="Theme.toggleTheme()"
+        >
+          <svg class="locus-switch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span class="locus-switch-label">Dark</span>
+          <span class="locus-switch-track" aria-hidden="true">
+            <span class="locus-switch-thumb"></span>
+          </span>
+        </button>
 
-          <button
-            type="button"
-            class="locus-switch-btn"
-            id="liquidGlassSwitch"
-            data-glass-switch
-            role="switch"
-            aria-checked="true"
-            aria-label="Toggle liquid glass surface"
-            onclick="Theme.toggleLiquidGlass()"
-          >
-            <svg class="locus-switch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-              <polyline points="2 17 12 22 22 17"></polyline>
-              <polyline points="2 12 12 17 22 12"></polyline>
-            </svg>
-            <span>Liquid Glass</span>
-            <span class="locus-switch-track" aria-hidden="true">
-              <span class="locus-switch-thumb"></span>
-            </span>
-          </button>
-        </div>
+        <button
+          type="button"
+          class="locus-switch-btn"
+          id="liquidGlassSwitch"
+          data-glass-switch
+          role="switch"
+          aria-checked="true"
+          aria-label="Toggle liquid glass surface"
+          title="Toggle Liquid Glass / Matte Surface"
+          onclick="Theme.toggleLiquidGlass()"
+        >
+          <svg class="locus-switch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+          <span class="locus-switch-label">Liquid Glass</span>
+          <span class="locus-switch-track" aria-hidden="true">
+            <span class="locus-switch-thumb"></span>
+          </span>
+        </button>
+      </div>
 
-        <span class="locus-divider" aria-hidden="true"></span>
+      <span class="locus-nav-divider" aria-hidden="true"></span>
 
-        <div id="navAuthContainer" data-auth-mode="minimal">
-          <div class="nav-auth-pair">
-            <a href="login.html" class="nav-auth-link">Sign in</a>
-            <a href="register.html" class="btn btn-primary btn-sm nav-signup-btn">Sign up</a>
-          </div>
+      <div id="navAuthContainer" data-auth-mode="minimal">
+        <div class="nav-auth-pair">
+          <a href="login.html" class="nav-auth-link">Sign in</a>
+          <a href="register.html" class="btn btn-primary btn-sm nav-signup-btn">Sign up</a>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- Minimal Main Stage -->
-  <main class="locus-main" id="mainContent">
-    <div class="locus-shell">
-      <div class="locus-title-row">
-        <h1 class="locus-wordmark">LOCUS</h1>
-        <a href="app.html" class="locus-launch-link">
-          <span>Open Analysis</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-            <polyline points="12 5 19 12 12 19"></polyline>
-          </svg>
-        </a>
-      </div>
+  <main>
+    <!-- Primary full-viewport centerpiece -->
+    <section class="locus-hero-stage" aria-label="LOCUS">
+      <h1 class="locus-wordmark">LOCUS</h1>
+      <a href="app.html" class="locus-launch-pill">
+        <span>Open analysis</span>
+        <span class="locus-arrow" aria-hidden="true">&rarr;</span>
+      </a>
+    </section>
 
-      <section class="locus-feature-grid" aria-label="Core Features">
+    <!-- Core Capabilities below the fold -->
+    <section class="locus-below-fold" aria-label="Core Features">
+      <div class="locus-feature-grid">
         <a href="app.html" class="locus-feature-card feat-teal">
-          <div class="locus-feature-head">
-            <div class="locus-feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <circle cx="12" cy="12" r="4"></circle>
-                <line x1="12" y1="2" x2="12" y2="6"></line>
-                <line x1="12" y1="18" x2="12" y2="22"></line>
-                <line x1="2" y1="12" x2="6" y2="12"></line>
-                <line x1="18" y1="12" x2="22" y2="12"></line>
-              </svg>
-            </div>
-            <svg class="locus-feature-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="9 18 15 12 9 6"></polyline>
+          <div class="locus-feature-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 7v5l3 2"></path>
             </svg>
           </div>
-          <h2 class="locus-feature-title">Site Scoring</h2>
-          <p class="locus-feature-meta">Weighted ranking across rent affordability, crowd density, retail competition, and transit access.</p>
-          <span class="locus-feature-metric">
-            <span class="locus-feature-dot" aria-hidden="true"></span>
-            4,345 Chennai Zones
-          </span>
+          <h3>Site Scoring</h3>
+          <p>Weighted ranking across 4,345 Chennai H3 hex zones by affordability, footfall density, competition, and transit reach.</p>
         </a>
 
         <a href="app.html" class="locus-feature-card feat-amber">
-          <div class="locus-feature-head">
-            <div class="locus-feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2v20"></path>
-                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-              </svg>
-            </div>
-            <svg class="locus-feature-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="9 18 15 12 9 6"></polyline>
+          <div class="locus-feature-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
             </svg>
           </div>
-          <h2 class="locus-feature-title">Hedonic Rent ML</h2>
-          <p class="locus-feature-meta">Supervised Extra Trees valuation estimates intrinsic market rent per sq.ft and price arbitrage.</p>
-          <span class="locus-feature-metric">
-            <span class="locus-feature-dot" aria-hidden="true"></span>
-            90.1% Test R²
-          </span>
+          <h3>Hedonic Rent ML</h3>
+          <p>Extra Trees rent valuation (90.1% R&sup2;) benchmarked against spatial proximity, civic infrastructure, and retail activity.</p>
         </a>
 
         <a href="app.html?mode=clusters" class="locus-feature-card feat-emerald">
-          <div class="locus-feature-head">
-            <div class="locus-feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="6" cy="6" r="3"></circle>
-                <circle cx="18" cy="6" r="3"></circle>
-                <circle cx="6" cy="18" r="3"></circle>
-                <circle cx="18" cy="18" r="3"></circle>
-                <line x1="9" y1="6" x2="15" y2="6"></line>
-                <line x1="6" y1="9" x2="6" y2="15"></line>
-                <line x1="18" y1="9" x2="18" y2="15"></line>
-                <line x1="9" y1="18" x2="15" y2="18"></line>
-              </svg>
-            </div>
-            <svg class="locus-feature-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="9 18 15 12 9 6"></polyline>
+          <div class="locus-feature-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
             </svg>
           </div>
-          <h2 class="locus-feature-title">Economic Clusters</h2>
-          <p class="locus-feature-meta">Unsupervised K-Means segmentation grouping POIs, retail shops, and transit stops by archetype.</p>
-          <span class="locus-feature-metric">
-            <span class="locus-feature-dot" aria-hidden="true"></span>
-            5 Market Archetypes · 71,885 Shops
-          </span>
+          <h3>Economic Clusters</h3>
+          <p>K-Means macro-tier segmentation distinguishing CBD flagships, transit hubs, emerging suburban hubs, and residential nodes.</p>
         </a>
 
-        <a href="app.html" class="locus-feature-card feat-cobalt">
-          <div class="locus-feature-head">
-            <div class="locus-feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-                <line x1="16" y1="13" x2="8" y2="13"></line>
-                <line x1="16" y1="17" x2="8" y2="17"></line>
-              </svg>
-            </div>
-            <svg class="locus-feature-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="9 18 15 12 9 6"></polyline>
+        <a href="about.html" class="locus-feature-card feat-cobalt">
+          <div class="locus-feature-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
             </svg>
           </div>
-          <h2 class="locus-feature-title">Places &amp; AI Memo</h2>
-          <p class="locus-feature-meta">Live Google Places competitor verification paired with rent ceiling and risk underwriting.</p>
-          <span class="locus-feature-metric">
-            <span class="locus-feature-dot" aria-hidden="true"></span>
-            6 Business Verticals
-          </span>
+          <h3>Places &amp; AI Memo</h3>
+          <p>Live Overture Maps POI signals (143,473 verified records), Google Places intel, and executive investment memos.</p>
         </a>
-      </section>
-    </div>
+      </div>
+    </section>
   </main>
 
-  <script src="js/dom.js?v=4.0"></script>
-  <script src="js/theme.js?v=4.0"></script>
-  <script src="js/auth.js?v=4.0"></script>
+  <footer data-shell="footer"></footer>
+
+  <script src="js/dom.js?v=5.0"></script>
+  <script src="js/theme.js?v=5.0"></script>
+  <script src="js/api.js?v=5.0"></script>
+  <script src="js/shell.js?v=5.0"></script>
+  <script src="js/auth.js?v=5.0"></script>
 </body>
 </html>

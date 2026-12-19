@@ -3,25 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign In - Locus Copilot</title>
+  <title>Sign In - LOCUS</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/layout.css">
-  <link rel="stylesheet" href="css/components.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
-    (function() {
-      var t = localStorage.getItem('theme');
-      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (t === 'dark' || (!t && prefersDark)) {
-        document.documentElement.classList.add('dark-theme');
-      } else {
-        document.documentElement.classList.remove('dark-theme');
-      }
+    (function () {
+      var savedTheme = localStorage.getItem('theme');
+      var isDark = savedTheme !== 'light';
+      document.documentElement.classList.toggle('dark-theme', isDark);
+      document.documentElement.setAttribute('data-theme', isDark ? 'glass-mono' : 'executive-class');
+
+      var savedGlass = localStorage.getItem('liquidGlass');
+      var isGlass = savedGlass !== 'off';
+      document.documentElement.classList.toggle('liquid-glass', isGlass);
+      document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
+  <link rel="stylesheet" href="css/tokens.css?v=5.0">
+  <link rel="stylesheet" href="css/base.css?v=5.0">
+  <link rel="stylesheet" href="css/layout.css?v=5.0">
+  <link rel="stylesheet" href="css/components.css?v=5.0">
   <style>
     body {
       min-height: 100vh;
@@ -29,21 +32,25 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 1.5rem;
-      background: var(--color-sheet);
+      padding: 5.5rem 1.5rem 2rem;
     }
     .auth-container {
       width: 100%;
       max-width: 420px;
+      position: relative;
+      z-index: 2;
     }
     .auth-header-bar {
-      position: absolute;
-      top: 1.25rem;
-      left: 1.5rem;
-      right: 1.5rem;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      padding: 1rem 1.5rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 1rem;
     }
     .auth-card {
       background: var(--color-surface);
@@ -53,19 +60,20 @@
       box-shadow: var(--shadow-md);
     }
     .auth-brand {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      font-size: var(--text-lg);
+      gap: 0.6rem;
+      font-size: var(--text-md);
       font-weight: 700;
+      letter-spacing: 0.14em;
       color: var(--color-ink);
       text-decoration: none;
       margin-bottom: 1.5rem;
     }
     .auth-brand svg {
-      width: 28px;
-      height: 28px;
-      color: var(--color-primary);
+      width: 24px;
+      height: 24px;
+      color: var(--color-brand-mark);
     }
     .auth-title {
       font-size: var(--text-xl);
@@ -106,24 +114,20 @@
   </style>
 </head>
 <body>
-  <div class="auth-header-bar">
-    <a href="index.html" class="btn btn-ghost btn-sm" aria-label="Return to home page">
-      &larr; Back to Home
-    </a>
-    <button type="button" class="theme-switch-pill" id="themeToggleBtn" onclick="Theme.toggleTheme()" aria-label="Toggle theme" title="Toggle between Obsidian Glass and Executive Class">
-      <span class="theme-pill-dot"></span>
-      <span class="theme-pill-text">Obsidian Glass</span>
-    </button>
-  </div>
+  <div data-shell="auth-header"></div>
 
   <main class="auth-container">
     <div class="auth-card">
-      <a href="index.html" class="auth-brand">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M12 2a10 10 0 0 1 10 10c0 5.25-7 10-10 10S2 17.25 2 12A10 10 0 0 1 12 2z"/>
+      <a href="index.html" class="auth-brand" aria-label="LOCUS Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3.5H5A1.5 1.5 0 0 0 3.5 5v3"></path>
+          <path d="M16 3.5h3A1.5 1.5 0 0 1 20.5 5v3"></path>
+          <path d="M20.5 16v3a1.5 1.5 0 0 1-1.5 1.5h-3"></path>
+          <path d="M3.5 16v3A1.5 1.5 0 0 0 5 20.5h3"></path>
+          <circle cx="12" cy="12" r="4.1"></circle>
+          <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"></circle>
         </svg>
-        <span>Locus <span style="color:var(--color-primary)">Copilot</span></span>
+        <span>LOCUS</span>
       </a>
 
       <h1 class="auth-title">Welcome back</h1>
@@ -190,10 +194,11 @@
     </div>
   </main>
 
-  <script src="js/dom.js"></script>
-  <script src="js/theme.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/auth.js"></script>
+  <script src="js/dom.js?v=5.0"></script>
+  <script src="js/theme.js?v=5.0"></script>
+  <script src="js/api.js?v=5.0"></script>
+  <script src="js/shell.js?v=5.0"></script>
+  <script src="js/auth.js?v=5.0"></script>
   <script>
     // Auto redirect if already signed in
     if (Auth.getToken()) {

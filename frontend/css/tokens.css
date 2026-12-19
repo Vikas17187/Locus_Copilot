@@ -6,23 +6,23 @@
  */
 
 :root {
-  /* ==================== THEME 2: PURELY PROFESSIONAL AND CLASS ==================== */
+  /* ==================== THEME 2: ARCHITECTURAL DAYLIGHT ==================== */
   --theme-name: 'Executive Class';
   
-  /* Sheet (page foundation) - Immaculate Alabaster / Architectural Ivory */
-  --color-sheet: #F8F9FA;
-  --color-bg-page: #F8F9FA;
-  --page-gradient: linear-gradient(180deg, #FFFFFF 0%, #F8F9FA 100%);
+  /* Sheet (page foundation) - Crisp Architectural Alabaster */
+  --color-sheet: #F6F8FB;
+  --color-bg-page: #F6F8FB;
+  --page-gradient: none;
 
-  /* Surface (Cards, panels, modals) - Crisp Boardroom Porcelain */
+  /* Surface (Cards, panels, modals) */
   --color-surface: #FFFFFF;
   --color-surface-hover: #F8FAFC;
   --color-surface-elevated: #FFFFFF;
-  --color-nav-bg: rgba(255, 255, 255, 0.88);
+  --color-nav-bg: rgba(255, 255, 255, 0.72);
 
-  /* Deep Royal Ink & Dignified Slate Typography */
-  --color-ink: #0A192F;
-  --color-text-primary: #0A192F;
+  /* Deep Royal Ink & Slate Typography */
+  --color-ink: #0A1628;
+  --color-text-primary: #0A1628;
   --color-text-secondary: #334155;
   --color-text-tertiary: #64748B;
 
@@ -31,10 +31,11 @@
   --color-border-subtle: #F1F5F9;
   --color-border-hover: #CBD5E1;
 
-  /* Executive Primary - Dignified Petrol Teal / Deep Harbour Navy */
+  /* Primary & Precision Cyan-Teal Brand Mark */
+  --color-brand-mark: #0E7490;
   --color-primary: #0E7490;
   --color-primary-hover: #084C61;
-  --color-primary-subtle: rgba(14, 116, 144, 0.08);
+  --color-primary-subtle: rgba(14, 116, 144, 0.09);
   --color-primary-text: #FFFFFF;
 
   /* Top-Pick Accents - Gold Medal Amber */
@@ -108,38 +109,39 @@
   --max-content-width: 68ch;
 }
 
-/* ==================== THEME 1: PURE BLACK & WHITE WITH GLASSMORPHISM ==================== */
+/* ==================== THEME 1: MIDNIGHT OBSIDIAN GLASS ==================== */
 html.dark-theme,
 body.dark-theme {
   --theme-name: 'Obsidian Glass';
 
-  /* Sheet (page foundation) - Pure Starless Obsidian Pitch Black */
-  --color-sheet: #000000;
-  --color-bg-page: #000000;
-  --page-gradient: radial-gradient(ellipse 90% 60% at 50% -10%, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0) 70%);
+  /* Sheet (page foundation) - Deep Midnight Horizon Obsidian */
+  --color-sheet: #05070B;
+  --color-bg-page: #05070B;
+  --page-gradient: none;
 
-  /* Translucent Frosted Glass Surfaces */
-  --color-surface: rgba(18, 18, 22, 0.65);
-  --color-surface-hover: rgba(28, 28, 34, 0.85);
-  --color-surface-elevated: rgba(24, 24, 30, 0.75);
-  --color-nav-bg: rgba(6, 6, 8, 0.75);
+  /* Translucent Frosted Surfaces */
+  --color-surface: rgba(12, 16, 23, 0.68);
+  --color-surface-hover: rgba(20, 26, 36, 0.82);
+  --color-surface-elevated: rgba(16, 21, 30, 0.78);
+  --color-nav-bg: rgba(5, 7, 11, 0.68);
 
-  /* Pure Stark White & High-Contrast Silver Typography */
-  --color-ink: #FFFFFF;
-  --color-text-primary: #FFFFFF;
-  --color-text-secondary: #A1A1AA;
-  --color-text-tertiary: #71717A;
+  /* Crisp Off-White & Slate Typography */
+  --color-ink: #F8FAFC;
+  --color-text-primary: #F8FAFC;
+  --color-text-secondary: #94A3B8;
+  --color-text-tertiary: #64748B;
 
   /* Specular Hairline Borders */
-  --color-border: rgba(255, 255, 255, 0.12);
+  --color-border: rgba(255, 255, 255, 0.10);
   --color-border-subtle: rgba(255, 255, 255, 0.06);
-  --color-border-hover: rgba(255, 255, 255, 0.28);
+  --color-border-hover: rgba(255, 255, 255, 0.24);
 
-  /* Monochromatic Stark High-Contrast Primary Controls */
-  --color-primary: #FFFFFF;
-  --color-primary-hover: #E4E4E7;
-  --color-primary-subtle: rgba(255, 255, 255, 0.12);
-  --color-primary-text: #000000;
+  /* Primary Controls & Teal Mark */
+  --color-brand-mark: #2DD4BF;
+  --color-primary: #F8FAFC;
+  --color-primary-hover: #E2E8F0;
+  --color-primary-subtle: rgba(45, 212, 191, 0.12);
+  --color-primary-text: #05070B;
 
   /* Top-Pick Platinum Accent */
   --color-top-pick: #FFFFFF;

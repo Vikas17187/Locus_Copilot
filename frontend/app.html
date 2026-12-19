@@ -3,30 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Locus Copilot — Commercial Location Intelligence</title>
-  <meta name="description" content="Map-first location copilot for commercial site selection in Chennai. Linked priority optimization, candidate explainability, and live Places intelligence.">
-  
-  <!-- Typography: IBM Plex Sans, IBM Plex Sans Condensed & Noto Sans Tamil -->
+  <title>LOCUS — Spatial Analysis</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta name="description" content="Map-first commercial site selection workbench for Chennai.">
+
+  <!-- Typography: Inter & Noto Sans Tamil -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600&display=swap" rel="stylesheet">
-  
-  <!-- Modular Design System -->
-  <link rel="stylesheet" href="css/tokens.css?v=3.0">
-  <link rel="stylesheet" href="css/base.css?v=3.0">
-  <link rel="stylesheet" href="css/layout.css?v=3.0">
-  <link rel="stylesheet" href="css/components.css?v=3.0">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600&display=swap" rel="stylesheet">
 
-  <!-- Blocking Theme Bootstrapper -->
+  <!-- Modular Design System -->
+  <link rel="stylesheet" href="css/tokens.css?v=5.0">
+  <link rel="stylesheet" href="css/base.css?v=5.0">
+  <link rel="stylesheet" href="css/layout.css?v=5.0">
+  <link rel="stylesheet" href="css/components.css?v=5.0">
+
+  <!-- Blocking Dark + Liquid Glass Bootstrapper -->
   <script>
-    (function() {
-      var saved = localStorage.getItem('theme');
-      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (saved === 'dark' || (!saved && prefersDark)) {
-        document.documentElement.classList.add('dark-theme');
-      } else {
-        document.documentElement.classList.remove('dark-theme');
-      }
+    (function () {
+      var savedTheme = localStorage.getItem('theme');
+      var isDark = savedTheme !== 'light';
+      document.documentElement.classList.toggle('dark-theme', isDark);
+      document.documentElement.setAttribute('data-theme', isDark ? 'glass-mono' : 'executive-class');
+
+      var savedGlass = localStorage.getItem('liquidGlass');
+      var isGlass = savedGlass !== 'off';
+      document.documentElement.classList.toggle('liquid-glass', isGlass);
+      document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
 
@@ -125,40 +128,8 @@
 </head>
 <body>
 
-  <!-- Universal Top Header -->
-  <header class="site-header" role="banner">
-    <div class="nav-container">
-      <a href="index.html" class="brand-logo" aria-label="Locus Copilot Home">
-        <svg class="brand-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-          <circle cx="12" cy="10" r="3"></circle>
-        </svg>
-        <span>Locus <span class="brand-accent">Copilot</span></span>
-      </a>
-
-      <nav aria-label="Global Navigation">
-        <ul class="nav-links">
-          <li><a href="index.html">Overview</a></li>
-          <li><a href="app.html" class="active" aria-current="page">Analysis</a></li>
-          <li><a href="index.html#verticals">Industries</a></li>
-          <li><a href="dashboard.html">Dashboard</a></li>
-          <li><a href="about.html">About</a></li>
-          <li><a href="contact.html">Contact</a></li>
-          <li id="navAdminItem" style="display:none;"><a href="admin.html">Admin</a></li>
-        </ul>
-      </nav>
-
-      <div class="nav-actions">
-        <button type="button" class="theme-switch-pill" id="themeToggleBtn" onclick="Theme.toggleTheme()" aria-label="Toggle theme" title="Toggle between Obsidian Glass and Executive Class">
-          <span class="theme-pill-dot"></span>
-          <span class="theme-pill-text">Obsidian Glass</span>
-        </button>
-        <div id="navAuthContainer">
-          <a href="login.html" class="nav-auth-link">Sign in</a>
-        </div>
-      </div>
-    </div>
-  </header>
+  <!-- Unified Navigation Shell -->
+  <header data-shell="header" data-active="analysis"></header>
 
   <!-- 3-Column Map-First App Shell -->
   <main class="app-shell" id="appShell">
@@ -254,11 +225,21 @@
         </div>
       </div>
 
-      <!-- Action Button -->
-      <button type="button" class="btn btn-primary btn-block" id="runAnalysisBtn" onclick="executeAnalysis()" style="margin-top:auto;">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <span>Run Copilot Analysis</span>
-      </button>
+      <!-- Action Controls -->
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:0.5rem;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+          <button type="button" class="btn btn-secondary btn-sm" id="smartWeightsBtn" onclick="applySmartWeights()" title="Load ML-recommended weights for this vertical">
+            ML Weights
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="saveProfileBtn" onclick="saveCurrentPreferences()" title="Save weight profile to your dashboard">
+            Save Profile
+          </button>
+        </div>
+        <button type="button" class="btn btn-primary btn-block" id="runAnalysisBtn" onclick="executeAnalysis()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Run Analysis</span>
+        </button>
+      </div>
     </aside>
 
     <!-- CENTER COLUMN: Interactive Google Map -->
@@ -322,7 +303,7 @@
         <div class="card" style="text-align:center;padding:2.5rem 1rem;color:var(--color-text-tertiary);">
           <svg style="margin:0 auto 0.75rem;opacity:0.4;" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
           <div style="font-weight:600;font-size:var(--text-sm);color:var(--color-ink);margin-bottom:0.25rem;">No analysis active</div>
-          <div style="font-size:var(--text-xs);">Choose a locality and click "Run Copilot Analysis" to view top-ranked sites.</div>
+          <div style="font-size:var(--text-xs);">Choose a locality and click "Run Analysis" to view top-ranked sites.</div>
         </div>
       </div>
     </section>
@@ -373,46 +354,15 @@
     </div>
   </div>
 
-  <!-- Universal Footer -->
-  <footer class="site-footer" role="contentinfo">
-    <div class="footer-container">
-      <div class="footer-copy">
-        &copy; 2026 Locus Copilot. Engineering project for commercial location intelligence.
-      </div>
-      <ul class="footer-nav">
-        <li><a href="privacy.html">Privacy</a></li>
-        <li><a href="terms.html">Terms</a></li>
-        <li><a href="contact.html">Contact</a></li>
-        <li><a href="https://github.com/Vikas17187/Locus_Copilot.git" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-      </ul>
-    </div>
-  </footer>
-
-  <!-- Phone Bottom Tab Bar (Mobile <= 768px) -->
-  <nav class="phone-tab-bar" aria-label="Mobile Navigation">
-    <a href="app.html" class="phone-tab-item active" aria-current="page">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-      <span>Analyse</span>
-    </a>
-    <a href="dashboard.html" class="phone-tab-item">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-      <span>Saved</span>
-    </a>
-    <a href="about.html" class="phone-tab-item">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-      <span>About</span>
-    </a>
-    <a href="login.html" class="phone-tab-item">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <span>Account</span>
-    </a>
-  </nav>
+  <footer data-shell="footer"></footer>
+  <nav data-shell="mobile" data-active="analysis"></nav>
 
   <!-- Shared Modules -->
-  <script src="js/dom.js?v=3.0"></script>
-  <script src="js/theme.js?v=3.0"></script>
-  <script src="js/auth.js?v=3.0"></script>
-  <script src="js/api.js?v=3.0"></script>
+  <script src="js/dom.js?v=5.0"></script>
+  <script src="js/theme.js?v=5.0"></script>
+  <script src="js/api.js?v=5.0"></script>
+  <script src="js/shell.js?v=5.0"></script>
+  <script src="js/auth.js?v=5.0"></script>
 
   <!-- Application Controller Logic -->
   <script>
@@ -556,26 +506,73 @@
         localities = data.localities || [];
         setupLocalitySearch();
 
-        // Check URL parameters (e.g. app.html?type=restaurant&locality=Adyar)
+        // Read URL parameters and saved dashboard preferences
         const params = new URLSearchParams(window.location.search);
-        const urlType = params.get('type');
+        const urlType = params.get('type') || params.get('business');
         const urlLoc = params.get('locality');
+        const urlRadius = parseFloat(params.get('radius'));
+        const appliedPref = params.get('appliedPref');
+        const autorun = params.get('autorun') === '1';
+        const urlMode = params.get('mode');
 
         if (urlType) {
           const select = document.getElementById('businessTypeSelect');
-          if (select) {
+          if (select && Array.from(select.options).some(opt => opt.value === urlType)) {
             select.value = urlType;
             onBusinessTypeChanged();
           }
         }
 
+        if (appliedPref === '1') {
+          try {
+            const rawSaved = localStorage.getItem('resumePreference');
+            if (rawSaved) {
+              const pw = JSON.parse(rawSaved);
+              const r = Number(pw.rent ?? pw.w_rent ?? 25);
+              const c = Number(pw.crowd ?? pw.footfall ?? pw.w_footfall ?? 25);
+              const m = Number(pw.competition ?? pw.comp ?? pw.w_competition ?? 25);
+              const a = Number(pw.accessibility ?? pw.transit ?? pw.w_transit ?? 25);
+              const sum = r + c + m + a;
+              const scale = (sum > 0 && sum <= 1.05) ? 100 : 1;
+              const nr = Math.round(r * scale);
+              const nc = Math.round(c * scale);
+              const nm = Math.round(m * scale);
+              const na = Math.max(0, 100 - (nr + nc + nm));
+              setWeightDistribution(nr, nc, nm, na);
+              localStorage.removeItem('resumePreference');
+            }
+          } catch (prefErr) {
+            console.warn('Could not apply saved preference:', prefErr);
+          }
+        }
+
+        if (!isNaN(urlRadius) && urlRadius >= 1 && urlRadius <= 15) {
+          const slider = document.getElementById('radiusSlider');
+          if (slider) {
+            slider.value = urlRadius;
+            onRadiusChanged(urlRadius);
+          }
+        }
+
         if (urlLoc) {
-          const match = localities.find(l => (l.locality_name || l.name || '').toLowerCase() === urlLoc.toLowerCase());
-          if (match) selectLocality(match);
+          const normalized = urlLoc.trim().toLowerCase();
+          const match = localities.find(l => (l.locality_name || l.name || '').toLowerCase() === normalized)
+            || localities.find(l => (l.locality_name || l.name || '').toLowerCase().includes(normalized));
+          if (match) {
+            selectLocality(match);
+          } else if (localities.length > 0) {
+            const def = localities.find(l => (l.name || '').includes('T. Nagar')) || localities[0];
+            selectLocality(def);
+          }
         } else if (localities.length > 0) {
-          // Default to T. Nagar or first locality
           const def = localities.find(l => (l.name || '').includes('T. Nagar')) || localities[0];
           selectLocality(def);
+        }
+
+        if (urlMode === 'clusters') {
+          await setMapDisplayMode('clusters');
+        } else if (autorun && selectedLocality) {
+          await executeAnalysis();
         }
       } catch (err) {
         console.error('Failed to load localities:', err);
@@ -755,7 +752,7 @@
         alert(err.message || 'Analysis could not be completed.');
       } finally {
         runBtn.disabled = false;
-        runBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Run Copilot Analysis</span>';
+        runBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Run Analysis</span>';
       }
     }
 
@@ -830,12 +827,18 @@
               </div>
             </div>
 
-            <!-- Action Bar: AI Investment Memo & Compare Checkbox -->
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.4rem;padding-top:0.35rem;border-top:1px solid var(--color-border-subtle);" onclick="event.stopPropagation();">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="openAiDueDiligence(${rank})" style="padding:0.25rem 0.6rem;font-size:11px;gap:0.35rem;" title="Generate AI Commercial Due-Diligence & Investment Memo">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                <span>AI Investment Memo</span>
-              </button>
+            <!-- Action Bar: AI Investment Memo, Bookmark & Compare -->
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.45rem;flex-wrap:wrap;margin-top:0.4rem;padding-top:0.35rem;border-top:1px solid var(--color-border-subtle);" onclick="event.stopPropagation();">
+              <div style="display:inline-flex;align-items:center;gap:0.35rem;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openAiDueDiligence(${rank})" style="padding:0.25rem 0.6rem;font-size:11px;gap:0.35rem;" title="Generate AI Commercial Due-Diligence & Investment Memo">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                  <span>AI Memo</span>
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" id="favBtn_${rank}" onclick="bookmarkCandidate(${rank})" style="padding:0.25rem 0.55rem;font-size:11px;gap:0.3rem;" title="Save to Dashboard Favorites">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                  <span>Save</span>
+                </button>
+              </div>
               <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:var(--text-xs);cursor:pointer;color:var(--color-text-secondary);">
                 <input type="checkbox" onchange="toggleCompareItem('${DOM.escapeHtml(r.id)}', this.checked)" ${isChecked ? 'checked' : ''}>
                 <span>Compare</span>
@@ -1135,7 +1138,7 @@
             ${DOM.escapeHtml(memo.executive_summary || '')}
           </p>
           <div style="font-size:11px;color:var(--color-text-tertiary);margin-top:0.25rem;">
-            Powered by <strong>${DOM.escapeHtml(memo.powered_by || 'Locus Spatial Economist Model')}</strong>
+            Powered by <strong>${DOM.escapeHtml(memo.powered_by || 'LOCUS Spatial Economist Model')}</strong>
           </div>
         </div>
 
@@ -1411,6 +1414,112 @@
       executeAnalysis();
     }
 
+    // Apply ML Smart Weights for active business vertical
+    async function applySmartWeights() {
+      const btn = document.getElementById('smartWeightsBtn');
+      const bType = document.getElementById('businessTypeSelect').value;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Tuning...';
+      }
+      try {
+        const res = await API.fetch(`/ml/smart-weights/${encodeURIComponent(bType)}`);
+        const rw = res && res.recommended_weights;
+        if (rw) {
+          const scale = (Number(rw.rent || 0) + Number(rw.crowd || 0) + Number(rw.competition || 0) + Number(rw.accessibility || 0)) <= 1.05 ? 100 : 1;
+          const r = Math.round(Number(rw.rent || 0) * scale);
+          const c = Math.round(Number(rw.crowd || 0) * scale);
+          const m = Math.round(Number(rw.competition || 0) * scale);
+          const a = Math.max(0, 100 - (r + c + m));
+          setWeightDistribution(r, c, m, a);
+        }
+        if (btn) btn.textContent = 'Applied ✓';
+      } catch (err) {
+        console.warn('Could not load smart weights:', err);
+        if (btn) btn.textContent = 'ML Weights';
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          setTimeout(() => { btn.textContent = 'ML Weights'; }, 1800);
+        }
+      }
+    }
+
+    // Save custom priority weights profile to user dashboard
+    async function saveCurrentPreferences() {
+      if (!Auth.getToken()) {
+        window.location.href = 'login.html';
+        return;
+      }
+      const bType = document.getElementById('businessTypeSelect').value;
+      const locName = selectedLocality ? (selectedLocality.locality_name || selectedLocality.name) : 'Chennai';
+      const prefName = `${bType.charAt(0).toUpperCase() + bType.slice(1)} · ${locName}`;
+      const btn = document.getElementById('saveProfileBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+      }
+      try {
+        await API.fetch('/user/preferences', {
+          method: 'POST',
+          body: {
+            preference_name: prefName,
+            weights: {
+              rent: weights.rent / 100,
+              crowd: weights.crowd / 100,
+              competition: weights.comp / 100,
+              accessibility: weights.access / 100
+            },
+            business_type: bType,
+            search_radius: parseFloat(document.getElementById('radiusSlider').value) || 5,
+            description: `Saved from LOCUS workspace around ${locName}`
+          }
+        });
+        if (btn) btn.textContent = 'Saved ✓';
+      } catch (err) {
+        alert('Could not save profile: ' + (err.message || 'Unknown error'));
+        if (btn) btn.textContent = 'Save Profile';
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          setTimeout(() => { btn.textContent = 'Save Profile'; }, 1800);
+        }
+      }
+    }
+
+    // Bookmark ranked candidate zone to favorites
+    async function bookmarkCandidate(rank) {
+      if (!Auth.getToken()) {
+        window.location.href = 'login.html';
+        return;
+      }
+      const cand = currentResults[rank - 1];
+      if (!cand) return;
+      const btn = document.getElementById(`favBtn_${rank}`);
+      const bType = document.getElementById('businessTypeSelect').value;
+      const locName = cand.locality_name || cand.name;
+      const scorePct = (cand.score_percent || (cand.score * 100)).toFixed(1);
+      if (btn) btn.disabled = true;
+      try {
+        await API.fetch('/user/favorites', {
+          method: 'POST',
+          body: {
+            location_id: String(cand.id || locName),
+            location_name: locName,
+            latitude: cand.lat || 13.0827,
+            longitude: cand.lon || 80.2707,
+            notes: `${bType} · Rank #${rank} (${scorePct}% fit)`
+          }
+        });
+        if (btn) {
+          btn.querySelector('span').textContent = 'Saved ✓';
+        }
+      } catch (err) {
+        alert('Could not bookmark site: ' + (err.message || 'Unknown error'));
+        if (btn) btn.disabled = false;
+      }
+    }
+
     // Save Search to Dashboard
     async function saveCurrentSearch() {
       if (!selectedLocality || currentResults.length === 0) return;
@@ -1440,7 +1549,7 @@
 
     // Google Maps Auth Failure Hook
     window.gm_authFailure = function() {
-      console.info('[Locus Copilot] Google Maps authentication check completed.');
+      console.info('[LOCUS] Google Maps authentication check completed.');
       const overlay = document.getElementById('mapStatusOverlay');
       if (overlay) {
         overlay.style.display = 'block';
@@ -1462,35 +1571,11 @@
             initMap();
           } else if (attempts >= 30) {
             clearInterval(checkGoogle);
-            console.info('[Locus Copilot] Maps script check timed out. Spatial analysis remains active.');
+            console.info('[LOCUS] Maps script check timed out. Spatial analysis remains active.');
           }
         }, 100);
       }
     });
   </script>
-
-  <!-- Phone Bottom Tab Bar (Visible on mobile <= 768px) -->
-  <nav class="phone-tab-bar" aria-label="Mobile Navigation">
-    <a href="index.html" class="phone-tab-item">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-      <span>Overview</span>
-    </a>
-    <a href="app.html" class="phone-tab-item active">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
-      <span>Analysis</span>
-    </a>
-    <a href="dashboard.html" class="phone-tab-item">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-      <span>Dashboard</span>
-    </a>
-    <a href="about.html" class="phone-tab-item">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-      <span>About</span>
-    </a>
-    <a href="contact.html" class="phone-tab-item">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-      <span>Contact</span>
-    </a>
-  </nav>
 </body>
 </html>

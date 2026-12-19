@@ -3,27 +3,38 @@
  * Unified Top Bar | Phone Tab Bar | App Shell | Footer
  */
 
-/* ==================== APPLE-STYLE UNIFIED TOP BAR ==================== */
+/* ==================== UNIFIED ARCHITECTURAL HEADER ==================== */
 .site-header {
   position: sticky;
   top: 0;
   z-index: var(--z-header);
-  height: 48px;
-  background: rgba(255, 255, 255, 0.82);
+  height: 56px;
+  background: rgba(255, 255, 255, 0.94);
   border-bottom: 1px solid var(--color-border);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
   display: flex;
   align-items: center;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.25s ease, border-color 0.25s ease, backdrop-filter 0.25s ease;
 }
 
-body.dark-theme .site-header,
+html.liquid-glass .site-header {
+  background: rgba(255, 255, 255, 0.62);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.05);
+}
+
 html.dark-theme .site-header {
-  background: rgba(0, 0, 0, 0.75);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  background: rgba(9, 12, 18, 0.94);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+html.dark-theme.liquid-glass .site-header {
+  background: rgba(9, 12, 18, 0.60);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .site-header .nav-container {
@@ -34,18 +45,18 @@ html.dark-theme .site-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
 .brand-logo {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.55rem;
   text-decoration: none;
   font-weight: 700;
   font-size: 14px;
   color: var(--color-ink);
-  letter-spacing: -0.02em;
+  letter-spacing: 0.14em;
   flex-shrink: 0;
   transition: opacity 0.15s ease;
 }
@@ -56,13 +67,13 @@ html.dark-theme .site-header {
 }
 
 .brand-logo .brand-icon {
-  width: 20px;
-  height: 20px;
-  color: var(--color-primary);
+  width: 22px;
+  height: 22px;
+  color: var(--color-brand-mark, var(--color-primary));
 }
 
 .brand-logo .brand-accent {
-  color: var(--color-primary);
+  color: var(--color-brand-mark, var(--color-primary));
 }
 
 .nav-links {
@@ -118,8 +129,199 @@ html.dark-theme .site-header {
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
   flex-shrink: 0;
+}
+
+/* Unified Dark Mode & Liquid Glass Switches */
+.locus-switch-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.locus-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.5rem 0.28rem 0.48rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  white-space: nowrap;
+}
+
+.locus-switch-btn:hover {
+  color: var(--color-ink);
+  border-color: var(--color-border-hover);
+}
+
+html.liquid-glass .locus-switch-btn {
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border-color: rgba(255, 255, 255, 0.72);
+}
+
+html.dark-theme .locus-switch-btn {
+  background: #0F141C;
+  border-color: rgba(255, 255, 255, 0.10);
+  color: var(--color-text-secondary);
+}
+
+html.dark-theme.liquid-glass .locus-switch-btn {
+  background: rgba(18, 24, 34, 0.54);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.locus-switch-btn.is-on {
+  color: var(--color-ink);
+}
+
+.locus-switch-icon {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.locus-switch-track {
+  position: relative;
+  width: 26px;
+  height: 15px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.16);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  flex-shrink: 0;
+  transition: background-color 0.24s ease, border-color 0.24s ease;
+}
+
+html.dark-theme .locus-switch-track {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.10);
+}
+
+.locus-switch-btn.is-on .locus-switch-track {
+  background: #0E7490;
+  border-color: #0E7490;
+}
+
+html.dark-theme .locus-switch-btn.is-on .locus-switch-track {
+  background: #2DD4BF;
+  border-color: #2DD4BF;
+}
+
+.locus-switch-btn[data-glass-switch].is-on .locus-switch-track {
+  background: #047857;
+  border-color: #047857;
+}
+
+html.dark-theme .locus-switch-btn[data-glass-switch].is-on .locus-switch-track {
+  background: #38BDF8;
+  border-color: #38BDF8;
+}
+
+.locus-switch-thumb {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.locus-switch-btn.is-on .locus-switch-thumb {
+  transform: translateX(11px);
+}
+
+html.dark-theme .locus-switch-btn.is-on .locus-switch-thumb {
+  background: #05070B;
+}
+
+.locus-nav-divider {
+  width: 1px;
+  height: 16px;
+  background: var(--color-border);
+}
+
+.nav-auth-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.nav-signup-btn {
+  border-radius: 9999px !important;
+  padding: 0.38rem 0.85rem !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+
+@media (max-width: 900px) {
+  .locus-switch-label {
+    display: none;
+  }
+  .locus-nav-divider {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .site-header .nav-container {
+    padding: 0 0.75rem;
+    gap: 0.45rem;
+  }
+  .brand-logo {
+    font-size: 12.5px;
+    letter-spacing: 0.1em;
+    gap: 0.38rem;
+  }
+  .brand-logo .brand-icon {
+    width: 18px;
+    height: 18px;
+  }
+  .nav-actions {
+    gap: 0.35rem;
+  }
+  .locus-switch-group {
+    gap: 0.28rem;
+  }
+  .locus-switch-btn {
+    padding: 0.22rem 0.36rem;
+    gap: 0.28rem;
+  }
+  .locus-switch-btn .locus-switch-track {
+    width: 22px;
+    height: 13px;
+  }
+  .locus-switch-btn .locus-switch-thumb {
+    width: 9px;
+    height: 9px;
+  }
+  .locus-switch-btn.is-on .locus-switch-thumb {
+    transform: translateX(9px);
+  }
+  .nav-auth-pair {
+    gap: 0.25rem;
+  }
+  .nav-auth-link {
+    padding: 0.25rem 0.4rem;
+    font-size: 12px;
+  }
+  .nav-signup-btn {
+    padding: 0.3rem 0.62rem !important;
+    font-size: 11.5px !important;
+  }
 }
 
 .theme-switch-btn {
@@ -301,8 +503,25 @@ html.dark-theme .site-header {
 .site-footer {
   background: var(--color-surface);
   border-top: 1px solid var(--color-border);
-  padding: 2.5rem 1.5rem;
+  padding: 1.75rem 1.5rem;
   margin-top: auto;
+}
+
+html.liquid-glass .site-footer {
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+html.dark-theme .site-footer {
+  background: rgba(8, 11, 16, 0.94);
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+html.dark-theme.liquid-glass .site-footer {
+  background: rgba(8, 11, 16, 0.58);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
 }
 
 .site-footer .footer-container {
@@ -361,11 +580,22 @@ html.dark-theme .site-header {
   box-shadow: var(--shadow-md);
 }
 
-body.dark-theme .phone-tab-bar {
-  background: rgba(0, 0, 0, 0.85);
+html.dark-theme .phone-tab-bar {
+  background: rgba(9, 12, 18, 0.94);
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+html.dark-theme.liquid-glass .phone-tab-bar {
+  background: rgba(9, 12, 18, 0.68);
   border-top: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+}
+
+html.liquid-glass:not(.dark-theme) .phone-tab-bar {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
 }
 
 @media (max-width: 768px) {
@@ -413,7 +643,7 @@ body.dark-theme .phone-tab-bar {
 /* ==================== APP SHELL (3-COLUMN LAYOUT) ==================== */
 .app-shell {
   display: flex;
-  height: calc(100vh - 64px);
+  height: calc(100vh - 56px);
   overflow: hidden;
   position: relative;
 }
@@ -451,20 +681,44 @@ body.dark-theme .phone-tab-bar {
   gap: 1rem;
 }
 
+html.liquid-glass .brief-panel,
+html.liquid-glass .results-panel {
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+}
+
+html.dark-theme:not(.liquid-glass) .brief-panel,
+html.dark-theme:not(.liquid-glass) .results-panel {
+  background: #0C1017;
+}
+
 @media (max-width: 1024px) {
   .app-shell {
     flex-direction: column;
     height: auto;
     overflow: visible;
+    width: 100%;
   }
   .brief-panel,
   .results-panel {
     width: 100%;
+    min-width: 0;
     height: auto;
     border: none;
+    overflow: visible;
   }
   .map-panel {
-    height: 480px;
+    flex: none;
+    min-height: 400px;
+    height: 420px;
     width: 100%;
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 640px) {
+  .map-panel {
+    min-height: 360px;
+    height: 360px;
   }
 }

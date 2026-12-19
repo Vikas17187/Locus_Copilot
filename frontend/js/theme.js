@@ -24,7 +24,7 @@
     if (saved === 'dark' || saved === 'light') {
       return saved;
     }
-    return getSystemPreference();
+    return 'dark';
   }
 
   function getLiquidGlass() {
@@ -118,14 +118,6 @@
   function initTheme() {
     applyTheme(getCurrentTheme(), false);
     applyLiquidGlass(getLiquidGlass(), false);
-
-    if (window.matchMedia) {
-      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-        if (!localStorage.getItem('theme')) {
-          applyTheme(e.matches ? 'dark' : 'light', false);
-        }
-      });
-    }
   }
 
   if (document.readyState === 'loading') {

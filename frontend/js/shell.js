@@ -1,0 +1,211 @@
+/**
+ * LOCUS - Unified Architectural Shell
+ * Injects the shared ambient horizon backdrop, bespoke brand mark,
+ * connected top navigation bar, Dark/Liquid Glass toggles, footer, and mobile tab bar.
+ */
+
+(function (window, document) {
+  'use strict';
+
+  const LOCUS_MARK_SVG = `
+    <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8 3.5H5A1.5 1.5 0 0 0 3.5 5v3"></path>
+      <path d="M16 3.5h3A1.5 1.5 0 0 1 20.5 5v3"></path>
+      <path d="M20.5 16v3a1.5 1.5 0 0 1-1.5 1.5h-3"></path>
+      <path d="M3.5 16v3A1.5 1.5 0 0 0 5 20.5h3"></path>
+      <circle cx="12" cy="12" r="4.1"></circle>
+      <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"></circle>
+    </svg>
+  `.trim();
+
+  const SWITCHES_HTML = `
+    <div class="locus-switch-group">
+      <button
+        type="button"
+        class="locus-switch-btn"
+        id="darkModeSwitch"
+        data-dark-switch
+        role="switch"
+        aria-checked="false"
+        aria-label="Toggle dark mode"
+        title="Toggle Dark / Light Mode"
+        onclick="Theme.toggleTheme()"
+      >
+        <svg class="locus-switch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <span class="locus-switch-label">Dark</span>
+        <span class="locus-switch-track" aria-hidden="true">
+          <span class="locus-switch-thumb"></span>
+        </span>
+      </button>
+
+      <button
+        type="button"
+        class="locus-switch-btn"
+        id="liquidGlassSwitch"
+        data-glass-switch
+        role="switch"
+        aria-checked="true"
+        aria-label="Toggle liquid glass surface"
+        title="Toggle Liquid Glass / Matte Surface"
+        onclick="Theme.toggleLiquidGlass()"
+      >
+        <svg class="locus-switch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+          <polyline points="2 17 12 22 22 17"></polyline>
+          <polyline points="2 12 12 17 22 12"></polyline>
+        </svg>
+        <span class="locus-switch-label">Liquid Glass</span>
+        <span class="locus-switch-track" aria-hidden="true">
+          <span class="locus-switch-thumb"></span>
+        </span>
+      </button>
+    </div>
+  `.trim();
+
+  function renderNavItems(activeKey) {
+    const isClusters = activeKey === 'analysis' && new URLSearchParams(window.location.search).get('mode') === 'clusters';
+    const items = [
+      { key: 'home', href: 'index.html', label: 'Home' },
+      { key: 'analysis', href: 'app.html', label: 'Analysis' },
+      { key: 'clusters', href: 'app.html?mode=clusters', label: 'Clusters' },
+      { key: 'dashboard', href: 'dashboard.html', label: 'Dashboard' },
+      { key: 'about', href: 'about.html', label: 'About' },
+      { key: 'contact', href: 'contact.html', label: 'Contact' },
+    ];
+
+    const resolvedActive = isClusters ? 'clusters' : activeKey;
+    const linksHtml = items.map(item => {
+      const active = item.key === resolvedActive;
+      return `<li><a href="${item.href}"${active ? ' class="active" aria-current="page"' : ''}>${item.label}</a></li>`;
+    }).join('');
+
+    const adminActive = activeKey === 'admin';
+    return linksHtml + `<li id="navAdminItem" style="display:none;"><a href="admin.html"${adminActive ? ' class="active" aria-current="page"' : ''}>Admin</a></li>`;
+  }
+
+  function injectAmbientField() {
+    if (!document.querySelector('.locus-ambient-field')) {
+      const field = document.createElement('div');
+      field.className = 'locus-ambient-field';
+      field.setAttribute('aria-hidden', 'true');
+      document.body.insertBefore(field, document.body.firstChild);
+    }
+  }
+
+  function mountShell() {
+    injectAmbientField();
+
+    const headerHost = document.querySelector('[data-shell="header"]');
+    if (headerHost) {
+      const active = headerHost.getAttribute('data-active') || '';
+      headerHost.className = 'site-header';
+      headerHost.setAttribute('role', 'banner');
+      headerHost.innerHTML = `
+        <div class="nav-container">
+          <a href="index.html" class="brand-logo" aria-label="LOCUS Home">
+            ${LOCUS_MARK_SVG}
+            <span>LOCUS</span>
+          </a>
+          <nav aria-label="Global Navigation">
+            <ul class="nav-links">${renderNavItems(active)}</ul>
+          </nav>
+          <div class="nav-actions">
+            ${SWITCHES_HTML}
+            <span class="locus-nav-divider" aria-hidden="true"></span>
+            <div id="navAuthContainer" data-auth-mode="minimal">
+              <div class="nav-auth-pair">
+                <a href="login.html" class="nav-auth-link">Sign in</a>
+                <a href="register.html" class="btn btn-primary btn-sm nav-signup-btn">Sign up</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    const authHeaderHost = document.querySelector('[data-shell="auth-header"]');
+    if (authHeaderHost) {
+      authHeaderHost.className = 'auth-header-bar';
+      authHeaderHost.innerHTML = `
+        <a href="index.html" class="btn btn-ghost btn-sm" aria-label="Return to LOCUS home" style="display:inline-flex;align-items:center;gap:0.45rem;">
+          ${LOCUS_MARK_SVG}
+          <span>&larr; LOCUS</span>
+        </a>
+        ${SWITCHES_HTML}
+      `;
+    }
+
+    const footerHost = document.querySelector('[data-shell="footer"]');
+    if (footerHost) {
+      footerHost.className = 'site-footer';
+      footerHost.setAttribute('role', 'contentinfo');
+      footerHost.innerHTML = `
+        <div class="footer-container">
+          <div class="footer-copy">
+            &copy; 2026 LOCUS &middot; Spatial Commercial Intelligence
+          </div>
+          <ul class="footer-nav">
+            <li><a href="app.html">Analysis</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+            <li><a href="terms.html">Terms</a></li>
+            <li><a href="https://github.com/Vikas17187/Locus_Copilot" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          </ul>
+        </div>
+      `;
+    }
+
+    const mobileHost = document.querySelector('[data-shell="mobile"]');
+    if (mobileHost) {
+      const active = mobileHost.getAttribute('data-active') || '';
+      mobileHost.className = 'phone-tab-bar';
+      mobileHost.setAttribute('aria-label', 'Mobile Navigation');
+      mobileHost.innerHTML = `
+        <a href="index.html" class="phone-tab-item${active === 'home' ? ' active" aria-current="page' : ''}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+          <span>Home</span>
+        </a>
+        <a href="app.html" class="phone-tab-item${active === 'analysis' ? ' active" aria-current="page' : ''}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
+          <span>Analysis</span>
+        </a>
+        <a href="dashboard.html" class="phone-tab-item${active === 'dashboard' ? ' active" aria-current="page' : ''}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+          <span>Dashboard</span>
+        </a>
+        <a href="about.html" class="phone-tab-item${active === 'about' ? ' active" aria-current="page' : ''}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+          <span>About</span>
+        </a>
+        <a href="contact.html" class="phone-tab-item${active === 'contact' ? ' active" aria-current="page' : ''}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+          <span>Contact</span>
+        </a>
+      `;
+    }
+
+    // Re-sync switch states and auth bar immediately after DOM mount
+    if (window.Theme && typeof window.Theme.initTheme === 'function') {
+      window.Theme.initTheme();
+    }
+    if (window.Auth && typeof window.Auth.renderNavAuth === 'function') {
+      window.Auth.renderNavAuth();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountShell);
+  } else {
+    mountShell();
+  }
+
+  window.LocusShell = {
+    markSvg: LOCUS_MARK_SVG,
+    switchesHtml: SWITCHES_HTML,
+    mountShell: mountShell
+  };
+})(window, document);

@@ -2,131 +2,131 @@
   "dataset_size": 916,
   "cross_validation_benchmark": {
     "Baseline Ridge Regression": {
-      "cv_r2": 0.8193,
-      "cv_mae": 7.65,
-      "cv_mape": 13.02,
-      "cv_rmse": 11.1
+      "cv_r2": 0.8235,
+      "cv_mae": 7.48,
+      "cv_mape": 12.67,
+      "cv_rmse": 11.02
     },
     "Random Forest Regressor": {
-      "cv_r2": 0.9109,
-      "cv_mae": 4.54,
-      "cv_mape": 6.89,
-      "cv_rmse": 7.77
+      "cv_r2": 0.9036,
+      "cv_mae": 4.86,
+      "cv_mape": 7.23,
+      "cv_rmse": 8.13
     },
     "Extra Trees Regressor": {
-      "cv_r2": 0.9109,
-      "cv_mae": 4.51,
-      "cv_mape": 6.74,
-      "cv_rmse": 7.77
+      "cv_r2": 0.9091,
+      "cv_mae": 4.72,
+      "cv_mape": 7.01,
+      "cv_rmse": 7.91
     },
     "HistGradientBoosting Regressor": {
-      "cv_r2": 0.914,
-      "cv_mae": 4.16,
-      "cv_mape": 6.38,
-      "cv_rmse": 7.5
+      "cv_r2": 0.9013,
+      "cv_mae": 4.72,
+      "cv_mape": 7.02,
+      "cv_rmse": 8.23
     }
   },
-  "selected_best_model": "HistGradientBoosting Regressor",
+  "selected_best_model": "Extra Trees Regressor",
   "holdout_test_metrics": {
-    "r2_score": 0.8785,
-    "mae_inr": 4.58,
-    "rmse_inr": 8.24,
-    "mape_percent": 6.99
+    "r2_score": 0.9007,
+    "mae_inr": 4.63,
+    "rmse_inr": 7.35,
+    "mape_percent": 7.55
   },
   "top_features": {
-    "dist_to_tnagar": 0.3913,
-    "dist_to_guindy_omr": 0.2516,
-    "lon": 0.0815,
-    "dist_to_airport": 0.0441,
-    "transit_stops": 0.0298,
-    "lat": 0.0121,
-    "bus_stops": 0.0045,
-    "poi_count": 0.004,
-    "dist_to_nungambakkam": 0.0039,
-    "dist_to_parrys_cbd": 0.0028
+    "dist_to_tnagar": 22.72,
+    "dist_to_nungambakkam": 11.11,
+    "transit_stops": 9.77,
+    "dist_to_guindy_omr": 9.64,
+    "bus_stops": 9.17,
+    "min_dist_to_any_cbd": 6.38,
+    "lon": 4.19,
+    "poi_count": 3.92,
+    "amenities": 3.78,
+    "dist_to_parrys_cbd": 3.46
   },
   "sample_undervalued": [
     {
       "name": "Near Kilpauk",
-      "actual_rent": 58.41,
-      "predicted_fair_rent": 83.1,
-      "arbitrage_pct": 29.7,
-      "poi_count": 268,
-      "transit_stops": 2
+      "actual_rent": 53.87244432295386,
+      "predicted_fair_rent": 78.8,
+      "arbitrage_pct": 31.6,
+      "poi_count": 125,
+      "transit_stops": 0
     },
     {
-      "name": "Near Nerkundram",
-      "actual_rent": 67.47,
-      "predicted_fair_rent": 92.8,
-      "arbitrage_pct": 27.3,
-      "poi_count": 267,
-      "transit_stops": 4
+      "name": "Near Mogappair",
+      "actual_rent": 54.76,
+      "predicted_fair_rent": 79.5,
+      "arbitrage_pct": 31.1,
+      "poi_count": 541,
+      "transit_stops": 1
     },
     {
       "name": "Near Kandanchavadi",
       "actual_rent": 50.17651366834052,
-      "predicted_fair_rent": 67.4,
-      "arbitrage_pct": 25.6,
+      "predicted_fair_rent": 63.4,
+      "arbitrage_pct": 20.9,
       "poi_count": 20,
       "transit_stops": 0
     },
     {
-      "name": "Near Nolambur",
-      "actual_rent": 55.28238347774415,
-      "predicted_fair_rent": 69.8,
-      "arbitrage_pct": 20.8,
-      "poi_count": 396,
-      "transit_stops": 0
+      "name": "Near Mogappair East",
+      "actual_rent": 56.66,
+      "predicted_fair_rent": 71.4,
+      "arbitrage_pct": 20.6,
+      "poi_count": 219,
+      "transit_stops": 3
     },
     {
-      "name": "Shenoy Nagar",
-      "actual_rent": 82.0,
-      "predicted_fair_rent": 102.9,
-      "arbitrage_pct": 20.3,
-      "poi_count": 335,
-      "transit_stops": 0
+      "name": "Near Madhavaram",
+      "actual_rent": 42.54,
+      "predicted_fair_rent": 53.5,
+      "arbitrage_pct": 20.5,
+      "poi_count": 91,
+      "transit_stops": 2
     }
   ],
   "sample_overvalued": [
     {
-      "name": "Nungambakkam",
-      "actual_rent": 156.25,
-      "predicted_fair_rent": 91.4,
-      "arbitrage_pct": -71.0,
-      "poi_count": 814,
-      "transit_stops": 5
-    },
-    {
       "name": "Near Alapakkam",
       "actual_rent": 65.37951237720534,
-      "predicted_fair_rent": 46.5,
-      "arbitrage_pct": -40.6,
+      "predicted_fair_rent": 48.6,
+      "arbitrage_pct": -34.5,
       "poi_count": 39,
       "transit_stops": 0
     },
     {
-      "name": "Near George Town",
-      "actual_rent": 88.42,
-      "predicted_fair_rent": 66.7,
-      "arbitrage_pct": -32.6,
-      "poi_count": 780,
-      "transit_stops": 2
+      "name": "Near Anna Nagar West",
+      "actual_rent": 126.39,
+      "predicted_fair_rent": 95.4,
+      "arbitrage_pct": -32.5,
+      "poi_count": 437,
+      "transit_stops": 6
     },
     {
       "name": "Near Alapakkam",
       "actual_rent": 67.30078752547509,
-      "predicted_fair_rent": 51.9,
-      "arbitrage_pct": -29.7,
+      "predicted_fair_rent": 53.5,
+      "arbitrage_pct": -25.8,
       "poi_count": 152,
       "transit_stops": 0
     },
     {
-      "name": "Lattice Bridge Road",
-      "actual_rent": 105.0,
-      "predicted_fair_rent": 82.3,
-      "arbitrage_pct": -27.6,
-      "poi_count": 650,
+      "name": "Near George Town",
+      "actual_rent": 81.73123160901756,
+      "predicted_fair_rent": 65.9,
+      "arbitrage_pct": -24.0,
+      "poi_count": 528,
       "transit_stops": 0
+    },
+    {
+      "name": "Near Mandaveli",
+      "actual_rent": 139.12,
+      "predicted_fair_rent": 112.3,
+      "arbitrage_pct": -23.9,
+      "poi_count": 213,
+      "transit_stops": 5
     }
   ]
 }

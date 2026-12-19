@@ -395,35 +395,54 @@
   color: var(--color-ink);
 }
 
-/* ==================== THEME 1: PURE B&W GLASSMORPHISM ENHANCEMENTS ==================== */
-body.dark-theme .panel,
-body.dark-theme .card,
-body.dark-theme .hero-preview-card,
-body.dark-theme .step-card,
-body.dark-theme .business-card,
-body.dark-theme .metric-card,
-body.dark-theme .pillar-card,
-body.dark-theme .author-card,
-body.dark-theme .form-card,
-body.dark-theme .info-card,
-body.dark-theme .section-card,
-body.dark-theme .stat-card,
-body.dark-theme .table-card,
-body.dark-theme .policy-section,
-body.dark-theme .terms-section,
-body.dark-theme .auth-card,
-body.dark-theme .priority-control,
-body.dark-theme .modal-dialog,
-body.dark-theme .compare-tray,
-body.dark-theme .compare-card,
-body.dark-theme .sim-container,
-body.dark-theme .account-dropdown-panel,
-body.dark-theme .zone-card {
-  background: rgba(18, 18, 24, 0.65) !important;
+/* ==================== THEME 1: OBSIDIAN GLASS & MATTE DARK ==================== */
+body.dark-theme.liquid-glass .panel,
+body.dark-theme.liquid-glass .card,
+body.dark-theme.liquid-glass .hero-preview-card,
+body.dark-theme.liquid-glass .step-card,
+body.dark-theme.liquid-glass .business-card,
+body.dark-theme.liquid-glass .metric-card,
+body.dark-theme.liquid-glass .pillar-card,
+body.dark-theme.liquid-glass .author-card,
+body.dark-theme.liquid-glass .form-card,
+body.dark-theme.liquid-glass .info-card,
+body.dark-theme.liquid-glass .section-card,
+body.dark-theme.liquid-glass .stat-card,
+body.dark-theme.liquid-glass .table-card,
+body.dark-theme.liquid-glass .policy-section,
+body.dark-theme.liquid-glass .terms-section,
+body.dark-theme.liquid-glass .auth-card,
+body.dark-theme.liquid-glass .priority-control,
+body.dark-theme.liquid-glass .modal-dialog,
+body.dark-theme.liquid-glass .compare-tray,
+body.dark-theme.liquid-glass .compare-card,
+body.dark-theme.liquid-glass .sim-container,
+body.dark-theme.liquid-glass .account-dropdown-panel,
+body.dark-theme.liquid-glass .zone-card {
+  background: rgba(18, 18, 24, 0.62) !important;
   backdrop-filter: blur(28px) saturate(190%) !important;
   -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
+body.dark-theme:not(.liquid-glass) .panel,
+body.dark-theme:not(.liquid-glass) .card,
+body.dark-theme:not(.liquid-glass) .form-card,
+body.dark-theme:not(.liquid-glass) .info-card,
+body.dark-theme:not(.liquid-glass) .section-card,
+body.dark-theme:not(.liquid-glass) .stat-card,
+body.dark-theme:not(.liquid-glass) .table-card,
+body.dark-theme:not(.liquid-glass) .auth-card,
+body.dark-theme:not(.liquid-glass) .priority-control,
+body.dark-theme:not(.liquid-glass) .modal-dialog,
+body.dark-theme:not(.liquid-glass) .compare-tray,
+body.dark-theme:not(.liquid-glass) .account-dropdown-panel {
+  background: #101014 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6) !important;
 }
 
 body.dark-theme .panel:hover,
@@ -433,9 +452,27 @@ body.dark-theme .business-card:hover,
 body.dark-theme .metric-card:hover,
 body.dark-theme .pillar-card:hover,
 body.dark-theme .zone-card:hover {
-  border-color: rgba(255, 255, 255, 0.3) !important;
-  box-shadow: 0 20px 48px -8px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  box-shadow: 0 20px 48px -8px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
   transform: translateY(-2px);
+}
+
+/* ==================== LIGHT MODE: LIQUID GLASS VS EXECUTIVE MATTE ==================== */
+body:not(.dark-theme).liquid-glass .panel,
+body:not(.dark-theme).liquid-glass .card,
+body:not(.dark-theme).liquid-glass .form-card,
+body:not(.dark-theme).liquid-glass .info-card,
+body:not(.dark-theme).liquid-glass .section-card,
+body:not(.dark-theme).liquid-glass .stat-card,
+body:not(.dark-theme).liquid-glass .table-card,
+body:not(.dark-theme).liquid-glass .auth-card,
+body:not(.dark-theme).liquid-glass .modal-dialog,
+body:not(.dark-theme).liquid-glass .account-dropdown-panel {
+  background: rgba(255, 255, 255, 0.62) !important;
+  backdrop-filter: blur(24px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow: 0 12px 34px -8px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
 }
 
 body.dark-theme .btn-primary {
@@ -488,17 +525,17 @@ body.dark-theme .badge-top-pick {
   box-shadow: 0 0 16px rgba(255, 255, 255, 0.3) !important;
 }
 
-/* ==================== THEME 2: PURELY PROFESSIONAL AND CLASS ENHANCEMENTS ==================== */
-body:not(.dark-theme) .panel,
-body:not(.dark-theme) .card,
-body:not(.dark-theme) .hero-preview-card,
-body:not(.dark-theme) .step-card,
-body:not(.dark-theme) .business-card,
-body:not(.dark-theme) .metric-card,
-body:not(.dark-theme) .section-card,
-body:not(.dark-theme) .stat-card,
-body:not(.dark-theme) .table-card,
-body:not(.dark-theme) .zone-card {
+/* ==================== THEME 2: EXECUTIVE MATTE FALLBACK ==================== */
+body:not(.dark-theme):not(.liquid-glass) .panel,
+body:not(.dark-theme):not(.liquid-glass) .card,
+body:not(.dark-theme):not(.liquid-glass) .hero-preview-card,
+body:not(.dark-theme):not(.liquid-glass) .step-card,
+body:not(.dark-theme):not(.liquid-glass) .business-card,
+body:not(.dark-theme):not(.liquid-glass) .metric-card,
+body:not(.dark-theme):not(.liquid-glass) .section-card,
+body:not(.dark-theme):not(.liquid-glass) .stat-card,
+body:not(.dark-theme):not(.liquid-glass) .table-card,
+body:not(.dark-theme):not(.liquid-glass) .zone-card {
   background: #FFFFFF !important;
   border: 1px solid #E2E8F0 !important;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px -4px rgba(15, 23, 42, 0.06) !important;
@@ -700,80 +737,6 @@ body.dark-theme .sim-viewport {
 
 body:not(.dark-theme) .sim-viewport {
   background: #0B192C;
-}
-
-/* Mode Switcher inside Simulator Strip */
-.sim-view-toggle {
-  display: inline-flex;
-  align-items: center;
-  background: rgba(0, 0, 0, 0.05);
-  border: 1px solid var(--color-border);
-  border-radius: 9999px;
-  padding: 2px;
-  gap: 2px;
-  margin-left: auto;
-}
-
-body.dark-theme .sim-view-toggle {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.12);
-}
-
-.sim-view-btn {
-  background: transparent;
-  border: none;
-  border-radius: 9999px;
-  padding: 0.25rem 0.65rem;
-  font-size: 11px;
-  font-weight: 600;
-  font-family: inherit;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  transition: all 0.18s ease;
-  user-select: none;
-}
-
-.sim-view-btn:hover {
-  color: var(--color-ink);
-}
-
-.sim-view-btn.active {
-  background: var(--color-surface);
-  color: var(--color-ink);
-  box-shadow: var(--shadow-sm);
-}
-
-body.dark-theme .sim-view-btn.active {
-  background: #FFFFFF;
-  color: #000000;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
-}
-
-/* ASCII Pulse Living Field Viewport */
-.ascii-viewport {
-  height: 240px;
-  position: relative;
-  background: #000000;
-  overflow: hidden;
-  user-select: none;
-}
-
-body.dark-theme .ascii-viewport {
-  background: #000000;
-}
-
-body:not(.dark-theme) .ascii-viewport {
-  background: #F8F9FA;
-}
-
-.ascii-viewport canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  cursor: crosshair;
 }
 
 /* Radar Grid Background */

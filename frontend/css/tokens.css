@@ -180,3 +180,34 @@ body.dark-theme {
   --scrollbar-thumb: rgba(255, 255, 255, 0.2);
   --scrollbar-thumb-hover: rgba(255, 255, 255, 0.4);
 }
+
+/* ==================== SMOOTH THEME & GLASS TRANSITIONS ==================== */
+html.theme-transitioning body,
+html.theme-transitioning .site-header,
+html.theme-transitioning .panel,
+html.theme-transitioning .card,
+html.theme-transitioning .btn,
+html.theme-transitioning .locus-surface,
+html.theme-transitioning .locus-feature-card,
+html.theme-transitioning .locus-switch-track,
+html.theme-transitioning .locus-switch-thumb {
+  transition:
+    background-color 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    backdrop-filter 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transitioning body,
+  html.theme-transitioning .site-header,
+  html.theme-transitioning .panel,
+  html.theme-transitioning .card,
+  html.theme-transitioning .btn,
+  html.theme-transitioning .locus-surface,
+  html.theme-transitioning .locus-feature-card {
+    transition: none !important;
+  }
+}

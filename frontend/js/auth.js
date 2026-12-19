@@ -90,9 +90,19 @@
         </div>
       `;
     } else {
-      container.innerHTML = `
-        <a href="login.html" class="nav-auth-link">Sign In</a>
-      `;
+      const authMode = container.getAttribute('data-auth-mode');
+      if (authMode === 'minimal') {
+        container.innerHTML = `
+          <div class="nav-auth-pair">
+            <a href="login.html" class="nav-auth-link">Sign in</a>
+            <a href="register.html" class="btn btn-primary btn-sm nav-signup-btn">Sign up</a>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <a href="login.html" class="nav-auth-link">Sign In</a>
+        `;
+      }
     }
   }
 

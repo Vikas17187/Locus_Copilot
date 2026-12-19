@@ -65,11 +65,14 @@ class DataProcessor:
                     if coords[0] is not None and coords[1] is not None:
                         categories = props.get("categories") or {}
                         names = props.get("names") or {}
+                        alternates = [c for c in (categories.get("alternate") or []) if isinstance(c, str)]
+                        primary_cat = categories.get("primary") or categories.get("main") or (alternates[0] if alternates else None)
                         pois_list.append(
                             {
                                 "lon": float(coords[0]),
                                 "lat": float(coords[1]),
-                                "category": categories.get("main"),
+                                "category": primary_cat,
+                                "alt_categories": " ".join(alternates),
                                 "name": names.get("primary", ""),
                             }
                         )
@@ -157,27 +160,54 @@ class DataProcessor:
         self.grid_meta = {"type": "h3", "resolution": resolution}
         self._get_hex = get_hex
 
-    def categorize_poi_by_business_type(self, row):
-        """Categorize a POI by business type based on Overture categories."""
-        cat = str(row.get("category", "")).lower()
+    _RETAIL_SHOP_TOKENS = (
+        "store", "shop", "retail", "market", "supermarket", "grocery", "mall",
+        "salon", "spa", "boutique", "bakery", "cafe", "coffee", "restaurant",
+        "pharmacy", "dealer", "hardware", "clothing", "jewelry", "shoe",
+        "furniture", "florist", "optical", "tailor", "laundry", "dry_clean",
+        "cinema", "gym", "fitness", "diner", "pizza", "bistro", "juice",
+        "fast_food", "ice_cream", "appliance", "computer", "mobile_phone",
+        "automotive", "car_repair", "bookstore", "stationery", "electronics",
+    )
 
-        if "hospital" in cat or "clinic" in cat or "pharmacy" in cat or "dentist" in cat or "medical" in cat:
+    @staticmethod
+    def _match_business_type(cat_text: str):
+        """Match a normalized category string to a Locus vertical."""
+        if not cat_text:
+            return None
+        cat = cat_text.lower()
+
+        if any(k in cat for k in ("hospital", "clinic", "pharmacy", "dentist", "medical", "diagnostic", "doctor", "health_and_medical")):
             return "medical"
-        if "restaurant" in cat or "cafe" in cat or "bar" in cat or "food" in cat or "bakery" in cat or "ice_cream" in cat:
+        if any(k in cat for k in ("restaurant", "cafe", "coffee", "bar", "bakery", "ice_cream", "diner", "pizza", "bistro", "juice", "fast_food", "food_court", "street_food")):
             return "restaurant"
-        if "electronics" in cat or "computer" in cat or "appliance" in cat:
-            return "laptop"
-        if "mobile" in cat or "cell_phone" in cat:
+        if any(k in cat for k in ("mobile_phone", "cell_phone")) or ("mobile" in cat and "automobile" not in cat and "mobile_home" not in cat):
             return "mobile"
-        if "auto" in cat or "car_repair" in cat or "motorcycle" in cat or "tire" in cat or "mechanic" in cat:
+        if any(k in cat for k in ("computer", "laptop", "electronics", "electronic_parts", "b2b_electronic", "appliance", "it_service")) and "surgical" not in cat:
+            return "laptop"
+        if any(k in cat for k in ("automobile", "automotive", "car_repair", "car_dealer", "motorcycle", "tire", "mechanic", "auto_repair", "auto_parts", "vehicle")):
             return "automobile"
-        if "stationery" in cat or "book" in cat or "office_supply" in cat:
+        if any(k in cat for k in ("stationery", "book", "office_supply", "office_supplies", "office_equipment")):
             return "stationery"
-
         return None
 
+    def categorize_poi_by_business_type(self, row):
+        """Categorize a POI by business type, preferring primary Overture category before alternates."""
+        primary = str(row.get("category") or "")
+        match = self._match_business_type(primary)
+        if match:
+            return match
+        return self._match_business_type(str(row.get("alt_categories") or ""))
+
+    def _is_retail_shop_row(self, primary_cat, alt_cat, business_type) -> bool:
+        """Identify commercial/retail storefront POIs from Overture categories."""
+        if business_type is not None:
+            return True
+        combined = f"{primary_cat or ''} {alt_cat or ''}".lower()
+        return any(tok in combined for tok in self._RETAIL_SHOP_TOKENS)
+
     def aggregate_pois_per_locality(self):
-        """Count POIs within each locality cell by business type (vectorized)."""
+        """Count POIs, retail shops, amenities, and verticals within each locality cell."""
         print("Aggregating POIs per locality...")
 
         for cell in self.localities.values():
@@ -191,7 +221,17 @@ class DataProcessor:
             return
 
         pois = self.pois_df.copy()
-        pois["business_type"] = pois.apply(self.categorize_poi_by_business_type, axis=1)
+        primaries = pois["category"].tolist()
+        alts = pois.get("alt_categories", pd.Series([""] * len(pois))).tolist()
+        btypes = [
+            self._match_business_type(str(p or "")) or self._match_business_type(str(a or ""))
+            for p, a in zip(primaries, alts)
+        ]
+        pois["business_type"] = btypes
+        pois["is_shop"] = [
+            self._is_retail_shop_row(p, a, bt)
+            for p, a, bt in zip(primaries, alts, btypes)
+        ]
         pois = self._assign_cell_keys_vectorized(pois)
         pois = pois.dropna(subset=["cell_key"])
 
@@ -205,8 +245,10 @@ class DataProcessor:
                 continue
             cell = self.localities[cell_key]
             cell["poi_count"] = int(len(chunk))
-            cell["amenities"] = int(chunk["category"].notna().sum() // 2)
-            cell["shops"] = int(chunk["category"].notna().sum())
+            shops_count = int(chunk["is_shop"].sum())
+            categorized_count = int(chunk["category"].notna().sum())
+            cell["shops"] = shops_count
+            cell["amenities"] = int(max(0, categorized_count - shops_count))
             bt_counts = chunk["business_type"].value_counts(dropna=True).to_dict()
             cell["business_types"] = {bt: int(bt_counts.get(bt, 0)) for bt in BUSINESS_TYPES}
 

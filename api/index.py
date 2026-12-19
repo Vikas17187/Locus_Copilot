@@ -109,6 +109,11 @@ if localities_data:
     except Exception as e:
         print(f"ML Engine failed to initialize: {e}")
         ml_engine = None
+    try:
+        if hedonic_predictor and not hedonic_predictor.is_available:
+            hedonic_predictor.ensure_ready(localities_data)
+    except Exception as e:
+        print(f"Hedonic model fallback initialization failed: {e}")
 
 
 # ============================================================================
@@ -866,7 +871,10 @@ async def ml_status():
             "clustering": ml_engine.clusterer.is_trained if ml_engine else False,
             "smart_weights": ml_engine.weight_recommender.is_trained if ml_engine else False,
             "personalized": True if ml_engine else False,
-        }
+            "hedonic_rent": bool(hedonic_predictor and hedonic_predictor.is_available),
+        },
+        "hedonic_algorithm": hedonic_predictor.algorithm if hedonic_predictor else None,
+        "hedonic_error": hedonic_predictor.load_error if hedonic_predictor else "Not imported",
     }
 
 

@@ -163,47 +163,63 @@ class ScoringEngine:
 
         candidates = []
         max_bt_count = 0
-        
-        # We can either iterate over in-memory localities (if loaded from JSON)
-        # OR query Postgres using a bounding box for performance/memory optimization.
-        use_db = True
-        if self.localities.get("localities") and len(self.localities["localities"]) > 1000:
-            # If we still have massive JSON in memory, we can use it, but DB is preferred for Phase 2
-            pass
-            
-        import math
-        import json
-        try:
-            from .database import get_db_connection
-        except ImportError:
-            from database import get_db_connection
-            
+
         lat_offset = search_radius_km / 111.0
         lon_offset = search_radius_km / (111.0 * math.cos(math.radians(reference_lat)))
-        
-        conn = get_db_connection()
-        cursor = conn.cursor()
-        
-        # Approximate Bounding Box Query
-        cursor.execute("""
-            SELECT id, lat, lon, data 
-            FROM localities 
-            WHERE lat BETWEEN ? AND ? 
-              AND lon BETWEEN ? AND ?
-        """, (
-            reference_lat - lat_offset, reference_lat + lat_offset,
-            reference_lon - lon_offset, reference_lon + lon_offset
-        ))
-        
-        rows = cursor.fetchall()
-        conn.close()
-        
-        if rows:
+
+        # Prefer up-to-date in-memory localities loaded from localities.json so deployments
+        # never serve stale records from an external DB that has not been re-migrated.
+        in_memory_locs = self.localities.get("localities") if self.localities else None
+        if in_memory_locs:
+            min_lat = reference_lat - lat_offset
+            max_lat = reference_lat + lat_offset
+            min_lon = reference_lon - lon_offset
+            max_lon = reference_lon + lon_offset
+            for locality_id, locality in in_memory_locs.items():
+                lat = locality.get("lat")
+                lon = locality.get("lon")
+                if lat is None or lon is None:
+                    continue
+                if not (min_lat <= lat <= max_lat and min_lon <= lon <= max_lon):
+                    continue
+
+                dist_km = self._haversine(reference_lat, reference_lon, lat, lon)
+                if dist_km > search_radius_km:
+                    continue
+
+                candidates.append((locality_id, locality, dist_km))
+                if business_type:
+                    bt_count = locality.get("business_types", {}).get(business_type, 0)
+                    if bt_count > max_bt_count:
+                        max_bt_count = bt_count
+        else:
+            try:
+                from .database import get_db_connection
+            except ImportError:
+                from database import get_db_connection
+
+            conn = get_db_connection()
+            cursor = conn.cursor()
+
+            # Approximate Bounding Box Query fallback when JSON is absent
+            cursor.execute("""
+                SELECT id, lat, lon, data 
+                FROM localities 
+                WHERE lat BETWEEN ? AND ? 
+                  AND lon BETWEEN ? AND ?
+            """, (
+                reference_lat - lat_offset, reference_lat + lat_offset,
+                reference_lon - lon_offset, reference_lon + lon_offset
+            ))
+
+            rows = cursor.fetchall()
+            conn.close()
+
             for row in rows:
                 locality_id = row['id']
                 lat = row['lat']
                 lon = row['lon']
-                
+
                 if lat is None or lon is None:
                     continue
 
@@ -212,23 +228,6 @@ class ScoringEngine:
                     continue
 
                 locality = json.loads(row['data'])
-                candidates.append((locality_id, locality, dist_km))
-                if business_type:
-                    bt_count = locality.get("business_types", {}).get(business_type, 0)
-                    if bt_count > max_bt_count:
-                        max_bt_count = bt_count
-        elif self.localities and "localities" in self.localities:
-            # Fallback to high-speed in-memory localities (loaded from localities.json)
-            for locality_id, locality in self.localities["localities"].items():
-                lat = locality.get("lat")
-                lon = locality.get("lon")
-                if lat is None or lon is None:
-                    continue
-
-                dist_km = self._haversine(reference_lat, reference_lon, lat, lon)
-                if dist_km > search_radius_km:
-                    continue
-
                 candidates.append((locality_id, locality, dist_km))
                 if business_type:
                     bt_count = locality.get("business_types", {}).get(business_type, 0)

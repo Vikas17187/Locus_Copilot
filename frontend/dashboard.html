@@ -7,13 +7,13 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script>
     (function () {
       var savedTheme = localStorage.getItem('theme');
       var isDark = savedTheme !== 'light';
       document.documentElement.classList.toggle('dark-theme', isDark);
-      document.documentElement.setAttribute('data-theme', isDark ? 'glass-mono' : 'executive-class');
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
 
       var savedGlass = localStorage.getItem('liquidGlass');
       var isGlass = savedGlass !== 'off';
@@ -21,51 +21,50 @@
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
-  <link rel="stylesheet" href="css/tokens.css?v=5.0">
-  <link rel="stylesheet" href="css/base.css?v=5.0">
-  <link rel="stylesheet" href="css/layout.css?v=5.0">
-  <link rel="stylesheet" href="css/components.css?v=5.0">
+  <link rel="stylesheet" href="css/tokens.css?v=6.0">
+  <link rel="stylesheet" href="css/base.css?v=6.0">
+  <link rel="stylesheet" href="css/layout.css?v=6.0">
+  <link rel="stylesheet" href="css/components.css?v=6.0">
   <style>
     .dashboard-container {
-      max-width: 1100px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 2rem 1.5rem 5rem;
+      padding: 32px 24px 64px;
     }
     .profile-banner {
-      background: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-panel);
-      padding: 1.25rem 1.5rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      margin-bottom: 2rem;
+      gap: 16px;
+      margin-bottom: 24px;
       flex-wrap: wrap;
     }
     .profile-meta {
       display: flex;
       align-items: center;
-      gap: 1rem;
+      gap: 16px;
     }
     .profile-avatar {
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      background: var(--color-primary);
+      background: var(--color-brand-mark);
       color: var(--color-primary-text);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
+      font-weight: 500;
       font-size: var(--text-md);
       flex-shrink: 0;
     }
+    html.dark-theme .profile-avatar {
+      color: #05070B;
+    }
     .profile-details h1 {
       font-size: var(--text-md);
-      font-weight: 700;
+      font-weight: 500;
       color: var(--color-ink);
-      margin-bottom: 0.2rem;
+      margin-bottom: 4px;
     }
     .profile-details p {
       font-size: var(--text-xs);
@@ -75,52 +74,43 @@
     .dashboard-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 1.5rem;
+      gap: 20px;
     }
     .dashboard-grid-full {
       grid-column: 1 / -1;
-    }
-    .section-card {
-      background: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-panel);
-      padding: 1.5rem;
-      box-shadow: var(--shadow-sm);
     }
     .section-header-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 1rem;
-      padding-bottom: 0.75rem;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--color-border);
     }
     .section-header-row h2 {
-      font-size: var(--text-md);
-      font-weight: 700;
+      font-size: var(--text-base);
+      font-weight: 500;
       color: var(--color-ink);
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 8px;
+    }
+    .section-header-row svg {
+      width: 16px;
+      height: 16px;
+      color: var(--color-brand-mark);
     }
     .items-list {
       display: flex;
       flex-direction: column;
-      gap: 0.75rem;
+      gap: 12px;
     }
     .list-item-card {
-      background: var(--color-sheet);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-control);
-      padding: 0.85rem 1rem;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
-      transition: border-color 0.15s ease;
-    }
-    .list-item-card:hover {
-      border-color: var(--color-border-hover);
+      gap: 12px;
     }
     .item-main {
       flex: 1;
@@ -128,7 +118,7 @@
     }
     .item-title {
       font-size: var(--text-sm);
-      font-weight: 600;
+      font-weight: 500;
       color: var(--color-ink);
       white-space: nowrap;
       overflow: hidden;
@@ -137,22 +127,24 @@
     .item-subtitle {
       font-size: var(--text-xs);
       color: var(--color-text-tertiary);
-      margin-top: 0.2rem;
+      margin-top: 4px;
     }
     .item-actions {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 8px;
       flex-shrink: 0;
     }
     .empty-state {
-      padding: 2.5rem 1.5rem;
+      padding: 32px 24px;
       text-align: center;
       color: var(--color-text-secondary);
       font-size: var(--text-sm);
     }
     .empty-state p {
-      margin-bottom: 0.75rem;
+      margin-bottom: 12px;
+      margin-left: auto;
+      margin-right: auto;
     }
     @media (max-width: 840px) {
       .dashboard-grid {
@@ -169,13 +161,13 @@
       <div class="profile-meta">
         <div class="profile-avatar" id="avatarInitial">U</div>
         <div class="profile-details">
-          <h1 id="userDisplayName">User Dashboard</h1>
-          <p id="userEmailMeta">Loading account information...</p>
+          <h1 id="userDisplayName">Workspace Account</h1>
+          <p id="userEmailMeta">Loading account</p>
         </div>
       </div>
-      <div style="display:flex;gap:0.75rem;align-items:center;">
+      <div style="display:flex;gap:12px;align-items:center;">
         <a href="app.html" class="btn btn-primary btn-sm">
-          Launch Analysis Tool &rarr;
+          Open analysis &rarr;
         </a>
       </div>
     </div>
@@ -185,13 +177,13 @@
       <section class="section-card">
         <div class="section-header-row">
           <h2>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-            Favorite Locations
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            Saved Locations
           </h2>
           <button type="button" class="btn btn-ghost btn-sm" onclick="loadFavorites()">Refresh</button>
         </div>
         <div id="favoritesList" class="items-list">
-          <div class="empty-state">Loading saved favorites...</div>
+          <div class="empty-state">Loading saved locations</div>
         </div>
       </section>
 
@@ -199,27 +191,27 @@
       <section class="section-card">
         <div class="section-header-row">
           <h2>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
-            Saved Weight Profiles
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+            Weight Profiles
           </h2>
           <button type="button" class="btn btn-ghost btn-sm" onclick="loadPreferences()">Refresh</button>
         </div>
         <div id="preferencesList" class="items-list">
-          <div class="empty-state">Loading saved profiles...</div>
+          <div class="empty-state">Loading saved profiles</div>
         </div>
       </section>
 
-      <!-- AI Personalized Picks -->
+      <!-- Recommended Zones -->
       <section class="section-card dashboard-grid-full">
         <div class="section-header-row">
           <h2>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            AI Personalized Zone Picks
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a14 14 0 0 0 0 18 14 14 0 0 0 0-18"/><path d="M3 12h18"/></svg>
+            Recommended Zones
           </h2>
           <button type="button" class="btn btn-ghost btn-sm" onclick="loadPersonalizedPicks()">Refresh</button>
         </div>
         <div id="personalizedList" class="items-list">
-          <div class="empty-state">Generating personalized spatial recommendations...</div>
+          <div class="empty-state">Loading zone recommendations</div>
         </div>
       </section>
 
@@ -227,13 +219,13 @@
       <section class="section-card dashboard-grid-full">
         <div class="section-header-row">
           <h2>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-            Recent Analyses &amp; Searches
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            Recent Searches
           </h2>
           <button type="button" class="btn btn-ghost btn-sm" onclick="loadSearches()">Refresh</button>
         </div>
         <div id="searchesList" class="items-list">
-          <div class="empty-state">Loading search history...</div>
+          <div class="empty-state">Loading search history</div>
         </div>
       </section>
     </div>
@@ -257,11 +249,13 @@
   <footer data-shell="footer"></footer>
   <nav data-shell="mobile" data-active="dashboard"></nav>
 
-  <script src="js/dom.js?v=5.0"></script>
-  <script src="js/theme.js?v=5.0"></script>
-  <script src="js/api.js?v=5.0"></script>
-  <script src="js/shell.js?v=5.0"></script>
-  <script src="js/auth.js?v=5.0"></script>
+  <script src="js/dom.js?v=6.0"></script>
+  <script src="js/displacement-utils.js?v=6.0"></script>
+  <script src="js/glass-element.js?v=6.0"></script>
+  <script src="js/theme.js?v=6.0"></script>
+  <script src="js/api.js?v=6.0"></script>
+  <script src="js/shell.js?v=6.0"></script>
+  <script src="js/auth.js?v=6.0"></script>
   <script>
     // Enforce authentication
     if (!Auth.getToken()) {
@@ -493,7 +487,7 @@
 
     function promptRemoveFavorite(id, name) {
       pendingDeleteFavoriteId = id;
-      document.getElementById('confirmMessage').textContent = `Are you sure you want to remove "${name}" from your saved favorites?`;
+      document.getElementById('confirmMessage').textContent = `Remove "${name}" from saved locations?`;
       const btn = document.getElementById('confirmActionBtn');
       btn.onclick = executeRemoveFavorite;
       DOM.openModal('confirmModal');
@@ -506,9 +500,10 @@
 
       try {
         await API.fetch(`/user/favorites/${id}`, { method: 'DELETE' });
+        DOM.showToast('Location removed', 'success');
         loadFavorites();
       } catch (err) {
-        alert('Could not remove favorite: ' + err.message);
+        DOM.showToast('Could not remove location: ' + err.message, 'error');
       } finally {
         pendingDeleteFavoriteId = null;
       }

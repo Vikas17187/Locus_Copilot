@@ -1,9 +1,9 @@
 /**
- * LOCUS - Theme & Surface Material Controller
- * Handles Light/Dark Mode + Independent Liquid Glass Optics
+ * LOCUS — Theme & Surface Material Controller
+ * Handles Dark/Light modes and Liquid Glass optical refraction toggles.
  */
 
-(function (window) {
+(function (window, document) {
   'use strict';
 
   function triggerSmoothTransition() {
@@ -12,11 +12,7 @@
     clearTimeout(triggerSmoothTransition._timer);
     triggerSmoothTransition._timer = setTimeout(function () {
       root.classList.remove('theme-transitioning');
-    }, 380);
-  }
-
-  function getSystemPreference() {
-    return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    }, 320);
   }
 
   function getCurrentTheme() {
@@ -34,52 +30,41 @@
     return true;
   }
 
+  function emitSurfaceChange() {
+    document.dispatchEvent(new CustomEvent('locus:surface-change', {
+      detail: {
+        theme: getCurrentTheme(),
+        glass: getLiquidGlass()
+      }
+    }));
+    if (window.LocusGlass && typeof window.LocusGlass.recompute === 'function') {
+      window.LocusGlass.recompute();
+    }
+  }
+
   function applyTheme(theme, isExplicitUserAction = false) {
-    const isGlassDark = theme === 'dark' || theme === 'glass';
-    const effectiveTheme = isGlassDark ? 'dark' : 'light';
+    const isDark = theme === 'dark' || theme === 'glass';
+    const effectiveTheme = isDark ? 'dark' : 'light';
 
     if (isExplicitUserAction) {
       triggerSmoothTransition();
       localStorage.setItem('theme', effectiveTheme);
     }
 
-    if (isGlassDark) {
-      document.documentElement.classList.add('dark-theme');
-      document.body && document.body.classList.add('dark-theme');
-      document.documentElement.setAttribute('data-theme', 'glass-mono');
-    } else {
-      document.documentElement.classList.remove('dark-theme');
-      document.body && document.body.classList.remove('dark-theme');
-      document.documentElement.setAttribute('data-theme', 'executive-class');
-    }
+    document.documentElement.classList.toggle('dark-theme', isDark);
+    document.body && document.body.classList.toggle('dark-theme', isDark);
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
 
-    // Update legacy theme switch pills across interior pages
-    const toggles = document.querySelectorAll('.theme-switch-pill, .theme-switch-btn, .theme-toggle-btn, #themeToggleBtn');
-    toggles.forEach(btn => {
-      btn.setAttribute('aria-label', isGlassDark ? 'Switch to Executive Class theme' : 'Switch to Obsidian Glass theme');
-      btn.title = isGlassDark ? 'Current: Obsidian Glass · Click for Executive Class' : 'Current: Executive Class · Click for Obsidian Glass';
-
-      const labelEl = btn.querySelector('.theme-pill-text') || btn.querySelector('.pill-label');
-      if (labelEl) {
-        labelEl.textContent = isGlassDark ? 'Obsidian Glass' : 'Executive Class';
-      } else {
-        btn.innerHTML = isGlassDark
-          ? '<span class="theme-pill-dot" style="margin-right:4px;"></span><span class="theme-pill-text">Obsidian Glass</span>'
-          : '<span class="theme-pill-dot" style="margin-right:4px;"></span><span class="theme-pill-text">Executive Class</span>';
-      }
-    });
-
-    // Update dedicated dark-mode switches (e.g. on index.html)
     const darkSwitches = document.querySelectorAll('[data-dark-switch], #darkModeSwitch');
     darkSwitches.forEach(el => {
-      el.setAttribute('aria-checked', String(isGlassDark));
-      el.classList.toggle('is-on', isGlassDark);
+      el.setAttribute('aria-checked', String(isDark));
+      el.classList.toggle('is-on', isDark);
     });
 
-    // Notify map or vector listeners
     if (typeof window.onThemeChanged === 'function') {
       window.onThemeChanged(effectiveTheme);
     }
+    emitSurfaceChange();
   }
 
   function applyLiquidGlass(enabled, isExplicitUserAction = false) {
@@ -103,6 +88,7 @@
     if (typeof window.onLiquidGlassChanged === 'function') {
       window.onLiquidGlassChanged(isOn);
     }
+    emitSurfaceChange();
   }
 
   function toggleTheme() {
@@ -138,5 +124,4 @@
 
   window.toggleTheme = toggleTheme;
   window.toggleLiquidGlass = toggleLiquidGlass;
-
-})(window);
+})(window, document);

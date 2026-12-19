@@ -1,6 +1,6 @@
 /**
- * Locus Copilot - DOM Utilities & Security
- * HTML Escaping | Accessible Modal Dialogs | Tab Management
+ * LOCUS — DOM Utilities & Security
+ * HTML Escaping | Accessible Modal Dialogs | Quiet Toast Notifications
  */
 
 (function (window) {
@@ -37,6 +37,10 @@
     const dialog = backdrop.querySelector('.modal-dialog') || backdrop;
     dialog.setAttribute('role', 'dialog');
     dialog.setAttribute('aria-modal', 'true');
+
+    if (window.LocusGlass && typeof window.LocusGlass.recompute === 'function') {
+      requestAnimationFrame(() => window.LocusGlass.recompute());
+    }
 
     // Focus first focusable element inside modal
     const focusable = dialog.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
@@ -89,11 +93,38 @@
     }
   }
 
+  /**
+   * Non-blocking toast notification replacing native alert() popups.
+   */
+  function showToast(message, type) {
+    let region = document.getElementById('locusToastRegion');
+    if (!region) {
+      region = document.createElement('div');
+      region.id = 'locusToastRegion';
+      region.className = 'locus-toast-region';
+      region.setAttribute('aria-live', 'polite');
+      document.body.appendChild(region);
+    }
+
+    const toast = document.createElement('div');
+    toast.className = 'locus-toast' + (type === 'error' ? ' is-error' : type === 'success' ? ' is-success' : '');
+    toast.textContent = String(message || '');
+    region.appendChild(toast);
+
+    requestAnimationFrame(() => toast.classList.add('visible'));
+
+    setTimeout(() => {
+      toast.classList.remove('visible');
+      setTimeout(() => toast.remove(), 220);
+    }, 3200);
+  }
+
   // Export to global scope
   window.DOM = {
     escapeHtml: escapeHtml,
     openModal: openModal,
-    closeModal: closeModal
+    closeModal: closeModal,
+    showToast: showToast
   };
 
   // Global shortcut for rapid templating

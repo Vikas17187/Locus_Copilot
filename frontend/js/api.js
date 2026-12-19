@@ -1,5 +1,5 @@
 /**
- * Locus Copilot - API Client
+ * LOCUS — API Client
  * Dynamic Port Handling | Unified Request Dispatcher | Bearer Auth
  */
 
@@ -63,7 +63,7 @@
       return data;
     } catch (err) {
       if (!err.status && err.name === 'TypeError') {
-        throw new Error('Connection error. Is the Locus Copilot server running?');
+        throw new Error('Unable to reach LOCUS API server.');
       }
       throw err;
     }

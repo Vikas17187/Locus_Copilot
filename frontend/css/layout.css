@@ -1,86 +1,69 @@
 /**
- * Locus Copilot - Layout Styles
- * Unified Top Bar | Phone Tab Bar | App Shell | Footer
+ * LOCUS — Layout Styles
+ * Header | Switch Controls | Account Menu | Footer | Mobile Dock | App Workbench
  */
 
-/* ==================== UNIFIED ARCHITECTURAL HEADER ==================== */
+/* ==================== TOP NAVIGATION HEADER ==================== */
 .site-header {
   position: sticky;
   top: 0;
   z-index: var(--z-header);
   height: 56px;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   display: flex;
   align-items: center;
-  transition: background-color 0.25s ease, border-color 0.25s ease, backdrop-filter 0.25s ease;
+  transition: background-color 0.22s var(--ease-locus), border-color 0.22s var(--ease-locus);
 }
 
 html.liquid-glass .site-header {
-  background: rgba(255, 255, 255, 0.62);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(24px) saturate(185%);
-  -webkit-backdrop-filter: blur(24px) saturate(185%);
-  box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.05);
-}
-
-html.dark-theme .site-header {
-  background: rgba(9, 12, 18, 0.94);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-html.dark-theme.liquid-glass .site-header {
-  background: rgba(9, 12, 18, 0.60);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
-  backdrop-filter: blur(28px) saturate(185%);
-  -webkit-backdrop-filter: blur(28px) saturate(185%);
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  background: var(--glass-surface-bg);
+  border-bottom-color: var(--glass-surface-border);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .site-header .nav-container {
   width: 100%;
-  max-width: 1240px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: 0 1.25rem;
+  padding: 0 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.25rem;
+  gap: 20px;
 }
 
 .brand-logo {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 8px;
   text-decoration: none;
-  font-weight: 700;
+  font-weight: 500;
   font-size: 14px;
   color: var(--color-ink);
   letter-spacing: 0.14em;
   flex-shrink: 0;
-  transition: opacity 0.15s ease;
+  transition: opacity 0.14s var(--ease-locus);
 }
 
 .brand-logo:hover {
   text-decoration: none;
-  opacity: 0.85;
+  opacity: 0.84;
 }
 
 .brand-logo .brand-icon {
-  width: 22px;
-  height: 22px;
-  color: var(--color-brand-mark, var(--color-primary));
-}
-
-.brand-logo .brand-accent {
-  color: var(--color-brand-mark, var(--color-primary));
+  width: 20px;
+  height: 20px;
+  color: var(--color-brand-mark);
+  flex-shrink: 0;
 }
 
 .nav-links {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1.6rem;
+  gap: 20px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -93,13 +76,15 @@ html.dark-theme.liquid-glass .site-header {
 }
 
 .nav-links a {
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  font-size: 14px;
   font-weight: 400;
   color: var(--color-text-secondary);
   text-decoration: none;
-  padding: 0.3rem 0.25rem;
-  transition: color 0.15s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.15s ease;
-  letter-spacing: -0.01em;
+  padding: 0 4px;
+  transition: color 0.14s var(--ease-locus);
   white-space: nowrap;
   position: relative;
 }
@@ -111,50 +96,55 @@ html.dark-theme.liquid-glass .site-header {
 
 .nav-links a.active {
   color: var(--color-ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .nav-links a.active::after {
   content: "";
   position: absolute;
-  bottom: -4px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 14px;
-  height: 2px;
+  bottom: 0;
+  left: 4px;
+  right: 4px;
+  height: 1.5px;
   border-radius: 1px;
-  background-color: var(--color-primary);
+  background-color: var(--color-brand-mark);
 }
 
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 8px;
   flex-shrink: 0;
 }
 
-/* Unified Dark Mode & Liquid Glass Switches */
+/* ==================== UNIFIED MODE & OPTICS SWITCHES ==================== */
 .locus-switch-group {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 8px;
 }
 
 .locus-switch-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.28rem 0.5rem 0.28rem 0.48rem;
-  border-radius: 9999px;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px 0 10px;
+  border-radius: var(--radius-control);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text-secondary);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   cursor: pointer;
   user-select: none;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
   white-space: nowrap;
+  transition: background-color 0.16s var(--ease-locus), border-color 0.16s var(--ease-locus), color 0.16s var(--ease-locus);
+}
+
+html.liquid-glass .locus-switch-btn {
+  background: var(--glass-surface-bg);
+  border-color: var(--glass-surface-border);
 }
 
 .locus-switch-btn:hover {
@@ -162,89 +152,56 @@ html.dark-theme.liquid-glass .site-header {
   border-color: var(--color-border-hover);
 }
 
-html.liquid-glass .locus-switch-btn {
-  background: rgba(255, 255, 255, 0.56);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border-color: rgba(255, 255, 255, 0.72);
-}
-
-html.dark-theme .locus-switch-btn {
-  background: #0F141C;
-  border-color: rgba(255, 255, 255, 0.10);
-  color: var(--color-text-secondary);
-}
-
-html.dark-theme.liquid-glass .locus-switch-btn {
-  background: rgba(18, 24, 34, 0.54);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  border-color: rgba(255, 255, 255, 0.12);
-}
-
-.locus-switch-btn.is-on {
-  color: var(--color-ink);
-}
-
 .locus-switch-icon {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   flex-shrink: 0;
+  opacity: 0.8;
+}
+
+.locus-switch-label {
+  line-height: 1;
 }
 
 .locus-switch-track {
   position: relative;
-  width: 26px;
-  height: 15px;
-  border-radius: 9999px;
-  background: rgba(15, 23, 42, 0.16);
-  border: 1px solid rgba(15, 23, 42, 0.08);
+  display: inline-block;
+  width: 24px;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  transition: background-color 0.18s var(--ease-locus), border-color 0.18s var(--ease-locus);
   flex-shrink: 0;
-  transition: background-color 0.24s ease, border-color 0.24s ease;
 }
 
-html.dark-theme .locus-switch-track {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.10);
-}
-
-.locus-switch-btn.is-on .locus-switch-track {
-  background: #0E7490;
-  border-color: #0E7490;
-}
-
-html.dark-theme .locus-switch-btn.is-on .locus-switch-track {
-  background: #2DD4BF;
-  border-color: #2DD4BF;
-}
-
-.locus-switch-btn[data-glass-switch].is-on .locus-switch-track {
-  background: #047857;
-  border-color: #047857;
-}
-
-html.dark-theme .locus-switch-btn[data-glass-switch].is-on .locus-switch-track {
-  background: #38BDF8;
-  border-color: #38BDF8;
+.locus-switch-btn.is-on .locus-switch-track,
+.locus-switch-btn[aria-checked="true"] .locus-switch-track {
+  background: var(--color-brand-mark);
+  border-color: var(--color-brand-mark);
 }
 
 .locus-switch-thumb {
   position: absolute;
   top: 1px;
   left: 1px;
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  background: #FFFFFF;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  background: var(--color-ink);
+  opacity: 0.72;
+  transition: transform 0.18s var(--ease-locus), background-color 0.18s var(--ease-locus), opacity 0.18s var(--ease-locus);
 }
 
-.locus-switch-btn.is-on .locus-switch-thumb {
-  transform: translateX(11px);
+.locus-switch-btn.is-on .locus-switch-thumb,
+.locus-switch-btn[aria-checked="true"] .locus-switch-thumb {
+  transform: translateX(10px);
+  background: var(--color-primary-text);
+  opacity: 1;
 }
 
-html.dark-theme .locus-switch-btn.is-on .locus-switch-thumb {
+html.dark-theme .locus-switch-btn.is-on .locus-switch-thumb,
+html.dark-theme .locus-switch-btn[aria-checked="true"] .locus-switch-thumb {
   background: #05070B;
 }
 
@@ -257,111 +214,97 @@ html.dark-theme .locus-switch-btn.is-on .locus-switch-thumb {
 .nav-auth-pair {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 8px;
+}
+
+.nav-auth-link {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  padding: 0 8px;
+  border-radius: var(--radius-control);
+  transition: color 0.14s var(--ease-locus), background-color 0.14s var(--ease-locus);
+}
+
+.nav-auth-link:hover {
+  color: var(--color-ink);
+  background: var(--color-surface-hover);
+  text-decoration: none;
 }
 
 .nav-signup-btn {
-  border-radius: 9999px !important;
-  padding: 0.38rem 0.85rem !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  font-weight: 500;
 }
 
-@media (max-width: 900px) {
-  .locus-switch-label {
+@media (max-width: 1100px) {
+  .locus-switch-label,
+  .locus-nav-divider {
     display: none;
   }
-  .locus-nav-divider {
+  .site-header .nav-container {
+    padding: 0 16px;
+    gap: 12px;
+  }
+  .nav-links {
+    gap: 14px;
+  }
+}
+
+@media (max-width: 880px) {
+  .nav-links {
     display: none;
   }
 }
 
 @media (max-width: 600px) {
   .site-header .nav-container {
-    padding: 0 0.75rem;
-    gap: 0.45rem;
+    padding: 0 12px;
+    gap: 8px;
   }
   .brand-logo {
-    font-size: 12.5px;
+    font-size: 13px;
     letter-spacing: 0.1em;
-    gap: 0.38rem;
+    gap: 6px;
   }
   .brand-logo .brand-icon {
     width: 18px;
     height: 18px;
   }
   .nav-actions {
-    gap: 0.35rem;
+    gap: 6px;
   }
   .locus-switch-group {
-    gap: 0.28rem;
+    gap: 4px;
   }
   .locus-switch-btn {
-    padding: 0.22rem 0.36rem;
-    gap: 0.28rem;
-  }
-  .locus-switch-btn .locus-switch-track {
-    width: 22px;
-    height: 13px;
-  }
-  .locus-switch-btn .locus-switch-thumb {
-    width: 9px;
-    height: 9px;
-  }
-  .locus-switch-btn.is-on .locus-switch-thumb {
-    transform: translateX(9px);
+    height: 28px;
+    padding: 0 6px;
+    gap: 4px;
   }
   .nav-auth-pair {
-    gap: 0.25rem;
+    gap: 4px;
   }
   .nav-auth-link {
-    padding: 0.25rem 0.4rem;
+    height: 28px;
+    padding: 0 6px;
     font-size: 12px;
   }
   .nav-signup-btn {
-    padding: 0.3rem 0.62rem !important;
-    font-size: 11.5px !important;
+    height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
   }
 }
 
-.theme-switch-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: none;
-  background: transparent;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
-  padding: 0;
-}
-
-.theme-switch-btn:hover {
-  color: var(--color-ink);
-  background: var(--color-sheet);
-  transform: scale(1.05);
-}
-
-.nav-auth-link {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--color-text-secondary);
-  text-decoration: none;
-  padding: 0.35rem 0.75rem;
-  border-radius: var(--radius-control);
-  transition: all 0.15s ease;
-}
-
-.nav-auth-link:hover {
-  color: var(--color-ink);
-  background: var(--color-sheet);
-  text-decoration: none;
-}
-
-/* Apple-style User Account Dropdown */
+/* ==================== ACCOUNT DROPDOWN MENU ==================== */
 .apple-account-menu {
   position: relative;
   display: inline-block;
@@ -370,39 +313,44 @@ html.dark-theme .locus-switch-btn.is-on .locus-switch-thumb {
 .account-pill-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.25rem 0.65rem 0.25rem 0.3rem;
-  border-radius: 9999px;
-  background: var(--color-sheet);
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px 0 6px;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   color: var(--color-ink);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.14s var(--ease-locus), border-color 0.14s var(--ease-locus);
 }
 
 .account-pill-btn:hover {
   border-color: var(--color-border-hover);
-  background: var(--color-surface);
+  background: var(--color-surface-hover);
 }
 
 .account-avatar-circle {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  background: var(--color-primary);
+  background: var(--color-brand-mark);
   color: var(--color-primary-text);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+html.dark-theme .account-avatar-circle {
+  color: #05070B;
+}
+
 .account-chevron {
   color: var(--color-text-tertiary);
-  transition: transform 0.2s ease;
+  transition: transform 0.16s var(--ease-locus);
 }
 
 .apple-account-menu.open .account-chevron {
@@ -416,28 +364,35 @@ html.dark-theme .locus-switch-btn.is-on .locus-switch-thumb {
   width: 240px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-panel);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-lg);
-  padding: 0.5rem;
+  padding: 8px;
   display: none;
   flex-direction: column;
   z-index: var(--z-modal);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  animation: dropdownFadeIn 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: top right;
+}
+
+html.liquid-glass .account-dropdown-panel {
+  background: var(--glass-surface-bg);
+  border-color: var(--glass-surface-border);
+  box-shadow: var(--shadow-lg), var(--glass-inset-glint);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 @keyframes dropdownFadeIn {
-  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .apple-account-menu.open .account-dropdown-panel {
   display: flex;
+  animation: dropdownFadeIn 0.16s var(--ease-locus);
 }
 
 .dropdown-header {
-  padding: 0.6rem 0.75rem;
+  padding: 8px 12px;
 }
 
 .dropdown-user-name {
@@ -447,26 +402,27 @@ html.dark-theme .locus-switch-btn.is-on .locus-switch-thumb {
 }
 
 .dropdown-user-email {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--color-text-tertiary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin-top: 1px;
+  margin-top: 2px;
 }
 
 .dropdown-divider {
   height: 1px;
   background: var(--color-border);
-  margin: 0.35rem 0;
+  margin: 4px 0;
 }
 
 .dropdown-item {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.5rem 0.75rem;
-  font-size: 12.5px;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
   color: var(--color-ink);
   text-decoration: none;
   border-radius: var(--radius-control);
@@ -475,16 +431,19 @@ html.dark-theme .locus-switch-btn.is-on .locus-switch-thumb {
   width: 100%;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.12s ease;
+  transition: background-color 0.14s var(--ease-locus);
 }
 
 .dropdown-item:hover {
-  background: var(--color-sheet);
+  background: var(--color-surface-hover);
   text-decoration: none;
 }
 
 .dropdown-item svg {
+  width: 16px;
+  height: 16px;
   color: var(--color-text-secondary);
+  flex-shrink: 0;
 }
 
 .dropdown-signout {
@@ -496,73 +455,55 @@ html.dark-theme .locus-switch-btn.is-on .locus-switch-thumb {
 }
 
 .dropdown-signout:hover {
-  background: var(--color-error-subtle);
+  background: var(--color-error-bg);
 }
 
-/* ==================== UNIVERSAL FOOTER ==================== */
+/* ==================== GLOBAL FOOTER ==================== */
 .site-footer {
   background: var(--color-surface);
   border-top: 1px solid var(--color-border);
-  padding: 1.75rem 1.5rem;
+  padding: 24px 24px;
   margin-top: auto;
 }
 
 html.liquid-glass .site-footer {
-  background: rgba(255, 255, 255, 0.56);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  background: var(--glass-surface-bg);
+  border-top-color: var(--glass-surface-border);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
-html.dark-theme .site-footer {
-  background: rgba(8, 11, 16, 0.94);
-  border-top-color: rgba(255, 255, 255, 0.08);
-}
-
-html.dark-theme.liquid-glass .site-footer {
-  background: rgba(8, 11, 16, 0.58);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-}
-
-.site-footer .footer-container {
-  max-width: 1200px;
+.footer-container {
+  max-width: 1360px;
   margin: 0 auto;
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 1.25rem;
-  text-align: center;
+  align-items: center;
+  gap: 16px;
 }
 
-@media (min-width: 640px) {
-  .site-footer .footer-container {
-    flex-direction: row;
-    text-align: left;
-  }
+.footer-copy {
+  font-size: 13px;
+  color: var(--color-text-tertiary);
 }
 
 .footer-nav {
   display: flex;
-  gap: 1.5rem;
   flex-wrap: wrap;
+  gap: 20px;
   list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .footer-nav a {
-  font-size: var(--text-sm);
+  font-size: 13px;
   color: var(--color-text-secondary);
-  text-decoration: none;
 }
 
 .footer-nav a:hover {
-  color: var(--color-primary);
-  text-decoration: underline;
-}
-
-.footer-copy {
-  font-size: var(--text-xs);
-  color: var(--color-text-tertiary);
+  color: var(--color-ink);
 }
 
 /* ==================== PHONE BOTTOM TAB BAR ==================== */
@@ -577,28 +518,16 @@ html.dark-theme.liquid-glass .site-footer {
   background: var(--color-surface);
   border-top: 1px solid var(--color-border);
   z-index: var(--z-dock);
-  box-shadow: var(--shadow-md);
 }
 
-html.dark-theme .phone-tab-bar {
-  background: rgba(9, 12, 18, 0.94);
-  border-top: 1px solid rgba(255, 255, 255, 0.10);
+html.liquid-glass .phone-tab-bar {
+  background: var(--glass-surface-bg);
+  border-top-color: var(--glass-surface-border);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
-html.dark-theme.liquid-glass .phone-tab-bar {
-  background: rgba(9, 12, 18, 0.68);
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(28px) saturate(185%);
-  -webkit-backdrop-filter: blur(28px) saturate(185%);
-}
-
-html.liquid-glass:not(.dark-theme) .phone-tab-bar {
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(24px) saturate(185%);
-  -webkit-backdrop-filter: blur(24px) saturate(185%);
-}
-
-@media (max-width: 768px) {
+@media (max-width: 880px) {
   .phone-tab-bar {
     display: flex;
     align-items: center;
@@ -606,7 +535,7 @@ html.liquid-glass:not(.dark-theme) .phone-tab-bar {
   }
 
   .nav-links {
-    display: none; /* Collapses to phone tab bar */
+    display: none;
   }
 
   body {
@@ -623,24 +552,24 @@ html.liquid-glass:not(.dark-theme) .phone-tab-bar {
   height: 100%;
   color: var(--color-text-tertiary);
   text-decoration: none;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  gap: 3px;
-  transition: color 0.15s ease;
+  gap: 4px;
+  transition: color 0.14s var(--ease-locus);
 }
 
 .phone-tab-item svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
 }
 
 .phone-tab-item.active,
 .phone-tab-item:hover {
-  color: var(--color-primary);
+  color: var(--color-brand-mark);
   text-decoration: none;
 }
 
-/* ==================== APP SHELL (3-COLUMN LAYOUT) ==================== */
+/* ==================== APP WORKBENCH (3-COLUMN) ==================== */
 .app-shell {
   display: flex;
   height: calc(100vh - 56px);
@@ -649,16 +578,16 @@ html.liquid-glass:not(.dark-theme) .phone-tab-bar {
 }
 
 .brief-panel {
-  width: 340px;
+  width: 320px;
   flex-shrink: 0;
   height: 100%;
   overflow-y: auto;
   background: var(--color-surface);
   border-right: 1px solid var(--color-border);
-  padding: 1.25rem;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 16px;
 }
 
 .map-panel {
@@ -675,21 +604,17 @@ html.liquid-glass:not(.dark-theme) .phone-tab-bar {
   overflow-y: auto;
   background: var(--color-surface);
   border-left: 1px solid var(--color-border);
-  padding: 1.25rem;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 16px;
 }
 
 html.liquid-glass .brief-panel,
 html.liquid-glass .results-panel {
-  backdrop-filter: blur(26px) saturate(185%);
-  -webkit-backdrop-filter: blur(26px) saturate(185%);
-}
-
-html.dark-theme:not(.liquid-glass) .brief-panel,
-html.dark-theme:not(.liquid-glass) .results-panel {
-  background: #0C1017;
+  background: var(--glass-surface-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 @media (max-width: 1024px) {
@@ -706,6 +631,9 @@ html.dark-theme:not(.liquid-glass) .results-panel {
     height: auto;
     border: none;
     overflow: visible;
+  }
+  .brief-panel {
+    border-bottom: 1px solid var(--color-border);
   }
   .map-panel {
     flex: none;

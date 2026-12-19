@@ -1,215 +1,196 @@
 /**
- * Locus Copilot - Design Tokens
- * 
- * THEME 1: Pure Black & White with Glassmorphism (Obsidian Glass)
- * THEME 2: Purely Professional and Class (Executive Studio)
+ * LOCUS — Design Tokens
+ * Single ink-graphite neutral ramp, oceanic teal signature accent, 4px rhythm, and nested radii.
  */
 
 :root {
-  /* ==================== THEME 2: ARCHITECTURAL DAYLIGHT ==================== */
-  --theme-name: 'Executive Class';
-  
-  /* Sheet (page foundation) - Crisp Architectural Alabaster */
-  --color-sheet: #F6F8FB;
-  --color-bg-page: #F6F8FB;
-  --page-gradient: none;
+  /* ==================== DAYLIGHT ARCHITECTURAL RAMP ==================== */
+  --color-sheet: #F5F7FA;
+  --color-bg-page: #F5F7FA;
 
-  /* Surface (Cards, panels, modals) */
+  /* Stepped Surfaces */
   --color-surface: #FFFFFF;
   --color-surface-hover: #F8FAFC;
   --color-surface-elevated: #FFFFFF;
-  --color-nav-bg: rgba(255, 255, 255, 0.72);
+  --color-surface-raised: #EEF2F6;
 
-  /* Deep Royal Ink & Slate Typography */
-  --color-ink: #0A1628;
-  --color-text-primary: #0A1628;
-  --color-text-secondary: #334155;
-  --color-text-tertiary: #64748B;
+  /* Three Text Roles (Ink Ramp) */
+  --color-ink: #111827;
+  --color-text-primary: #111827;
+  --color-text-secondary: #4B5565;
+  --color-text-tertiary: #6B7287;
 
-  /* Architectural Hairline Borders */
-  --color-border: #E2E8F0;
-  --color-border-subtle: #F1F5F9;
-  --color-border-hover: #CBD5E1;
+  /* 8% Hairline Borders */
+  --color-border: rgba(17, 24, 39, 0.09);
+  --color-border-subtle: rgba(17, 24, 39, 0.05);
+  --color-border-hover: rgba(17, 24, 39, 0.18);
 
-  /* Primary & Precision Cyan-Teal Brand Mark */
+  /* Single Signature Accent (Deep Cartographic Teal) */
   --color-brand-mark: #0E7490;
   --color-primary: #0E7490;
-  --color-primary-hover: #084C61;
+  --color-primary-hover: #0B5E75;
   --color-primary-subtle: rgba(14, 116, 144, 0.09);
   --color-primary-text: #FFFFFF;
 
-  /* Top-Pick Accents - Gold Medal Amber */
-  --color-top-pick: #D97706;
+  /* Top-Pick Highlight */
+  --color-top-pick: #0E7490;
   --color-top-pick-text: #FFFFFF;
 
-  /* Status Indicators */
-  --color-success: #15803D;
-  --color-success-bg: rgba(21, 128, 61, 0.08);
+  /* Toned Semantic Indicators */
+  --color-success: #16A34A;
+  --color-success-bg: rgba(22, 163, 74, 0.09);
   --color-warning: #B45309;
-  --color-warning-bg: rgba(180, 83, 9, 0.08);
-  --color-error: #B91C1C;
-  --color-error-bg: rgba(185, 28, 28, 0.08);
+  --color-warning-bg: rgba(180, 83, 9, 0.09);
+  --color-error: #DC2626;
+  --color-error-bg: rgba(220, 38, 38, 0.09);
 
-  /* Score Ramp: Classical Deep Blue / Teal Scale */
-  --score-low: #E0F2FE;
-  --score-mid: #0E7490;
-  --score-high: #0A192F;
+  /* Cartographic Score Series */
+  --cluster-1: #0072B2;
+  --cluster-2: #D97706;
+  --cluster-3: #047857;
+  --cluster-4: #9D174D;
+  --cluster-5: #0369A1;
 
-  /* Colorblind-Safe Clusters (Okabe-Ito Palette) */
-  --cluster-1: #0072B2; /* Commercial Hub - Navy Blue */
-  --cluster-2: #E69F00; /* Residential - Amber Orange */
-  --cluster-3: #009E73; /* Transit Corridor - Emerald */
-  --cluster-4: #CC79A7; /* Emerging Growth - Orchid */
-  --cluster-5: #56B4E9; /* Premium District - Azure */
+  /* Neutral Shadows (Daylight) */
+  --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.05);
+  --shadow-md: 0 4px 16px rgba(17, 24, 39, 0.06);
+  --shadow-lg: 0 12px 32px rgba(17, 24, 39, 0.08);
 
-  /* Shadows - Soft Dignified Institutional Elevation */
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 4px 16px -2px rgba(15, 23, 42, 0.06), 0 2px 4px -1px rgba(15, 23, 42, 0.03);
-  --shadow-lg: 0 16px 36px -4px rgba(15, 23, 42, 0.08), 0 4px 8px -2px rgba(15, 23, 42, 0.03);
-
-  /* Glassmorphism Specs (Light mode: clean subtle frost) */
-  --glass-blur: blur(20px) saturate(180%);
-  --glass-border: 1px solid #E2E8F0;
-  --glass-specular: none;
+  /* Glass Material Surface Tokens (used by GlassElement & CSS glass layers) */
+  --glass-surface-bg: rgba(255, 255, 255, 0.68);
+  --glass-surface-border: rgba(255, 255, 255, 0.78);
+  --glass-inset-glint: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --glass-blur: blur(18px) saturate(155%);
 
   /* Scrollbar */
-  --scrollbar-track: rgba(15, 23, 42, 0.04);
-  --scrollbar-thumb: rgba(15, 23, 42, 0.25);
-  --scrollbar-thumb-hover: rgba(15, 23, 42, 0.4);
+  --scrollbar-track: rgba(17, 24, 39, 0.04);
+  --scrollbar-thumb: rgba(17, 24, 39, 0.18);
+  --scrollbar-thumb-hover: rgba(17, 24, 39, 0.34);
 
-  /* Two Strict Radii */
-  --radius-control: 8px;   /* buttons, inputs, pills */
-  --radius-panel: 14px;    /* cards, modals, sheets, dialogs */
+  /* Nested Radii (outer - padding = inner >= 4px) */
+  --radius-tag: 4px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
 
   /* Z-Index Scale */
   --z-base: 1;
   --z-sticky: 100;
   --z-dock: 200;
   --z-header: 300;
-  --z-drawer: 400;
+  --z-dropdown: 350;
   --z-modal: 500;
   --z-toast: 600;
 
-  /* Typography Scale */
-  --font-family-base: 'IBM Plex Sans', 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-family-condensed: 'IBM Plex Sans Condensed', 'IBM Plex Sans', sans-serif;
+  /* Typography Pair: Inter + JetBrains Mono */
+  --font-family-base: 'Inter', 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-family-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-tabular: tabular-nums;
 
+  /* Type Scale (4px-aligned line heights) */
   --text-xs: 0.75rem;    /* 12px */
   --text-sm: 0.875rem;   /* 14px */
-  --text-base: 1rem;     /* 16px */
-  --text-md: 1.1875rem;  /* 19px */
-  --text-lg: 1.4375rem;  /* 23px */
+  --text-base: 0.9375rem;/* 15px */
+  --text-md: 1.125rem;   /* 18px */
+  --text-lg: 1.375rem;   /* 22px */
   --text-xl: 1.75rem;    /* 28px */
-  --text-2xl: 2.5rem;    /* 40px */
+  --text-2xl: 2.25rem;   /* 36px */
 
-  --line-height-tight: 1.25;
+  --line-height-tight: 1.2;
   --line-height-base: 1.5;
   --line-height-relaxed: 1.65;
-  --max-content-width: 68ch;
+  --max-content-width: 66ch;
+
+  /* Single Motion Easing Curve */
+  --ease-locus: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ==================== THEME 1: MIDNIGHT OBSIDIAN GLASS ==================== */
+/* ==================== DARK ARCHITECTURAL INK RAMP ==================== */
 html.dark-theme,
 body.dark-theme {
-  --theme-name: 'Obsidian Glass';
-
-  /* Sheet (page foundation) - Deep Midnight Horizon Obsidian */
+  /* Deep Obsidian-Ink Canvas */
   --color-sheet: #05070B;
   --color-bg-page: #05070B;
-  --page-gradient: none;
 
-  /* Translucent Frosted Surfaces */
-  --color-surface: rgba(12, 16, 23, 0.68);
-  --color-surface-hover: rgba(20, 26, 36, 0.82);
-  --color-surface-elevated: rgba(16, 21, 30, 0.78);
-  --color-nav-bg: rgba(5, 7, 11, 0.68);
+  /* Stepped Graphite-Ink Surfaces */
+  --color-surface: #0F131A;
+  --color-surface-hover: #171D26;
+  --color-surface-elevated: #141922;
+  --color-surface-raised: #1C232E;
 
-  /* Crisp Off-White & Slate Typography */
-  --color-ink: #F8FAFC;
-  --color-text-primary: #F8FAFC;
-  --color-text-secondary: #94A3B8;
-  --color-text-tertiary: #64748B;
+  /* Three Text Roles */
+  --color-ink: #EEF0F5;
+  --color-text-primary: #EEF0F5;
+  --color-text-secondary: #A1A9B8;
+  --color-text-tertiary: #7A8296;
 
-  /* Specular Hairline Borders */
-  --color-border: rgba(255, 255, 255, 0.10);
-  --color-border-subtle: rgba(255, 255, 255, 0.06);
-  --color-border-hover: rgba(255, 255, 255, 0.24);
+  /* 8% Hairline Borders */
+  --color-border: rgba(238, 240, 245, 0.09);
+  --color-border-subtle: rgba(238, 240, 245, 0.05);
+  --color-border-hover: rgba(238, 240, 245, 0.20);
 
-  /* Primary Controls & Teal Mark */
+  /* Single Accent + Off-White Primary Button */
   --color-brand-mark: #2DD4BF;
-  --color-primary: #F8FAFC;
-  --color-primary-hover: #E2E8F0;
-  --color-primary-subtle: rgba(45, 212, 191, 0.12);
+  --color-primary: #EEF0F5;
+  --color-primary-hover: #D8DDE7;
+  --color-primary-subtle: rgba(45, 212, 191, 0.11);
   --color-primary-text: #05070B;
 
-  /* Top-Pick Platinum Accent */
-  --color-top-pick: #FFFFFF;
-  --color-top-pick-text: #000000;
+  /* Top-Pick Highlight */
+  --color-top-pick: #2DD4BF;
+  --color-top-pick-text: #05070B;
 
-  /* High-Luminance Semantic Status */
-  --color-success: #4ADE80;
-  --color-success-bg: rgba(74, 222, 128, 0.12);
-  --color-warning: #FBBF24;
-  --color-warning-bg: rgba(251, 191, 36, 0.12);
-  --color-error: #F87171;
-  --color-error-bg: rgba(248, 113, 113, 0.12);
+  /* Toned Semantic Indicators */
+  --color-success: #4CC38A;
+  --color-success-bg: rgba(76, 195, 138, 0.12);
+  --color-warning: #F59E0B;
+  --color-warning-bg: rgba(245, 158, 11, 0.12);
+  --color-error: #E5484D;
+  --color-error-bg: rgba(229, 72, 77, 0.12);
 
-  /* Score Ramp: Monochrome Obsidian to Stark Platinum */
-  --score-low: rgba(255, 255, 255, 0.15);
-  --score-mid: rgba(255, 255, 255, 0.55);
-  --score-high: #FFFFFF;
-
-  /* High-Luminance Colorblind-Safe Clusters */
+  /* Cartographic Series */
   --cluster-1: #60A5FA;
   --cluster-2: #FBBF24;
   --cluster-3: #34D399;
   --cluster-4: #F472B6;
   --cluster-5: #38BDF8;
 
-  /* Glassmorphism Specs with Specular Edge Highlights */
-  --glass-blur: blur(28px) saturate(190%);
-  --glass-border: 1px solid rgba(255, 255, 255, 0.12);
-  --glass-specular: inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
+  /* Glass Material Tokens (Dark Translucent Tint + Quiet Specular Hairline) */
+  --glass-surface-bg: rgba(16, 20, 28, 0.64);
+  --glass-surface-border: rgba(238, 240, 245, 0.11);
+  --glass-inset-glint: inset 0 1px 0 rgba(238, 240, 245, 0.10);
+  --glass-blur: blur(22px) saturate(165%);
 
-  /* Deep Glass Shadows */
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.6);
-  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  /* Dark Elevation Comes From Surface Steps & Hairlines, Neutral Shadow Only for Overlays */
+  --shadow-sm: none;
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.64);
 
-  /* Dark Frosted Scrollbar */
-  --scrollbar-track: rgba(255, 255, 255, 0.02);
-  --scrollbar-thumb: rgba(255, 255, 255, 0.2);
-  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.4);
+  /* Scrollbar */
+  --scrollbar-track: rgba(238, 240, 245, 0.02);
+  --scrollbar-thumb: rgba(238, 240, 245, 0.18);
+  --scrollbar-thumb-hover: rgba(238, 240, 245, 0.34);
 }
 
-/* ==================== SMOOTH THEME & GLASS TRANSITIONS ==================== */
+/* ==================== TRANSITIONS ==================== */
 html.theme-transitioning body,
 html.theme-transitioning .site-header,
 html.theme-transitioning .panel,
 html.theme-transitioning .card,
 html.theme-transitioning .btn,
-html.theme-transitioning .locus-surface,
 html.theme-transitioning .locus-feature-card,
 html.theme-transitioning .locus-switch-track,
 html.theme-transitioning .locus-switch-thumb {
   transition:
-    background-color 0.34s cubic-bezier(0.16, 1, 0.3, 1),
-    color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.32s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.34s cubic-bezier(0.16, 1, 0.3, 1),
-    backdrop-filter 0.34s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    background-color 0.28s var(--ease-locus),
+    color 0.24s var(--ease-locus),
+    border-color 0.24s var(--ease-locus),
+    opacity 0.24s var(--ease-locus),
+    transform 0.22s var(--ease-locus);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.theme-transitioning body,
-  html.theme-transitioning .site-header,
-  html.theme-transitioning .panel,
-  html.theme-transitioning .card,
-  html.theme-transitioning .btn,
-  html.theme-transitioning .locus-surface,
-  html.theme-transitioning .locus-feature-card {
+  html.theme-transitioning * {
     transition: none !important;
   }
 }

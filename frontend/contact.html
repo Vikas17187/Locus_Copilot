@@ -7,13 +7,13 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script>
     (function () {
       var savedTheme = localStorage.getItem('theme');
       var isDark = savedTheme !== 'light';
       document.documentElement.classList.toggle('dark-theme', isDark);
-      document.documentElement.setAttribute('data-theme', isDark ? 'glass-mono' : 'executive-class');
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
 
       var savedGlass = localStorage.getItem('liquidGlass');
       var isGlass = savedGlass !== 'off';
@@ -21,64 +21,49 @@
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
-  <link rel="stylesheet" href="css/tokens.css?v=5.0">
-  <link rel="stylesheet" href="css/base.css?v=5.0">
-  <link rel="stylesheet" href="css/layout.css?v=5.0">
-  <link rel="stylesheet" href="css/components.css?v=5.0">
+  <link rel="stylesheet" href="css/tokens.css?v=6.0">
+  <link rel="stylesheet" href="css/base.css?v=6.0">
+  <link rel="stylesheet" href="css/layout.css?v=6.0">
+  <link rel="stylesheet" href="css/components.css?v=6.0">
   <style>
     .page-container {
       max-width: 960px;
       margin: 0 auto;
-      padding: 3.5rem 1.5rem 5rem;
+      padding: 48px 24px 64px;
     }
     .contact-hero {
-      margin-bottom: 2.5rem;
-      text-align: center;
+      margin-bottom: 32px;
     }
     .contact-hero h1 {
-      font-size: var(--text-2xl);
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      margin-bottom: 0.85rem;
+      font-size: var(--text-xl);
+      font-weight: 500;
+      margin-bottom: 8px;
       color: var(--color-ink);
     }
     .contact-hero p {
-      font-size: var(--text-md);
+      font-size: var(--text-base);
       color: var(--color-text-secondary);
-      max-width: 640px;
-      margin: 0 auto;
+      max-width: 600px;
       line-height: 1.6;
     }
     .contact-layout {
       display: grid;
-      grid-template-columns: 1.3fr 1fr;
-      gap: 2rem;
-    }
-    .form-card {
-      background: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-panel);
-      padding: 2rem;
-      box-shadow: var(--shadow-sm);
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
     }
     .info-card {
-      background: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-panel);
-      padding: 2rem;
       display: flex;
       flex-direction: column;
-      gap: 1.5rem;
-      box-shadow: var(--shadow-sm);
+      gap: 24px;
     }
     .info-item {
       display: flex;
       flex-direction: column;
-      gap: 0.25rem;
+      gap: 4px;
     }
     .info-item h3 {
       font-size: var(--text-sm);
-      font-weight: 600;
+      font-weight: 500;
       color: var(--color-ink);
     }
     .info-item p {
@@ -88,20 +73,20 @@
       margin: 0;
     }
     .status-alert {
-      padding: 0.85rem 1rem;
+      padding: 12px 16px;
       border-radius: var(--radius-control);
       font-size: var(--text-sm);
-      margin-bottom: 1.25rem;
+      margin-bottom: 16px;
       display: none;
     }
     .status-alert.success {
-      background: var(--color-success-subtle);
+      background: var(--color-success-bg);
       border: 1px solid var(--color-success);
       color: var(--color-success);
       display: block;
     }
     .status-alert.error {
-      background: var(--color-error-subtle);
+      background: var(--color-error-bg);
       border: 1px solid var(--color-error);
       color: var(--color-error);
       display: block;
@@ -130,26 +115,26 @@
 
         <form id="contactForm" onsubmit="handleContactSubmit(event)">
           <div class="form-group">
-            <label class="form-label" for="senderName">Your Name</label>
+            <label class="form-label" for="senderName">Your name</label>
             <input
               type="text"
               id="senderName"
               name="name"
               class="form-control"
-              placeholder="e.g. Anand R."
+              placeholder="Anand R."
               required
               autocomplete="name"
             >
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="senderEmail">Email Address</label>
+            <label class="form-label" for="senderEmail">Email address</label>
             <input
               type="email"
               id="senderEmail"
               name="email"
               class="form-control"
-              placeholder="you@company.com"
+              placeholder="name@company.com"
               required
               autocomplete="email"
             >
@@ -162,7 +147,7 @@
               id="senderSubject"
               name="subject"
               class="form-control"
-              placeholder="e.g. Localities dataset query, UI feedback..."
+              placeholder="Dataset query or UI note"
               required
             >
           </div>
@@ -174,14 +159,14 @@
               name="message"
               class="form-control"
               rows="5"
-              placeholder="Share your thoughts or questions..."
+              placeholder="Details or locality name"
               required
               style="resize:vertical;"
             ></textarea>
           </div>
 
           <button type="submit" class="btn btn-primary btn-block" id="submitBtn">
-            Send Message
+            Send message
           </button>
         </form>
       </section>
@@ -227,11 +212,13 @@
   <footer data-shell="footer"></footer>
   <nav data-shell="mobile" data-active="contact"></nav>
 
-  <script src="js/dom.js?v=5.0"></script>
-  <script src="js/theme.js?v=5.0"></script>
-  <script src="js/api.js?v=5.0"></script>
-  <script src="js/shell.js?v=5.0"></script>
-  <script src="js/auth.js?v=5.0"></script>
+  <script src="js/dom.js?v=6.0"></script>
+  <script src="js/displacement-utils.js?v=6.0"></script>
+  <script src="js/glass-element.js?v=6.0"></script>
+  <script src="js/theme.js?v=6.0"></script>
+  <script src="js/api.js?v=6.0"></script>
+  <script src="js/shell.js?v=6.0"></script>
+  <script src="js/auth.js?v=6.0"></script>
   <script>
     function showAlert(message, type) {
       const el = document.getElementById('statusAlert');
@@ -270,17 +257,16 @@
         });
 
         if (data && data.success) {
-          showAlert(`Thank you, ${name}! Your message has been received by our server.`, 'success');
+          showAlert(`Message received, ${name}. We will reply via email.`, 'success');
           document.getElementById('contactForm').reset();
         } else {
-          showAlert(data.detail || 'Message could not be processed by the server. Please email vikasoo474@gmail.com directly.', 'error');
+          showAlert(data.detail || 'Message could not be processed. Please email vikasoo474@gmail.com directly.', 'error');
         }
       } catch (err) {
-        // Honest error display without misleading the user
-        showAlert(`Failed to send message: ${err.message}. Please contact directly via email at vikasoo474@gmail.com.`, 'error');
+        showAlert(`Failed to send message: ${err.message}. Please email vikasoo474@gmail.com directly.`, 'error');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Send Message';
+        btn.textContent = 'Send message';
       }
     }
   </script>

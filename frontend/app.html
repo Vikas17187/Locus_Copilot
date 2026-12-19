@@ -7,16 +7,16 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <meta name="description" content="Map-first commercial site selection workbench for Chennai.">
 
-  <!-- Typography: Inter & Noto Sans Tamil -->
+  <!-- Typography: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
   <!-- Modular Design System -->
-  <link rel="stylesheet" href="css/tokens.css?v=5.0">
-  <link rel="stylesheet" href="css/base.css?v=5.0">
-  <link rel="stylesheet" href="css/layout.css?v=5.0">
-  <link rel="stylesheet" href="css/components.css?v=5.0">
+  <link rel="stylesheet" href="css/tokens.css?v=6.0">
+  <link rel="stylesheet" href="css/base.css?v=6.0">
+  <link rel="stylesheet" href="css/layout.css?v=6.0">
+  <link rel="stylesheet" href="css/components.css?v=6.0">
 
   <!-- Blocking Dark + Liquid Glass Bootstrapper -->
   <script>
@@ -24,7 +24,7 @@
       var savedTheme = localStorage.getItem('theme');
       var isDark = savedTheme !== 'light';
       document.documentElement.classList.toggle('dark-theme', isDark);
-      document.documentElement.setAttribute('data-theme', isDark ? 'glass-mono' : 'executive-class');
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
 
       var savedGlass = localStorage.getItem('liquidGlass');
       var isGlass = savedGlass !== 'off';
@@ -59,7 +59,7 @@
       display: block;
     }
     .locality-menu-item {
-      padding: 0.6rem 0.85rem;
+      padding: 8px 12px;
       cursor: pointer;
       font-size: var(--text-sm);
       display: flex;
@@ -68,16 +68,13 @@
     }
     .locality-menu-item:hover,
     .locality-menu-item.active {
-      background: var(--color-sheet);
-      color: var(--color-primary);
+      background: var(--color-surface-hover);
+      color: var(--color-brand-mark);
     }
 
-    /* Live Google Places Verification Badge */
+    /* Live Google Places Verification Card */
     .google-intel-card {
-      background: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-control);
-      padding: 0.85rem;
+      padding: 12px 16px;
       font-size: var(--text-xs);
     }
 
@@ -85,42 +82,42 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 0.4rem;
-      font-weight: 600;
+      margin-bottom: 8px;
+      font-weight: 500;
     }
 
     /* Comparison Drawer Content */
     .compare-items-row {
       display: flex;
-      gap: 1rem;
+      gap: 12px;
       flex: 1;
       overflow-x: auto;
     }
     .compare-pill {
-      background: var(--color-sheet);
+      background: var(--color-surface-raised);
       border: 1px solid var(--color-border);
       border-radius: var(--radius-control);
-      padding: 0.4rem 0.75rem;
+      padding: 4px 12px;
       font-size: var(--text-xs);
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 8px;
       white-space: nowrap;
     }
 
     /* Map Tooltips & Overlays */
     .map-status-overlay {
       position: absolute;
-      top: 1rem;
-      left: 1rem;
+      top: 12px;
+      left: 12px;
       z-index: 10;
       background: var(--color-surface);
       border: 1px solid var(--color-border);
       border-radius: var(--radius-control);
-      padding: 0.5rem 0.85rem;
+      padding: 8px 12px;
       box-shadow: var(--shadow-md);
       font-size: var(--text-xs);
-      font-weight: 600;
+      font-weight: 500;
       color: var(--color-ink);
       display: none;
     }
@@ -137,23 +134,23 @@
     <!-- LEFT COLUMN: Brief (Where/What & Linked 100% Priorities) -->
     <aside class="brief-panel" aria-label="Analysis Controls">
       <div>
-        <h1 style="font-size:var(--text-md);margin-bottom:0.25rem;">Site Selection Brief</h1>
-        <p style="font-size:var(--text-xs);color:var(--color-text-tertiary);">Configure focal locality, radius, and linked weights.</p>
+        <h1 style="font-size:var(--text-md);margin-bottom:4px;">Site Brief</h1>
+        <p style="font-size:var(--text-xs);color:var(--color-text-tertiary);">Locality, radius, and priority weights</p>
       </div>
 
       <!-- Locality Input -->
-      <div class="form-group" style="margin-bottom:0.75rem;">
-        <label for="localitySearchInput" class="form-label">Focal Locality (Chennai)</label>
+      <div class="form-group" style="margin-bottom:8px;">
+        <label for="localitySearchInput" class="form-label">Locality</label>
         <div class="locality-dropdown-wrap">
-          <input type="text" id="localitySearchInput" class="form-control" placeholder="Search locality (e.g. T. Nagar, Adyar)" autocomplete="off">
+          <input type="text" id="localitySearchInput" class="form-control" placeholder="Search Chennai locality" autocomplete="off">
           <input type="hidden" id="selectedLocalityKey" value="T. Nagar">
           <div id="localityMenuList" class="locality-menu-list" role="listbox"></div>
         </div>
       </div>
 
       <!-- Business Vertical -->
-      <div class="form-group" style="margin-bottom:0.75rem;">
-        <label for="businessTypeSelect" class="form-label">Business Vertical</label>
+      <div class="form-group" style="margin-bottom:8px;">
+        <label for="businessTypeSelect" class="form-label">Category</label>
         <select id="businessTypeSelect" class="form-control" onchange="onBusinessTypeChanged()">
           <option value="restaurant">Restaurant / Food & Beverage</option>
           <option value="medical">Medical / Pharmacy / Clinic</option>
@@ -165,34 +162,34 @@
       </div>
 
       <!-- Search Radius Slider -->
-      <div class="form-group" style="margin-bottom:1rem;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.25rem;">
-          <label for="radiusSlider" class="form-label">Search Radius</label>
-          <span class="tabular" id="radiusValLabel" style="font-size:var(--text-sm);font-weight:700;color:var(--color-primary);">5 km</span>
+      <div class="form-group" style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <label for="radiusSlider" class="form-label">Radius</label>
+          <span class="mono" id="radiusValLabel" style="font-size:var(--text-xs);font-weight:500;color:var(--color-ink);">5 km</span>
         </div>
         <input type="range" id="radiusSlider" class="priority-slider" min="1" max="15" step="0.5" value="5" oninput="onRadiusChanged(this.value)">
       </div>
 
       <!-- Linked Priorities (Total Always 100%) -->
       <div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
-          <span class="form-label" style="font-size:var(--text-sm);">Decision Priorities</span>
-          <span class="tabular badge badge-primary" id="priorityTotalBadge">Total 100%</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="form-label">Priorities</span>
+          <span class="mono" id="priorityTotalBadge" style="font-size:12px;color:var(--color-text-tertiary);">Total 100%</span>
         </div>
 
         <!-- Live Stacked Bar Representation -->
         <div class="priority-stacked-bar" role="progressbar" aria-label="Priority weight distribution" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
           <div id="barRent" class="priority-bar-segment seg-rent" style="width:25%;" title="Affordability"></div>
           <div id="barCrowd" class="priority-bar-segment seg-crowd" style="width:25%;" title="Footfall Density"></div>
-          <div id="barComp" class="priority-bar-segment seg-comp" style="width:25%;" title="Market Activity"></div>
+          <div id="barComp" class="priority-bar-segment seg-comp" style="width:25%;" title="Market Signal"></div>
           <div id="barAccess" class="priority-bar-segment seg-access" style="width:25%;" title="Transit Access"></div>
         </div>
 
         <!-- Linked Slider: Affordability -->
         <div class="priority-control">
           <div class="priority-header">
-            <span style="color:var(--cluster-1);">Affordability (Rent)</span>
-            <span class="tabular num" id="valRent">25%</span>
+            <span class="priority-label-dot"><span class="priority-dot" style="background:var(--cluster-1);" aria-hidden="true"></span>Affordability</span>
+            <span class="mono num" id="valRent">25%</span>
           </div>
           <input type="range" id="sliderRent" class="priority-slider" min="0" max="100" value="25" oninput="onLinkedSliderInput('rent', this.value)">
         </div>
@@ -200,8 +197,8 @@
         <!-- Linked Slider: Footfall Density -->
         <div class="priority-control">
           <div class="priority-header">
-            <span style="color:var(--cluster-2);">Footfall Density</span>
-            <span class="tabular num" id="valCrowd">25%</span>
+            <span class="priority-label-dot"><span class="priority-dot" style="background:var(--cluster-2);" aria-hidden="true"></span>Footfall</span>
+            <span class="mono num" id="valCrowd">25%</span>
           </div>
           <input type="range" id="sliderCrowd" class="priority-slider" min="0" max="100" value="25" oninput="onLinkedSliderInput('crowd', this.value)">
         </div>
@@ -209,8 +206,8 @@
         <!-- Linked Slider: Market Signal -->
         <div class="priority-control">
           <div class="priority-header">
-            <span style="color:var(--cluster-3);">Market Signal</span>
-            <span class="tabular num" id="valComp">25%</span>
+            <span class="priority-label-dot"><span class="priority-dot" style="background:var(--cluster-3);" aria-hidden="true"></span>Market signal</span>
+            <span class="mono num" id="valComp">25%</span>
           </div>
           <input type="range" id="sliderComp" class="priority-slider" min="0" max="100" value="25" oninput="onLinkedSliderInput('comp', this.value)">
         </div>
@@ -218,40 +215,40 @@
         <!-- Linked Slider: Transit Accessibility -->
         <div class="priority-control">
           <div class="priority-header">
-            <span style="color:var(--cluster-4);">Transit Access</span>
-            <span class="tabular num" id="valAccess">25%</span>
+            <span class="priority-label-dot"><span class="priority-dot" style="background:var(--cluster-5);" aria-hidden="true"></span>Transit access</span>
+            <span class="mono num" id="valAccess">25%</span>
           </div>
           <input type="range" id="sliderAccess" class="priority-slider" min="0" max="100" value="25" oninput="onLinkedSliderInput('access', this.value)">
         </div>
       </div>
 
       <!-- Action Controls -->
-      <div style="margin-top:auto;display:flex;flex-direction:column;gap:0.5rem;">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
-          <button type="button" class="btn btn-secondary btn-sm" id="smartWeightsBtn" onclick="applySmartWeights()" title="Load ML-recommended weights for this vertical">
-            ML Weights
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="smartWeightsBtn" onclick="applySmartWeights()" title="Load model-calibrated weights for this category">
+            Model weights
           </button>
-          <button type="button" class="btn btn-secondary btn-sm" id="saveProfileBtn" onclick="saveCurrentPreferences()" title="Save weight profile to your dashboard">
-            Save Profile
+          <button type="button" class="btn btn-secondary btn-sm" id="saveProfileBtn" onclick="saveCurrentPreferences()" title="Save weight profile to dashboard">
+            Save profile
           </button>
         </div>
         <button type="button" class="btn btn-primary btn-block" id="runAnalysisBtn" onclick="executeAnalysis()">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <span>Run Analysis</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Run analysis</span>
         </button>
       </div>
     </aside>
 
     <!-- CENTER COLUMN: Interactive Google Map -->
     <div class="map-panel" id="mapContainer" aria-label="Interactive Map View" style="position:relative;">
-      <!-- Apple-Style Floating Map Mode Switcher -->
+      <!-- Optical Liquid Glass Floating Map Mode Switcher -->
       <nav class="map-mode-bar" id="mapModeBar" aria-label="Map Visualisation Mode">
         <button type="button" class="map-mode-btn active" id="btnModeCandidates" onclick="setMapDisplayMode('candidates')">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
           <span>Ranked Candidates</span>
         </button>
         <button type="button" class="map-mode-btn" id="btnModeClusters" onclick="setMapDisplayMode('clusters')">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/></svg>
           <span>K-Means Economic Zones</span>
         </button>
       </nav>
@@ -274,11 +271,11 @@
     <section class="results-panel" aria-label="Ranked Location Results">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div>
-          <h2 style="font-size:var(--text-md);margin-bottom:0.15rem;">Ranked Recommendations</h2>
-          <span id="resultsCountLabel" style="font-size:var(--text-xs);color:var(--color-text-tertiary);">Run an analysis to see ranked candidate areas</span>
+          <h2 style="font-size:var(--text-md);margin-bottom:4px;">Ranked Recommendations</h2>
+          <span id="resultsCountLabel" style="font-size:var(--text-xs);color:var(--color-text-tertiary);">Run an analysis to rank zones</span>
         </div>
         <button type="button" class="btn btn-ghost btn-sm" id="saveSearchBtn" onclick="saveCurrentSearch()" title="Save search to dashboard" style="display:none;">
-          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
           <span>Save</span>
         </button>
       </div>
@@ -286,24 +283,24 @@
       <!-- Verified Google Places Live Card -->
       <div id="googleIntelBox" class="google-intel-card" style="display:none;">
         <div class="google-intel-header">
-          <span style="color:var(--color-ink);display:inline-flex;align-items:center;gap:0.4rem;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-            <span>Real-time Market Intelligence</span>
+          <span style="color:var(--color-ink);display:inline-flex;align-items:center;gap:6px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            <span>Places telemetry</span>
           </span>
-          <span class="badge badge-success" id="googleIntelSource">Google Places Verified</span>
+          <span class="badge badge-primary" id="googleIntelSource">Google Places</span>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.4rem;font-size:12px;color:var(--color-text-secondary);">
-          <div>Competitors nearby: <strong class="tabular" id="intelCompCount">0</strong></div>
-          <div>Avg rating: <strong class="tabular" id="intelAvgRating">0.0 / 5.0</strong></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;color:var(--color-text-secondary);">
+          <div>Competitors nearby <strong class="mono" id="intelCompCount" style="color:var(--color-ink);">0</strong></div>
+          <div>Mean rating <strong class="mono" id="intelAvgRating" style="color:var(--color-ink);">0.0 / 5.0</strong></div>
         </div>
       </div>
 
       <!-- Candidate Rows Container -->
-      <div id="resultsList" style="display:flex;flex-direction:column;gap:0.75rem;">
-        <div class="card" style="text-align:center;padding:2.5rem 1rem;color:var(--color-text-tertiary);">
-          <svg style="margin:0 auto 0.75rem;opacity:0.4;" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-          <div style="font-weight:600;font-size:var(--text-sm);color:var(--color-ink);margin-bottom:0.25rem;">No analysis active</div>
-          <div style="font-size:var(--text-xs);">Choose a locality and click "Run Analysis" to view top-ranked sites.</div>
+      <div id="resultsList" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card" style="text-align:center;padding:32px 16px;color:var(--color-text-tertiary);">
+          <svg style="margin:0 auto 12px;opacity:0.4;" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          <div style="font-weight:500;font-size:var(--text-sm);color:var(--color-ink);margin-bottom:4px;">No analysis active</div>
+          <div style="font-size:var(--text-xs);">Select a locality and run analysis to rank candidate zones</div>
         </div>
       </div>
     </section>
@@ -336,7 +333,7 @@
   <!-- AI Commercial Due-Diligence Modal -->
   <div id="aiMemoModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-dialog" style="max-width:820px;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;">
-      <div class="modal-header" style="position:sticky;top:0;background:inherit;backdrop-filter:blur(20px);z-index:10;padding-bottom:0.75rem;border-bottom:1px solid var(--color-border-subtle);">
+      <div class="modal-header" style="position:sticky;top:0;background:var(--color-surface);z-index:10;padding-bottom:12px;border-bottom:1px solid var(--color-border-subtle);">
         <div>
           <div style="display:flex;align-items:center;gap:0.5rem;">
             <h2 class="modal-title" id="memoModalTitle">Commercial Due-Diligence Memo</h2>
@@ -358,11 +355,13 @@
   <nav data-shell="mobile" data-active="analysis"></nav>
 
   <!-- Shared Modules -->
-  <script src="js/dom.js?v=5.0"></script>
-  <script src="js/theme.js?v=5.0"></script>
-  <script src="js/api.js?v=5.0"></script>
-  <script src="js/shell.js?v=5.0"></script>
-  <script src="js/auth.js?v=5.0"></script>
+  <script src="js/dom.js?v=6.0"></script>
+  <script src="js/displacement-utils.js?v=6.0"></script>
+  <script src="js/glass-element.js?v=6.0"></script>
+  <script src="js/theme.js?v=6.0"></script>
+  <script src="js/api.js?v=6.0"></script>
+  <script src="js/shell.js?v=6.0"></script>
+  <script src="js/auth.js?v=6.0"></script>
 
   <!-- Application Controller Logic -->
   <script>
@@ -645,6 +644,7 @@
         mapTypeControl: false,
         streetViewControl: false,
         fullscreenControl: true,
+        fullscreenControlOptions: { position: google.maps.ControlPosition.RIGHT_BOTTOM },
         zoomControl: true
       });
 
@@ -703,7 +703,7 @@
 
     async function executeAnalysis() {
       if (!selectedLocality) {
-        alert('Please select a locality first.');
+        DOM.showToast('Select a locality first.', 'error');
         return;
       }
 
@@ -742,17 +742,17 @@
         renderGoogleIntelligence(data.live_google_intelligence);
         renderMapMarkers(currentResults, data.live_google_intelligence);
 
-        // Show save button if user is authenticated
         const token = Auth.getToken();
         const saveBtn = document.getElementById('saveSearchBtn');
         if (saveBtn && token) saveBtn.style.display = 'inline-flex';
+        if (window.LocusGlass) window.LocusGlass.refresh();
 
       } catch (err) {
         console.error('Analysis error:', err);
-        alert(err.message || 'Analysis could not be completed.');
+        DOM.showToast(err.message || 'Analysis could not be completed.', 'error');
       } finally {
         runBtn.disabled = false;
-        runBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Run Analysis</span>';
+        runBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Run analysis</span>';
       }
     }
 
@@ -800,24 +800,24 @@
               <span>Rent: ${rentRate}</span>
             </div>
 
-            <!-- ML Intrinsic Fair Rent & Arbitrage Badge -->
+            <!-- Model Fair Rent Benchmark -->
             ${r.ml_fair_rent != null && r.rent_arbitrage_pct != null ? `
-              <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;padding:0.25rem 0.5rem;border-radius:var(--radius-control);background:var(--color-sheet);border:1px solid var(--color-border-subtle);margin:0.25rem 0 0.15rem 0;" title="Supervised ML Hedonic Regressor (R² 90.1%) estimates fair market valuation based on 28 spatial and transit attributes.">
-                <span style="color:var(--color-text-secondary);display:inline-flex;align-items:center;gap:0.3rem;">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-                  <span>ML Value: <strong style="color:var(--color-ink);">₹${Number(r.ml_fair_rent).toFixed(0)}/sqft</strong></span>
+              <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;padding:4px 8px;border-radius:var(--radius-tag);background:var(--color-surface);border:1px solid var(--color-border-subtle);margin:4px 0;" title="Extra Trees hedonic rent model (90.1% R²) calibrated on 28 spatial and transit attributes.">
+                <span style="color:var(--color-text-secondary);display:inline-flex;align-items:center;gap:4px;">
+                  <span>Model fair rent</span>
+                  <strong class="mono" style="color:var(--color-ink);font-weight:500;">₹${Number(r.ml_fair_rent).toFixed(0)}/sqft</strong>
                 </span>
-                <span class="badge ${r.rent_arbitrage_pct >= 10 ? 'badge-success' : r.rent_arbitrage_pct <= -10 ? 'badge-warning' : 'badge-primary'}" style="font-size:10px;padding:0.15rem 0.45rem;">
-                  ${r.rent_arbitrage_pct > 0 ? '+' : ''}${r.rent_arbitrage_pct}% ${r.rent_arbitrage_pct >= 10 ? 'Arbitrage' : r.rent_arbitrage_pct <= -10 ? 'Premium' : 'Fair'}
+                <span class="badge ${r.rent_arbitrage_pct >= 10 ? 'badge-success' : r.rent_arbitrage_pct <= -10 ? 'badge-warning' : 'badge-primary'}" style="font-size:11px;padding:2px 6px;">
+                  ${r.rent_arbitrage_pct > 0 ? '+' : ''}${r.rent_arbitrage_pct}% ${r.rent_arbitrage_pct >= 10 ? 'undervalued' : r.rent_arbitrage_pct <= -10 ? 'premium' : 'fair'}
                 </span>
               </div>
             ` : ''}
 
-            <!-- "Why This Rank" Stacked Bar -->
-            <div style="display:flex;flex-direction:column;gap:0.25rem;">
-              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--color-text-tertiary);">
-                <span>Why this rank:</span>
-                <span>Afford ${wRent}% · Crowd ${wCrowd}% · Signal ${wComp}% · Transit ${wAccess}%</span>
+            <!-- Score Breakdown Stacked Bar -->
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-tertiary);">
+                <span>Breakdown</span>
+                <span class="mono">Afford ${wRent}% · Crowd ${wCrowd}% · Signal ${wComp}% · Transit ${wAccess}%</span>
               </div>
               <div class="why-rank-bar">
                 <div class="why-bar-part seg-rent" style="width:${wRent}%;" title="Affordability ${wRent}%"></div>
@@ -827,19 +827,19 @@
               </div>
             </div>
 
-            <!-- Action Bar: AI Investment Memo, Bookmark & Compare -->
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.45rem;flex-wrap:wrap;margin-top:0.4rem;padding-top:0.35rem;border-top:1px solid var(--color-border-subtle);" onclick="event.stopPropagation();">
-              <div style="display:inline-flex;align-items:center;gap:0.35rem;">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="openAiDueDiligence(${rank})" style="padding:0.25rem 0.6rem;font-size:11px;gap:0.35rem;" title="Generate AI Commercial Due-Diligence & Investment Memo">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                  <span>AI Memo</span>
+            <!-- Action Bar: Feasibility Memo, Bookmark & Compare -->
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;padding-top:8px;border-top:1px solid var(--color-border-subtle);" onclick="event.stopPropagation();">
+              <div style="display:inline-flex;align-items:center;gap:4px;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openAiDueDiligence(${rank})" style="height:28px;padding:0 8px;font-size:12px;gap:4px;" title="Commercial feasibility memo">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                  <span>Memo</span>
                 </button>
-                <button type="button" class="btn btn-ghost btn-sm" id="favBtn_${rank}" onclick="bookmarkCandidate(${rank})" style="padding:0.25rem 0.55rem;font-size:11px;gap:0.3rem;" title="Save to Dashboard Favorites">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                <button type="button" class="btn btn-ghost btn-sm" id="favBtn_${rank}" onclick="bookmarkCandidate(${rank})" style="height:28px;padding:0 8px;font-size:12px;gap:4px;" title="Save to dashboard">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
                   <span>Save</span>
                 </button>
               </div>
-              <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:var(--text-xs);cursor:pointer;color:var(--color-text-secondary);">
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;color:var(--color-text-secondary);">
                 <input type="checkbox" onchange="toggleCompareItem('${DOM.escapeHtml(r.id)}', this.checked)" ${isChecked ? 'checked' : ''}>
                 <span>Compare</span>
               </label>
@@ -967,7 +967,7 @@
 
       if (isChecked) {
         if (selectedForCompare.length >= 3) {
-          alert('You can compare a maximum of 3 locations simultaneously.');
+          DOM.showToast('Compare supports up to 3 locations.', 'error');
           renderCandidateResults(currentResults);
           return;
         }
@@ -1062,11 +1062,11 @@
       confBadge.className = 'badge badge-primary';
 
       bodyEl.innerHTML = `
-        <div style="text-align:center;padding:3rem 1rem;">
-          <div class="loading-spinner" style="margin:0 auto 1rem;width:24px;height:24px;"></div>
-          <div style="font-weight:600;font-size:var(--text-sm);color:var(--color-ink);">Generating AI Commercial Due-Diligence Memo...</div>
-          <div style="font-size:var(--text-xs);color:var(--color-text-tertiary);margin-top:0.25rem;">Synthesizing market catchment, competitor saturation, and lease guardrails</div>
-        </div>
+      <div style="text-align:center;padding:32px 16px;">
+        <div class="loading-spinner" style="margin:0 auto 12px;width:24px;height:24px;"></div>
+        <div style="font-weight:500;font-size:var(--text-sm);color:var(--color-ink);">Generating commercial feasibility memo</div>
+        <div style="font-size:var(--text-xs);color:var(--color-text-tertiary);margin-top:4px;">Synthesizing catchment, competition, and lease benchmarks</div>
+      </div>
       `;
 
       DOM.openModal('aiMemoModal');
@@ -1126,37 +1126,37 @@
 
       bodyEl.innerHTML = `
         <!-- Executive Verdict Banner -->
-        <div class="memo-section-card" style="border-left:4px solid var(--color-primary);">
+        <div class="memo-section-card" style="border-left:3px solid var(--color-brand-mark);">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <span class="memo-section-title">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-              Executive Investment Verdict
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              Executive Verdict
             </span>
             <span class="badge ${verdictBadgeClass}">${DOM.escapeHtml(memo.verdict || 'Evaluation Complete')}</span>
           </div>
           <p style="font-size:var(--text-sm);line-height:1.6;color:var(--color-ink);margin:0;">
             ${DOM.escapeHtml(memo.executive_summary || '')}
           </p>
-          <div style="font-size:11px;color:var(--color-text-tertiary);margin-top:0.25rem;">
-            Powered by <strong>${DOM.escapeHtml(memo.powered_by || 'LOCUS Spatial Economist Model')}</strong>
+          <div style="font-size:12px;color:var(--color-text-tertiary);margin-top:4px;">
+            Model: <strong style="font-weight:500;">${DOM.escapeHtml(memo.powered_by || 'LOCUS Spatial Model')}</strong>
           </div>
         </div>
 
         <!-- Financial Guardrails & Walk-away Rent -->
         <div class="memo-section-card">
           <span class="memo-section-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
-            Lease & Financial Underwriting Guardrails
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+            Lease &amp; Underwriting Guardrails
           </span>
           <div class="memo-guardrail-grid">
             ${fg.ml_intrinsic_valuation ? `
-              <div class="memo-metric-chip" style="border-color:var(--color-primary);">
-                <span class="memo-chip-label" style="color:var(--color-primary);font-weight:600;">ML Intrinsic Valuation</span>
-                <span class="memo-chip-val tabular" style="font-size:1.05rem;">${DOM.escapeHtml(fg.ml_intrinsic_valuation)}</span>
+              <div class="memo-metric-chip" style="border-color:var(--color-brand-mark);">
+                <span class="memo-chip-label" style="color:var(--color-brand-mark);font-weight:500;">Model Fair Valuation</span>
+                <span class="memo-chip-val mono">${DOM.escapeHtml(fg.ml_intrinsic_valuation)}</span>
               </div>
               <div class="memo-metric-chip">
-                <span class="memo-chip-label">Arbitrage Alpha Signal</span>
-                <span class="memo-chip-val tabular" style="font-size:1.05rem;color:var(--color-ink);">${DOM.escapeHtml(fg.arbitrage_alpha || 'Market Parity')}</span>
+                <span class="memo-chip-label">Rent Delta Signal</span>
+                <span class="memo-chip-val mono" style="color:var(--color-ink);">${DOM.escapeHtml(fg.arbitrage_alpha || 'Market Parity')}</span>
               </div>
             ` : ''}
             <div class="memo-metric-chip">
@@ -1287,7 +1287,10 @@
       } else {
         if (btnClust) btnClust.classList.add('active');
         if (btnCand) btnCand.classList.remove('active');
-        if (legendBar) legendBar.style.display = 'flex';
+        if (legendBar) {
+          legendBar.style.display = 'flex';
+          if (window.LocusGlass) requestAnimationFrame(() => window.LocusGlass.recompute());
+        }
 
         // Hide candidate & competitor markers
         resultMarkers.forEach(m => m.setMap(null));
@@ -1319,7 +1322,7 @@
         }
       } catch (err) {
         console.error('Failed to load cluster map:', err);
-        alert('Could not load ML cluster data: ' + err.message);
+        DOM.showToast('Could not load cluster layer: ' + err.message, 'error');
       } finally {
         if (statusOverlay) statusOverlay.style.display = 'none';
       }
@@ -1433,14 +1436,15 @@
           const a = Math.max(0, 100 - (r + c + m));
           setWeightDistribution(r, c, m, a);
         }
-        if (btn) btn.textContent = 'Applied ✓';
+        if (btn) btn.textContent = 'Applied';
+        DOM.showToast('Model weights applied', 'success');
       } catch (err) {
         console.warn('Could not load smart weights:', err);
-        if (btn) btn.textContent = 'ML Weights';
+        if (btn) btn.textContent = 'Model weights';
       } finally {
         if (btn) {
           btn.disabled = false;
-          setTimeout(() => { btn.textContent = 'ML Weights'; }, 1800);
+          setTimeout(() => { btn.textContent = 'Model weights'; }, 1800);
         }
       }
     }
@@ -1475,14 +1479,15 @@
             description: `Saved from LOCUS workspace around ${locName}`
           }
         });
-        if (btn) btn.textContent = 'Saved ✓';
+        if (btn) btn.textContent = 'Saved';
+        DOM.showToast('Weight profile saved to dashboard', 'success');
       } catch (err) {
-        alert('Could not save profile: ' + (err.message || 'Unknown error'));
-        if (btn) btn.textContent = 'Save Profile';
+        DOM.showToast('Could not save profile: ' + (err.message || 'Unknown error'), 'error');
+        if (btn) btn.textContent = 'Save profile';
       } finally {
         if (btn) {
           btn.disabled = false;
-          setTimeout(() => { btn.textContent = 'Save Profile'; }, 1800);
+          setTimeout(() => { btn.textContent = 'Save profile'; }, 1800);
         }
       }
     }
@@ -1512,10 +1517,11 @@
           }
         });
         if (btn) {
-          btn.querySelector('span').textContent = 'Saved ✓';
+          btn.querySelector('span').textContent = 'Saved';
         }
+        DOM.showToast(`${locName} saved to dashboard`, 'success');
       } catch (err) {
-        alert('Could not bookmark site: ' + (err.message || 'Unknown error'));
+        DOM.showToast('Could not bookmark location: ' + (err.message || 'Unknown error'), 'error');
         if (btn) btn.disabled = false;
       }
     }
@@ -1541,9 +1547,9 @@
             result_count: currentResults.length
           }
         });
-        alert('Search saved to your dashboard!');
+        DOM.showToast('Search saved to dashboard', 'success');
       } catch (err) {
-        alert(err.message || 'Could not save search.');
+        DOM.showToast(err.message || 'Could not save search.', 'error');
       }
     }
 

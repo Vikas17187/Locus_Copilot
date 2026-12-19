@@ -1,5 +1,5 @@
 /**
- * Locus Copilot - Base Styles & Accessible Reset
+ * LOCUS — Base Styles & Accessible Reset
  */
 
 *, *::before, *::after {
@@ -21,8 +21,6 @@ body {
   line-height: var(--line-height-base);
   color: var(--color-ink);
   background-color: var(--color-sheet);
-  background-image: var(--page-gradient);
-  background-attachment: fixed;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -32,38 +30,29 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Serene Atmospheric Horizon Layer (Shared Across Entire Site) */
+/* Restrained Atmospheric Horizon: calm oceanic-teal wash strictly on the horizon floor */
 .locus-ambient-field {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.45;
-  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-  background:
-    radial-gradient(90% 54% at 50% 106%, rgba(14, 116, 144, 0.11) 0%, rgba(14, 116, 144, 0.03) 44%, transparent 72%);
+  opacity: 0.4;
+  transition: opacity 0.36s var(--ease-locus);
+  background: radial-gradient(90% 52% at 50% 106%, rgba(14, 116, 144, 0.08) 0%, transparent 68%);
 }
 
 html.liquid-glass .locus-ambient-field {
-  opacity: 1;
-  background:
-    radial-gradient(90% 54% at 50% 106%, rgba(14, 116, 144, 0.16) 0%, rgba(14, 116, 144, 0.04) 44%, transparent 72%),
-    radial-gradient(52% 46% at 14% 18%, rgba(14, 116, 144, 0.08) 0%, transparent 66%),
-    radial-gradient(48% 42% at 88% 20%, rgba(217, 119, 6, 0.06) 0%, transparent 66%);
+  opacity: 0.72;
 }
 
 html.dark-theme .locus-ambient-field {
   opacity: 0.85;
-  background:
-    radial-gradient(95% 58% at 50% 108%, rgba(14, 116, 144, 0.28) 0%, rgba(13, 148, 136, 0.09) 42%, transparent 72%);
+  background: radial-gradient(92% 54% at 50% 106%, rgba(14, 116, 144, 0.28) 0%, rgba(13, 148, 136, 0.09) 42%, transparent 72%);
 }
 
 html.dark-theme.liquid-glass .locus-ambient-field {
   opacity: 1;
-  background:
-    radial-gradient(95% 58% at 50% 108%, rgba(14, 116, 144, 0.34) 0%, rgba(45, 212, 191, 0.10) 42%, transparent 74%),
-    radial-gradient(56% 48% at 16% 18%, rgba(56, 189, 248, 0.09) 0%, transparent 66%),
-    radial-gradient(46% 44% at 86% 24%, rgba(251, 191, 36, 0.06) 0%, transparent 66%);
+  background: radial-gradient(92% 56% at 50% 108%, rgba(14, 116, 144, 0.34) 0%, rgba(45, 212, 191, 0.10) 40%, transparent 74%);
 }
 
 body > header,
@@ -75,7 +64,7 @@ body > nav {
   z-index: 1;
 }
 
-/* ==================== TABULAR NUMERALS ==================== */
+/* ==================== TABULAR & MONO FIGURES ==================== */
 .tabular,
 .num,
 .stat-value,
@@ -88,9 +77,14 @@ body > nav {
   font-feature-settings: "tnum";
 }
 
-/* ==================== ACCESSIBLE FOCUS VISIBLE ==================== */
+.mono {
+  font-family: var(--font-family-mono);
+  font-variant-numeric: var(--font-tabular);
+}
+
+/* ==================== FOCUS RING ==================== */
 :focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-brand-mark);
   outline-offset: 2px;
 }
 
@@ -98,17 +92,17 @@ body > nav {
   outline: none;
 }
 
-/* ==================== FORM INPUT BASE (PREVENTS IOS SAFARI ZOOM) ==================== */
+/* ==================== FORM INPUT BASE (16px PREVENTS IOS ZOOM) ==================== */
 input,
 select,
 textarea,
 button {
   font-family: inherit;
-  font-size: 16px; /* Strict minimum 16px prevents iOS Safari zoom on focus */
+  font-size: 16px;
   color: inherit;
 }
 
-/* ==================== SCROLLBAR ACCESSIBILITY ==================== */
+/* ==================== SCROLLBAR ==================== */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
@@ -136,16 +130,15 @@ button {
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-family-base);
   color: var(--color-ink);
-  font-weight: 700;
+  font-weight: 500;
   line-height: var(--line-height-tight);
 }
 
-h1 { font-size: var(--text-2xl); }
-h2 { font-size: var(--text-xl); }
-h3 { font-size: var(--text-lg); }
-h4 { font-size: var(--text-md); }
-h5 { font-size: var(--text-base); }
-h6 { font-size: var(--text-sm); }
+h1 { font-size: var(--text-2xl); letter-spacing: -0.02em; }
+h2 { font-size: var(--text-xl); letter-spacing: -0.015em; }
+h3 { font-size: var(--text-md); font-weight: 600; }
+h4 { font-size: var(--text-base); font-weight: 600; }
+h5, h6 { font-size: var(--text-sm); font-weight: 500; }
 
 p {
   color: var(--color-text-secondary);
@@ -153,16 +146,66 @@ p {
 }
 
 a {
-  color: var(--color-primary);
+  color: var(--color-brand-mark);
   text-decoration: none;
-  transition: color 0.15s ease;
+  transition: color 0.14s var(--ease-locus);
 }
 
 a:hover {
   text-decoration: underline;
 }
 
-/* Screen reader only utility */
+/* Toast Notifications (replaces blocking alert() popups) */
+.locus-toast-region {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+  max-width: 360px;
+}
+
+.locus-toast {
+  pointer-events: auto;
+  padding: 12px 16px;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  transform: translateY(8px);
+  opacity: 0;
+  transition: opacity 0.2s var(--ease-locus), transform 0.2s var(--ease-locus);
+}
+
+.locus-toast.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.locus-toast.is-error {
+  border-color: var(--color-error);
+}
+
+.locus-toast.is-success {
+  border-color: var(--color-brand-mark);
+}
+
+@media (max-width: 768px) {
+  .locus-toast-region {
+    bottom: 76px;
+    right: 16px;
+    left: 16px;
+    max-width: none;
+  }
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -175,7 +218,6 @@ a:hover {
   border: 0;
 }
 
-/* ==================== PREFERS REDUCED MOTION ==================== */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

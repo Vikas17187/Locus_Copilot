@@ -3,28 +3,42 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Console - LOCUS</title>
+  <meta name="description" content="LOCUS system administration console for operational metrics and user accounts.">
+  <title>LOCUS — Admin Console</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script>
     (function () {
-      var savedTheme = localStorage.getItem('theme');
+      var savedTheme = null, savedGlass = null, token = null, isAdmin = false;
+      try {
+        savedTheme = localStorage.getItem('theme');
+        savedGlass = localStorage.getItem('liquidGlass');
+        token = localStorage.getItem('token');
+        isAdmin = localStorage.getItem('is_admin') === 'true';
+      } catch (e) {}
+      if (!token) {
+        window.location.replace('login.html?returnTo=admin.html');
+        return;
+      }
+      if (!isAdmin) {
+        window.location.replace('dashboard.html');
+        return;
+      }
       var isDark = savedTheme !== 'light';
       document.documentElement.classList.toggle('dark-theme', isDark);
       document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
 
-      var savedGlass = localStorage.getItem('liquidGlass');
       var isGlass = savedGlass !== 'off';
       document.documentElement.classList.toggle('liquid-glass', isGlass);
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
-  <link rel="stylesheet" href="css/tokens.css?v=7.0">
-  <link rel="stylesheet" href="css/base.css?v=7.0">
-  <link rel="stylesheet" href="css/layout.css?v=7.0">
-  <link rel="stylesheet" href="css/components.css?v=7.0">
+  <link rel="stylesheet" href="css/tokens.css?v=8.0">
+  <link rel="stylesheet" href="css/base.css?v=8.0">
+  <link rel="stylesheet" href="css/layout.css?v=8.0">
+  <link rel="stylesheet" href="css/components.css?v=8.0">
   <style>
     .admin-container {
       max-width: 1200px;
@@ -149,8 +163,8 @@
       </div>
       <div>
         <button type="button" class="btn btn-secondary btn-sm" onclick="refreshAdminData()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-          Refresh All
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          Refresh all
         </button>
       </div>
     </div>
@@ -179,7 +193,7 @@
     <section class="table-card">
       <div class="table-toolbar">
         <div class="search-input-wrapper">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
           <input
             type="search"
             id="userSearchInput"
@@ -220,14 +234,14 @@
   </main>
 
   <!-- Accessible Confirmation Modal -->
-  <div id="adminActionModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
-    <div class="modal-dialog">
+  <div id="adminActionModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
       <div class="modal-header">
-        <h3 id="actionModalTitle" class="modal-title">Confirm Status Change</h3>
+        <h3 id="actionModalTitle" class="modal-title">Confirm status change</h3>
         <button type="button" class="modal-close-btn" onclick="DOM.closeModal('adminActionModal')" aria-label="Close dialog">&times;</button>
       </div>
-      <p id="actionModalMessage" style="font-size:var(--text-sm);color:var(--color-text-secondary);margin-bottom:1.5rem;"></p>
-      <div style="display:flex;justify-content:flex-end;gap:0.75rem;">
+      <p id="actionModalMessage" style="font-size:var(--text-sm);color:var(--color-text-secondary);margin-bottom:24px;"></p>
+      <div style="display:flex;justify-content:flex-end;gap:12px;">
         <button type="button" class="btn btn-secondary btn-sm" onclick="DOM.closeModal('adminActionModal')">Cancel</button>
         <button type="button" class="btn btn-sm" id="actionModalConfirmBtn">Confirm</button>
       </div>
@@ -235,15 +249,15 @@
   </div>
 
   <footer data-shell="footer"></footer>
-  <nav data-shell="mobile" data-active="dashboard"></nav>
+  <nav data-shell="mobile" data-active="admin"></nav>
 
-  <script src="js/dom.js?v=7.0"></script>
-  <script src="js/displacement-utils.js?v=7.0"></script>
-  <script src="js/glass-element.js?v=7.0"></script>
-  <script src="js/theme.js?v=7.0"></script>
-  <script src="js/api.js?v=7.0"></script>
-  <script src="js/shell.js?v=7.0"></script>
-  <script src="js/auth.js?v=7.0"></script>
+  <script src="js/dom.js?v=8.0"></script>
+  <script src="js/displacement-utils.js?v=8.0"></script>
+  <script src="js/glass-element.js?v=8.0"></script>
+  <script src="js/theme.js?v=8.0"></script>
+  <script src="js/api.js?v=8.0"></script>
+  <script src="js/shell.js?v=8.0"></script>
+  <script src="js/auth.js?v=8.0"></script>
   <script>
     // Enforce admin authorization
     if (!Auth.getToken()) {
@@ -264,7 +278,7 @@
         document.getElementById('statFavorites').textContent = s.total_favorites ?? 0;
         document.getElementById('statActive').textContent = s.active_today ?? 0;
       } catch (err) {
-        console.warn('Could not refresh stats:', err);
+        DOM.showToast('Could not load admin stats: ' + (err.message || 'Unknown error'), 'error');
       }
     }
 
@@ -318,7 +332,7 @@
         const isActive = u.is_active !== false;
         const joined = u.created_at ? new Date(u.created_at).toLocaleDateString() : '—';
         const lastLogin = u.last_login ? new Date(u.last_login).toLocaleDateString() : 'Never';
-        const userId = DOM.escapeHtml(u.id);
+        const safeId = DOM.escapeHtml(String(u.id ?? ''));
 
         let actionHtml = '—';
         if (!isAdmin) {
@@ -326,9 +340,11 @@
             actionHtml = `
               <button
                 type="button"
-                class="btn btn-ghost btn-sm"
+                class="btn btn-ghost btn-sm admin-status-btn"
                 style="color:var(--color-error);"
-                onclick="promptUserStatusChange(${u.id}, '${email.replace(/'/g, "\\'")}', 'deactivate')"
+                data-user-id="${safeId}"
+                data-user-email="${email}"
+                data-action="deactivate"
               >
                 Deactivate
               </button>
@@ -337,9 +353,11 @@
             actionHtml = `
               <button
                 type="button"
-                class="btn btn-ghost btn-sm"
+                class="btn btn-ghost btn-sm admin-status-btn"
                 style="color:var(--color-success);"
-                onclick="promptUserStatusChange(${u.id}, '${email.replace(/'/g, "\\'")}', 'activate')"
+                data-user-id="${safeId}"
+                data-user-email="${email}"
+                data-action="activate"
               >
                 Reactivate
               </button>
@@ -400,6 +418,17 @@
     async function refreshAdminData() {
       await Promise.all([loadStats(), loadUsers()]);
     }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.admin-status-btn');
+      if (btn) {
+        promptUserStatusChange(
+          btn.getAttribute('data-user-id'),
+          btn.getAttribute('data-user-email'),
+          btn.getAttribute('data-action')
+        );
+      }
+    });
 
     document.addEventListener('DOMContentLoaded', () => {
       refreshAdminData();

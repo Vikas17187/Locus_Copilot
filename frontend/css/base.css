@@ -31,7 +31,7 @@ body {
 }
 
 /* Optical Cartographic Horizon Canvas — quiet meridian contours + luminous teal horizon
-   give real geometric light lines behind translucent Liquid Glass bezels to refract cleanly. */
+   give geometric light lines behind translucent Liquid Glass bezels to refract cleanly. */
 .locus-ambient-field {
   position: fixed;
   inset: 0;
@@ -53,7 +53,7 @@ html.liquid-glass .locus-ambient-field {
 
 html.dark-theme .locus-ambient-field {
   opacity: 0.85;
-  background: radial-gradient(92% 54% at 50% 106%, rgba(14, 116, 144, 0.28) 0%, rgba(13, 148, 136, 0.09) 42%, transparent 72%);
+  background: radial-gradient(92% 54% at 50% 106%, rgba(14, 116, 144, 0.24) 0%, rgba(13, 148, 136, 0.08) 42%, transparent 72%);
 }
 
 html.dark-theme.liquid-glass .locus-ambient-field {
@@ -61,7 +61,7 @@ html.dark-theme.liquid-glass .locus-ambient-field {
   background-image:
     url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cg fill='none'%3E%3Cpath d='M-120 605 Q 720 390 1560 605' stroke='%232DD4BF' stroke-opacity='0.22' stroke-width='1.5'/%3E%3Cpath d='M-120 675 Q 720 465 1560 675' stroke='%232DD4BF' stroke-opacity='0.14' stroke-width='1'/%3E%3Cpath d='M-120 745 Q 720 545 1560 745' stroke='%2338BDF8' stroke-opacity='0.11' stroke-width='1'/%3E%3Ccircle cx='720' cy='530' r='220' stroke='%232DD4BF' stroke-opacity='0.09' stroke-width='1'/%3E%3Ccircle cx='720' cy='530' r='340' stroke='%232DD4BF' stroke-opacity='0.055' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E"),
     radial-gradient(64% 38% at 50% 58%, rgba(45, 212, 191, 0.14) 0%, rgba(14, 116, 144, 0.06) 46%, transparent 74%),
-    radial-gradient(96% 58% at 50% 108%, rgba(14, 116, 144, 0.40) 0%, rgba(45, 212, 191, 0.12) 42%, transparent 76%);
+    radial-gradient(96% 58% at 50% 108%, rgba(14, 116, 144, 0.36) 0%, rgba(45, 212, 191, 0.10) 42%, transparent 76%);
   background-size: 100% 100%, 100% 100%, 100% 100%;
 }
 
@@ -72,6 +72,10 @@ body > aside,
 body > nav {
   position: relative;
   z-index: 1;
+}
+
+body.modal-open {
+  overflow: hidden;
 }
 
 /* ==================== TABULAR & MONO FIGURES ==================== */
@@ -152,7 +156,6 @@ h5, h6 { font-size: var(--text-sm); font-weight: 500; }
 
 p {
   color: var(--color-text-secondary);
-  max-width: var(--max-content-width);
 }
 
 a {
@@ -165,7 +168,24 @@ a:hover {
   text-decoration: underline;
 }
 
-/* Toast Notifications (replaces blocking alert() popups) */
+/* Accessible Inline Accent Links */
+.inline-link {
+  color: var(--color-brand-mark);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgba(45, 212, 191, 0.4);
+  text-underline-offset: 2px;
+}
+
+html:not(.dark-theme) .inline-link {
+  text-decoration-color: rgba(14, 116, 144, 0.35);
+}
+
+.inline-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Toast Notifications */
 .locus-toast-region {
   position: fixed;
   bottom: 24px;
@@ -207,7 +227,7 @@ a:hover {
   border-color: var(--color-brand-mark);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 899px) {
   .locus-toast-region {
     bottom: 76px;
     right: 16px;

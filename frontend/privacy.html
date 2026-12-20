@@ -3,30 +3,35 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Privacy Policy - LOCUS</title>
+  <meta name="description" content="LOCUS privacy policy covering account storage, Google Maps Platform, and local storage usage.">
+  <title>LOCUS — Privacy Policy</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script>
     (function () {
-      var savedTheme = localStorage.getItem('theme');
+      var savedTheme = null, savedGlass = null;
+      try {
+        savedTheme = localStorage.getItem('theme');
+        savedGlass = localStorage.getItem('liquidGlass');
+      } catch (e) {}
       var isDark = savedTheme !== 'light';
       document.documentElement.classList.toggle('dark-theme', isDark);
       document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
 
-      var savedGlass = localStorage.getItem('liquidGlass');
       var isGlass = savedGlass !== 'off';
       document.documentElement.classList.toggle('liquid-glass', isGlass);
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
-  <link rel="stylesheet" href="css/tokens.css?v=7.0">
-  <link rel="stylesheet" href="css/base.css?v=7.0">
-  <link rel="stylesheet" href="css/layout.css?v=7.0">
-  <link rel="stylesheet" href="css/components.css?v=7.0">
+  <link rel="stylesheet" href="css/tokens.css?v=8.0">
+  <link rel="stylesheet" href="css/base.css?v=8.0">
+  <link rel="stylesheet" href="css/layout.css?v=8.0">
+  <link rel="stylesheet" href="css/components.css?v=8.0">
   <style>
     .page-container {
+      width: 100%;
       max-width: 820px;
       margin: 0 auto;
       padding: 48px 24px 64px;
@@ -72,7 +77,7 @@
   </style>
 </head>
 <body>
-  <header data-shell="header" data-active="privacy"></header>
+  <header data-shell="header" data-active=""></header>
 
   <main class="page-container">
     <div class="policy-header">
@@ -125,7 +130,7 @@
     <section class="policy-section">
       <h2>Contact for Privacy Inquiries</h2>
       <p>
-        For questions regarding your data or to request account deletion, reach out directly at <a href="mailto:vikasoo474@gmail.com" style="color:var(--color-primary);font-weight:600;">vikasoo474@gmail.com</a>.
+        For questions regarding your data or to request account deletion, reach out directly at <a href="mailto:vikasoo474@gmail.com" class="inline-link">vikasoo474@gmail.com</a>.
       </p>
     </section>
   </main>
@@ -133,12 +138,12 @@
   <footer data-shell="footer"></footer>
   <nav data-shell="mobile" data-active=""></nav>
 
-  <script src="js/dom.js?v=7.0"></script>
-  <script src="js/displacement-utils.js?v=7.0"></script>
-  <script src="js/glass-element.js?v=7.0"></script>
-  <script src="js/theme.js?v=7.0"></script>
-  <script src="js/api.js?v=7.0"></script>
-  <script src="js/shell.js?v=7.0"></script>
-  <script src="js/auth.js?v=7.0"></script>
+  <script src="js/dom.js?v=8.0"></script>
+  <script src="js/displacement-utils.js?v=8.0"></script>
+  <script src="js/glass-element.js?v=8.0"></script>
+  <script src="js/theme.js?v=8.0"></script>
+  <script src="js/api.js?v=8.0"></script>
+  <script src="js/shell.js?v=8.0"></script>
+  <script src="js/auth.js?v=8.0"></script>
 </body>
 </html>

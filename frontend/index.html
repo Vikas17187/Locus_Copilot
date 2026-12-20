@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="LOCUS — Spatial Commercial Intelligence">
+  <meta name="description" content="LOCUS — Spatial commercial intelligence and retail site selection for Chennai.">
   <title>LOCUS</title>
 
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -14,22 +14,25 @@
   <!-- Blocking Dark + Liquid Glass Bootstrapper -->
   <script>
     (function () {
-      var savedTheme = localStorage.getItem('theme');
+      var savedTheme = null, savedGlass = null;
+      try {
+        savedTheme = localStorage.getItem('theme');
+        savedGlass = localStorage.getItem('liquidGlass');
+      } catch (e) {}
       var isDark = savedTheme !== 'light';
       document.documentElement.classList.toggle('dark-theme', isDark);
       document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
 
-      var savedGlass = localStorage.getItem('liquidGlass');
       var isGlass = savedGlass !== 'off';
       document.documentElement.classList.toggle('liquid-glass', isGlass);
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
 
-  <link rel="stylesheet" href="css/tokens.css?v=7.0">
-  <link rel="stylesheet" href="css/base.css?v=7.0">
-  <link rel="stylesheet" href="css/layout.css?v=7.0">
-  <link rel="stylesheet" href="css/components.css?v=7.0">
+  <link rel="stylesheet" href="css/tokens.css?v=8.0">
+  <link rel="stylesheet" href="css/base.css?v=8.0">
+  <link rel="stylesheet" href="css/layout.css?v=8.0">
+  <link rel="stylesheet" href="css/components.css?v=8.0">
 
   <style>
     .locus-landing-header {
@@ -37,70 +40,46 @@
       top: 0;
       left: 0;
       right: 0;
-      z-index: 40;
+      z-index: var(--z-header);
       width: 100%;
-      padding: 16px 32px;
+      height: 56px;
+      padding: 0 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
       background: transparent;
-      transition: background-color 0.2s var(--ease-locus), backdrop-filter 0.2s var(--ease-locus);
+      transition: background-color 0.2s var(--ease-locus), border-color 0.2s var(--ease-locus);
     }
 
     html.liquid-glass .locus-landing-header {
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(8px) saturate(140%);
-      -webkit-backdrop-filter: blur(8px) saturate(140%);
+      background: var(--glass-surface-chrome-bg);
+      border-bottom: 1px solid var(--glass-surface-border);
+      backdrop-filter: var(--glass-chrome-blur);
+      -webkit-backdrop-filter: var(--glass-chrome-blur);
     }
 
-    html:not(.dark-theme).liquid-glass .locus-landing-header {
-      border-bottom: 1px solid rgba(17, 24, 39, 0.06);
-    }
-
-    .locus-mark-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--color-brand-mark);
-      text-decoration: none;
-      opacity: 0.92;
-      transition: opacity 0.16s var(--ease-locus);
-    }
-
-    .locus-mark-link:hover {
-      opacity: 1;
-      text-decoration: none;
-    }
-
-    .locus-mark-link .brand-icon {
-      width: 20px;
-      height: 20px;
+    html:not(.liquid-glass) .locus-landing-header {
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
     }
 
     .locus-whisper-controls {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      opacity: 0.88;
-      transition: opacity 0.18s var(--ease-locus);
     }
 
-    .locus-whisper-controls:hover,
-    .locus-whisper-controls:focus-within {
-      opacity: 1;
-    }
-
-    /* Full-viewport above-the-fold sanctuary */
+    /* Full-horizon hero composed so capability cards peek smoothly above the fold */
     .locus-hero-stage {
       position: relative;
       z-index: 2;
-      min-height: 100vh;
+      min-height: 76vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 88px 24px 64px;
+      padding: 112px 24px 48px;
       text-align: center;
     }
 
@@ -160,7 +139,6 @@
       transform: translateX(3px);
     }
 
-    /* When Liquid Glass is ON: clear refractive optical crown-glass pill letting horizon light & contours bend cleanly */
     .locus-cta-lens {
       border-radius: 9999px;
     }
@@ -171,7 +149,7 @@
     }
 
     html.dark-theme.liquid-glass .locus-launch-pill {
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     }
 
     html.liquid-glass .locus-launch-wrap:hover .locus-launch-pill {
@@ -179,45 +157,44 @@
     }
 
     html:not(.dark-theme).liquid-glass .locus-launch-wrap:hover .locus-launch-pill {
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.22);
     }
 
-    /* Calm scroll-reveal capability overview below the fold */
+    /* Core capability grid */
     .locus-below-fold {
       position: relative;
       z-index: 2;
       width: 100%;
       max-width: 1024px;
       margin: 0 auto;
-      padding: 32px 24px 80px;
+      padding: 16px 24px 80px;
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 767px) {
       .locus-landing-header {
-        padding: 12px 16px;
+        padding: 0 12px;
+        gap: 8px;
       }
 
       .locus-whisper-controls {
-        opacity: 1;
-        gap: 6px;
+        gap: 4px;
       }
 
       .locus-hero-stage {
-        min-height: 100vh;
-        padding-bottom: 48px;
+        min-height: 70vh;
+        padding: 96px 20px 32px;
       }
 
       .locus-below-fold {
-        padding: 24px 20px 64px;
+        padding: 12px 16px 64px;
       }
     }
   </style>
 </head>
 <body>
 
-  <!-- Borderless top bar preserving the calm obsidian horizon -->
   <header class="locus-landing-header" role="banner">
-    <a href="index.html" class="locus-mark-link" aria-label="LOCUS">
+    <a href="index.html" class="brand-logo" aria-label="LOCUS">
       <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M8 3.5H5A1.5 1.5 0 0 0 3.5 5v3"></path>
         <path d="M16 3.5h3A1.5 1.5 0 0 1 20.5 5v3"></path>
@@ -226,6 +203,7 @@
         <circle cx="12" cy="12" r="4"></circle>
         <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"></circle>
       </svg>
+      <span>LOCUS</span>
     </a>
 
     <div class="locus-whisper-controls">
@@ -285,7 +263,6 @@
   </header>
 
   <main>
-    <!-- Primary full-viewport centerpiece -->
     <section class="locus-hero-stage" aria-label="LOCUS">
       <h1 class="locus-wordmark">LOCUS</h1>
       <a href="app.html" class="locus-launch-wrap">
@@ -295,10 +272,10 @@
           interactive
           radius="24"
           depth="14"
-          blur="0.35"
-          strength="68"
-          chromatic-aberration="3"
-          specular="0.95"
+          blur="0.4"
+          strength="56"
+          chromatic-aberration="2.2"
+          specular="0.62"
           style="--glass-padding: 0;"
         >
           <span class="locus-launch-pill">
@@ -309,7 +286,6 @@
       </a>
     </section>
 
-    <!-- Core Capabilities below the fold -->
     <section class="locus-below-fold" aria-label="Core Features">
       <div class="locus-feature-grid">
         <a href="app.html" class="locus-feature-card">
@@ -333,7 +309,7 @@
           </div>
         </a>
 
-        <a href="app.html" class="locus-feature-card">
+        <a href="about.html#hedonic-model" class="locus-feature-card">
           <div class="locus-feature-head">
             <div class="locus-feature-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -351,7 +327,7 @@
           <p class="locus-feature-meta">Supervised Extra Trees rent estimator trained across 28 spatial, retail density, and transit proximity predictors.</p>
           <div class="locus-feature-metric">
             <span class="locus-feature-dot" aria-hidden="true"></span>
-            <span>90.1% R&sup2; validation</span>
+            <span>90.1% R&sup2; holdout</span>
           </div>
         </a>
 
@@ -370,14 +346,14 @@
             </svg>
           </div>
           <h3 class="locus-feature-title">Economic Clusters</h3>
-          <p class="locus-feature-meta">Unsupervised K-Means segmentation distinguishing core retail flagships, transit corridors, and residential catchment belts.</p>
+          <p class="locus-feature-meta">Unsupervised K-Means segmentation across Commercial Hubs, Residential Zones, Transit Corridors, Emerging Areas, and Premium Districts.</p>
           <div class="locus-feature-metric">
             <span class="locus-feature-dot" aria-hidden="true"></span>
             <span>5 spatial archetypes</span>
           </div>
         </a>
 
-        <a href="about.html" class="locus-feature-card">
+        <a href="about.html#data-sources" class="locus-feature-card">
           <div class="locus-feature-head">
             <div class="locus-feature-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -390,7 +366,7 @@
             </svg>
           </div>
           <h3 class="locus-feature-title">Places &amp; Feasibility</h3>
-          <p class="locus-feature-meta">Overture Maps commercial telemetry verified against live Google Places competitor ratings and underwriting memos.</p>
+          <p class="locus-feature-meta">Overture Maps commercial telemetry paired with live Google Places competitor verification and underwriting memos.</p>
           <div class="locus-feature-metric">
             <span class="locus-feature-dot" aria-hidden="true"></span>
             <span>143,473 verified POIs</span>
@@ -402,12 +378,12 @@
 
   <footer data-shell="footer"></footer>
 
-  <script src="js/dom.js?v=7.0"></script>
-  <script src="js/displacement-utils.js?v=7.0"></script>
-  <script src="js/glass-element.js?v=7.0"></script>
-  <script src="js/theme.js?v=7.0"></script>
-  <script src="js/api.js?v=7.0"></script>
-  <script src="js/shell.js?v=7.0"></script>
-  <script src="js/auth.js?v=7.0"></script>
+  <script src="js/dom.js?v=8.0"></script>
+  <script src="js/displacement-utils.js?v=8.0"></script>
+  <script src="js/glass-element.js?v=8.0"></script>
+  <script src="js/theme.js?v=8.0"></script>
+  <script src="js/api.js?v=8.0"></script>
+  <script src="js/shell.js?v=8.0"></script>
+  <script src="js/auth.js?v=8.0"></script>
 </body>
 </html>

@@ -3,30 +3,35 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About - LOCUS</title>
+  <meta name="description" content="Methodology, architecture, data sources, and machine learning models behind LOCUS.">
+  <title>LOCUS — About</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script>
     (function () {
-      var savedTheme = localStorage.getItem('theme');
+      var savedTheme = null, savedGlass = null;
+      try {
+        savedTheme = localStorage.getItem('theme');
+        savedGlass = localStorage.getItem('liquidGlass');
+      } catch (e) {}
       var isDark = savedTheme !== 'light';
       document.documentElement.classList.toggle('dark-theme', isDark);
       document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
 
-      var savedGlass = localStorage.getItem('liquidGlass');
       var isGlass = savedGlass !== 'off';
       document.documentElement.classList.toggle('liquid-glass', isGlass);
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
-  <link rel="stylesheet" href="css/tokens.css?v=7.0">
-  <link rel="stylesheet" href="css/base.css?v=7.0">
-  <link rel="stylesheet" href="css/layout.css?v=7.0">
-  <link rel="stylesheet" href="css/components.css?v=7.0">
+  <link rel="stylesheet" href="css/tokens.css?v=8.0">
+  <link rel="stylesheet" href="css/base.css?v=8.0">
+  <link rel="stylesheet" href="css/layout.css?v=8.0">
+  <link rel="stylesheet" href="css/components.css?v=8.0">
   <style>
     .page-container {
+      width: 100%;
       max-width: 960px;
       margin: 0 auto;
       padding: 48px 24px 64px;
@@ -56,12 +61,6 @@
       .about-metrics-strip {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-    }
-    .about-stat-box {
-      padding: 16px;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-card);
-      background: var(--color-surface);
     }
     .about-stat-num {
       font-family: var(--font-family-mono);
@@ -300,7 +299,7 @@
       </div>
     </section>
 
-    <section class="section-block">
+    <section class="section-block" id="hedonic-model">
       <h2>How the 4-Step Analysis Works</h2>
       <div class="pipeline-steps">
         <div class="pipeline-item">
@@ -323,7 +322,7 @@
           <div class="pipeline-num">03</div>
           <div class="pipeline-text">
             <h3>Unsupervised K-Means Clustering</h3>
-            <p>Groups localities into 5 distinct economic archetypes using scikit-learn: High Commercial Density, Emerging Suburban, Balanced Urban, Budget Residential, and Premium Enclaves.</p>
+            <p>Groups localities into 5 distinct economic archetypes using scikit-learn: Commercial Hub, Residential Zone, Transit Corridor, Emerging Area, and Premium District.</p>
           </div>
         </div>
 
@@ -337,13 +336,13 @@
       </div>
     </section>
 
-    <section class="section-block">
-      <h2>Technology Stack & Data Sources</h2>
+    <section class="section-block" id="data-sources">
+      <h2>Technology Stack &amp; Data Sources</h2>
       <p>
-        The platform operates on a Python FastAPI backend with ML and spatial pipelines built on scikit-learn Extra Trees (90.1% R&sup2; rent estimation), Overture Maps POI signals (143,473 verified places, 71,885 retail shops), K-Means economic clustering, and live Google Maps Platform telemetry.
+        The platform operates on a Python FastAPI backend with ML and spatial pipelines built on scikit-learn Extra Trees (90.1% R&sup2; holdout rent estimation on blended rent), Overture Maps POI signals (143,473 verified places, 71,885 retail shops), K-Means economic clustering, and live Google Maps Platform telemetry.
       </p>
       <div class="tech-tags">
-        <span class="tech-tag">Python 3.12</span>
+        <span class="tech-tag">Python 3.11+</span>
         <span class="tech-tag">FastAPI</span>
         <span class="tech-tag">Extra Trees Hedonic ML</span>
         <span class="tech-tag">scikit-learn K-Means</span>
@@ -385,12 +384,12 @@
   <footer data-shell="footer"></footer>
   <nav data-shell="mobile" data-active="about"></nav>
 
-  <script src="js/dom.js?v=7.0"></script>
-  <script src="js/displacement-utils.js?v=7.0"></script>
-  <script src="js/glass-element.js?v=7.0"></script>
-  <script src="js/theme.js?v=7.0"></script>
-  <script src="js/api.js?v=7.0"></script>
-  <script src="js/shell.js?v=7.0"></script>
-  <script src="js/auth.js?v=7.0"></script>
+  <script src="js/dom.js?v=8.0"></script>
+  <script src="js/displacement-utils.js?v=8.0"></script>
+  <script src="js/glass-element.js?v=8.0"></script>
+  <script src="js/theme.js?v=8.0"></script>
+  <script src="js/api.js?v=8.0"></script>
+  <script src="js/shell.js?v=8.0"></script>
+  <script src="js/auth.js?v=8.0"></script>
 </body>
 </html>

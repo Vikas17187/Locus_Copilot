@@ -17,11 +17,11 @@
 }
 
 html.liquid-glass .site-header {
-  background: var(--glass-surface-bg);
-  border-bottom-color: rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.12);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  background: var(--glass-surface-chrome-bg);
+  border-bottom-color: var(--glass-surface-border);
+  box-shadow: var(--glass-inset-glint);
+  backdrop-filter: var(--glass-chrome-blur);
+  -webkit-backdrop-filter: var(--glass-chrome-blur);
 }
 
 .site-header .nav-container {
@@ -32,7 +32,7 @@ html.liquid-glass .site-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
 }
 
 .brand-logo {
@@ -64,7 +64,7 @@ html.liquid-glass .site-header {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 20px;
+  gap: 16px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -157,7 +157,7 @@ html.liquid-glass .locus-switch-btn {
   width: 14px;
   height: 14px;
   flex-shrink: 0;
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
 .locus-switch-label {
@@ -229,6 +229,7 @@ html.dark-theme .locus-switch-btn[aria-checked="true"] .locus-switch-thumb {
   padding: 0 8px;
   border-radius: var(--radius-control);
   transition: color 0.14s var(--ease-locus), background-color 0.14s var(--ease-locus);
+  white-space: nowrap;
 }
 
 .nav-auth-link:hover {
@@ -245,7 +246,8 @@ html.dark-theme .locus-switch-btn[aria-checked="true"] .locus-switch-thumb {
   font-weight: 500;
 }
 
-@media (max-width: 1100px) {
+/* Keep switch labels visible on standard laptops (1024px+); compact below 960px */
+@media (max-width: 960px) {
   .locus-switch-label,
   .locus-nav-divider {
     display: none;
@@ -255,17 +257,21 @@ html.dark-theme .locus-switch-btn[aria-checked="true"] .locus-switch-thumb {
     gap: 12px;
   }
   .nav-links {
-    gap: 14px;
+    gap: 12px;
+  }
+  .nav-links a {
+    font-size: 13px;
   }
 }
 
-@media (max-width: 880px) {
+/* Switch to mobile bottom dock on tablets portrait (< 900px) so header never clips Sign up */
+@media (max-width: 899px) {
   .nav-links {
     display: none;
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 767px) {
   .site-header .nav-container {
     padding: 0 12px;
     gap: 8px;
@@ -280,26 +286,28 @@ html.dark-theme .locus-switch-btn[aria-checked="true"] .locus-switch-thumb {
     height: 18px;
   }
   .nav-actions {
-    gap: 6px;
+    gap: 4px;
   }
   .locus-switch-group {
     gap: 4px;
   }
   .locus-switch-btn {
-    height: 28px;
-    padding: 0 6px;
+    min-height: 36px;
+    min-width: 44px;
+    padding: 0 8px;
     gap: 4px;
+    justify-content: center;
   }
   .nav-auth-pair {
     gap: 4px;
   }
   .nav-auth-link {
-    height: 28px;
+    min-height: 36px;
     padding: 0 6px;
     font-size: 12px;
   }
   .nav-signup-btn {
-    height: 28px;
+    min-height: 36px;
     padding: 0 10px;
     font-size: 12px;
   }
@@ -370,16 +378,16 @@ html.dark-theme .account-avatar-circle {
   padding: 8px;
   display: none;
   flex-direction: column;
-  z-index: var(--z-modal);
+  z-index: var(--z-dropdown);
   transform-origin: top right;
 }
 
 html.liquid-glass .account-dropdown-panel {
-  background: var(--glass-surface-bg);
+  background: var(--glass-surface-dense-bg);
   border-color: var(--glass-surface-border);
   box-shadow: var(--shadow-lg), var(--glass-inset-glint);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-chrome-blur);
+  -webkit-backdrop-filter: var(--glass-chrome-blur);
 }
 
 @keyframes dropdownFadeIn {
@@ -459,19 +467,26 @@ html.liquid-glass .account-dropdown-panel {
   background: var(--color-error-bg);
 }
 
+/* ==================== SHARED PAGE CONTAINER ==================== */
+.page-container {
+  width: 100%;
+  margin: 0 auto;
+  padding: 48px 24px 64px;
+}
+
 /* ==================== GLOBAL FOOTER ==================== */
 .site-footer {
   background: var(--color-surface);
   border-top: 1px solid var(--color-border);
-  padding: 24px 24px;
+  padding: 20px 24px;
   margin-top: auto;
 }
 
 html.liquid-glass .site-footer {
-  background: var(--glass-surface-bg);
+  background: var(--glass-surface-chrome-bg);
   border-top-color: var(--glass-surface-border);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-chrome-blur);
+  -webkit-backdrop-filter: var(--glass-chrome-blur);
 }
 
 .footer-container {
@@ -492,19 +507,29 @@ html.liquid-glass .site-footer {
 .footer-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: 16px;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
 .footer-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
   font-size: 13px;
   color: var(--color-text-secondary);
 }
 
 .footer-nav a:hover {
   color: var(--color-ink);
+}
+
+/* Hide footer on desktop full-viewport app workbench to prevent 71px stray scroll */
+@media (min-width: 1025px) {
+  body.app-workbench .site-footer {
+    display: none;
+  }
 }
 
 /* ==================== PHONE BOTTOM TAB BAR ==================== */
@@ -522,21 +547,18 @@ html.liquid-glass .site-footer {
 }
 
 html.liquid-glass .phone-tab-bar {
-  background: var(--glass-surface-bg);
+  background: var(--glass-surface-chrome-bg);
   border-top-color: var(--glass-surface-border);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-inset-glint);
+  backdrop-filter: var(--glass-chrome-blur);
+  -webkit-backdrop-filter: var(--glass-chrome-blur);
 }
 
-@media (max-width: 880px) {
+@media (max-width: 899px) {
   .phone-tab-bar {
     display: flex;
     align-items: center;
     justify-content: space-around;
-  }
-
-  .nav-links {
-    display: none;
   }
 
   body {
@@ -551,6 +573,7 @@ html.liquid-glass .phone-tab-bar {
   justify-content: center;
   flex: 1;
   height: 100%;
+  min-height: 44px;
   color: var(--color-text-tertiary);
   text-decoration: none;
   font-size: 12px;
@@ -600,7 +623,11 @@ html.liquid-glass .phone-tab-bar {
   flex: 1;
   height: 100%;
   position: relative;
-  background: var(--color-sheet);
+  background: #e5e7eb;
+}
+
+html.dark-theme .map-panel {
+  background: #09101a;
 }
 
 .results-panel {
@@ -619,8 +646,8 @@ html.liquid-glass .phone-tab-bar {
 html.liquid-glass .brief-panel,
 html.liquid-glass .results-panel {
   background: var(--glass-surface-dense-bg);
-  backdrop-filter: blur(12px) saturate(145%);
-  -webkit-backdrop-filter: blur(12px) saturate(145%);
+  backdrop-filter: var(--glass-chrome-blur);
+  -webkit-backdrop-filter: var(--glass-chrome-blur);
 }
 
 @media (max-width: 1024px) {

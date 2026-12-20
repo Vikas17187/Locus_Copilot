@@ -1,6 +1,7 @@
 /**
  * LOCUS — Design Tokens
- * Single ink-graphite neutral ramp, oceanic teal signature accent, 4px rhythm, and nested radii.
+ * Single ink-graphite neutral ramp, cartographic teal accent, WCAG AA contrast,
+ * balanced Liquid Glass readability layers, 4px rhythm, and nested radii.
  */
 
 :root {
@@ -10,41 +11,41 @@
 
   /* Stepped Surfaces */
   --color-surface: #FFFFFF;
-  --color-surface-hover: #F8FAFC;
+  --color-surface-hover: #F1F5F9;
   --color-surface-elevated: #FFFFFF;
   --color-surface-raised: #EEF2F6;
 
-  /* Three Text Roles (Ink Ramp) */
+  /* Three Text Roles (WCAG AA >= 4.5:1 on sheet, surface, and raised) */
   --color-ink: #111827;
   --color-text-primary: #111827;
-  --color-text-secondary: #4B5565;
-  --color-text-tertiary: #6B7287;
+  --color-text-secondary: #414B5C;
+  --color-text-tertiary: #525B70;
 
-  /* 8% Hairline Borders */
-  --color-border: rgba(17, 24, 39, 0.09);
-  --color-border-subtle: rgba(17, 24, 39, 0.05);
-  --color-border-hover: rgba(17, 24, 39, 0.18);
+  /* Quiet Hairline Borders */
+  --color-border: rgba(17, 24, 39, 0.10);
+  --color-border-subtle: rgba(17, 24, 39, 0.06);
+  --color-border-hover: rgba(17, 24, 39, 0.22);
 
   /* Single Signature Accent (Deep Cartographic Teal) */
   --color-brand-mark: #0E7490;
   --color-primary: #0E7490;
   --color-primary-hover: #0B5E75;
-  --color-primary-subtle: rgba(14, 116, 144, 0.09);
+  --color-primary-subtle: rgba(14, 116, 144, 0.10);
   --color-primary-text: #FFFFFF;
 
   /* Top-Pick Highlight */
   --color-top-pick: #0E7490;
   --color-top-pick-text: #FFFFFF;
 
-  /* Toned Semantic Indicators */
-  --color-success: #16A34A;
-  --color-success-bg: rgba(22, 163, 74, 0.09);
+  /* Toned Semantic Indicators (WCAG AA >= 4.5:1 on light surfaces) */
+  --color-success: #15803D;
+  --color-success-bg: rgba(21, 128, 61, 0.10);
   --color-warning: #B45309;
-  --color-warning-bg: rgba(180, 83, 9, 0.09);
-  --color-error: #DC2626;
-  --color-error-bg: rgba(220, 38, 38, 0.09);
+  --color-warning-bg: rgba(180, 83, 9, 0.10);
+  --color-error: #B91C1C;
+  --color-error-bg: rgba(185, 28, 28, 0.09);
 
-  /* Cartographic Score Series */
+  /* Cartographic Score Series (synchronized with app.html and ml_engine.py) */
   --cluster-1: #0072B2;
   --cluster-2: #D97706;
   --cluster-3: #047857;
@@ -53,20 +54,25 @@
 
   /* Neutral Shadows (Daylight) */
   --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.05);
-  --shadow-md: 0 4px 16px rgba(17, 24, 39, 0.06);
-  --shadow-lg: 0 12px 32px rgba(17, 24, 39, 0.08);
+  --shadow-md: 0 4px 16px rgba(17, 24, 39, 0.07);
+  --shadow-lg: 0 12px 32px rgba(17, 24, 39, 0.12);
 
-  /* Glass Material Surface Tokens (crystal clear transmission so Snell edge bending stays vivid) */
-  --glass-surface-bg: rgba(255, 255, 255, 0.24);
-  --glass-surface-dense-bg: rgba(255, 255, 255, 0.56);
-  --glass-surface-border: rgba(255, 255, 255, 0.76);
-  --glass-inset-glint: inset 0 1px 1px rgba(255, 255, 255, 0.92), inset 0 -1px 2px rgba(14, 116, 144, 0.14);
-  --glass-blur: blur(8px) saturate(145%);
+  /* Balanced Liquid Glass Tokens — crisp edge refraction with legible frosted body */
+  --glass-surface-bg: rgba(255, 255, 255, 0.78);
+  --glass-surface-hero-bg: rgba(255, 255, 255, 0.52);
+  --glass-surface-chrome-bg: rgba(248, 250, 252, 0.88);
+  --glass-surface-dense-bg: rgba(255, 255, 255, 0.92);
+  --glass-surface-overlay-bg: rgba(255, 255, 255, 0.88);
+  --glass-surface-border: rgba(17, 24, 39, 0.12);
+  --glass-rim-gradient: linear-gradient(135deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.25) 48%, rgba(14, 116, 144, 0.14) 100%);
+  --glass-inset-glint: inset 0 1px 0 rgba(255, 255, 255, 0.78), inset 0 -1px 0 rgba(17, 24, 39, 0.06);
+  --glass-blur: blur(12px) saturate(140%);
+  --glass-chrome-blur: blur(16px) saturate(150%);
 
   /* Scrollbar */
   --scrollbar-track: rgba(17, 24, 39, 0.04);
-  --scrollbar-thumb: rgba(17, 24, 39, 0.18);
-  --scrollbar-thumb-hover: rgba(17, 24, 39, 0.34);
+  --scrollbar-thumb: rgba(17, 24, 39, 0.20);
+  --scrollbar-thumb-hover: rgba(17, 24, 39, 0.36);
 
   /* Nested Radii (outer - padding = inner >= 4px) */
   --radius-tag: 4px;
@@ -78,6 +84,7 @@
   --z-base: 1;
   --z-sticky: 100;
   --z-dock: 200;
+  --z-tray: 240;
   --z-header: 300;
   --z-dropdown: 350;
   --z-modal: 500;
@@ -88,14 +95,14 @@
   --font-family-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-tabular: tabular-nums;
 
-  /* Type Scale (4px-aligned line heights) */
-  --text-xs: 0.75rem;    /* 12px */
-  --text-sm: 0.875rem;   /* 14px */
-  --text-base: 0.9375rem;/* 15px */
-  --text-md: 1.125rem;   /* 18px */
-  --text-lg: 1.375rem;   /* 22px */
-  --text-xl: 1.75rem;    /* 28px */
-  --text-2xl: 2.25rem;   /* 36px */
+  /* Type Scale */
+  --text-xs: 0.75rem;     /* 12px */
+  --text-sm: 0.875rem;    /* 14px */
+  --text-base: 0.9375rem; /* 15px */
+  --text-md: 1.125rem;    /* 18px */
+  --text-lg: 1.375rem;    /* 22px */
+  --text-xl: 1.75rem;     /* 28px */
+  --text-2xl: 2.25rem;    /* 36px */
 
   --line-height-tight: 1.2;
   --line-height-base: 1.5;
@@ -109,7 +116,6 @@
 /* ==================== DARK ARCHITECTURAL INK RAMP ==================== */
 html.dark-theme,
 body.dark-theme {
-  /* Deep Obsidian-Ink Canvas */
   --color-sheet: #05070B;
   --color-bg-page: #05070B;
 
@@ -119,35 +125,35 @@ body.dark-theme {
   --color-surface-elevated: #141922;
   --color-surface-raised: #1C232E;
 
-  /* Three Text Roles */
+  /* Three Text Roles (WCAG AA >= 5.2:1 on raised #1C232E) */
   --color-ink: #EEF0F5;
   --color-text-primary: #EEF0F5;
-  --color-text-secondary: #A1A9B8;
-  --color-text-tertiary: #7A8296;
+  --color-text-secondary: #B1B9C8;
+  --color-text-tertiary: #9099AD;
 
-  /* 8% Hairline Borders */
-  --color-border: rgba(238, 240, 245, 0.09);
-  --color-border-subtle: rgba(238, 240, 245, 0.05);
-  --color-border-hover: rgba(238, 240, 245, 0.20);
+  /* Quiet Hairline Borders */
+  --color-border: rgba(238, 240, 245, 0.10);
+  --color-border-subtle: rgba(238, 240, 245, 0.06);
+  --color-border-hover: rgba(238, 240, 245, 0.22);
 
   /* Single Accent + Off-White Primary Button */
   --color-brand-mark: #2DD4BF;
   --color-primary: #EEF0F5;
   --color-primary-hover: #D8DDE7;
-  --color-primary-subtle: rgba(45, 212, 191, 0.11);
+  --color-primary-subtle: rgba(45, 212, 191, 0.12);
   --color-primary-text: #05070B;
 
   /* Top-Pick Highlight */
   --color-top-pick: #2DD4BF;
   --color-top-pick-text: #05070B;
 
-  /* Toned Semantic Indicators */
+  /* Toned Semantic Indicators (WCAG AA >= 5.5:1) */
   --color-success: #4CC38A;
-  --color-success-bg: rgba(76, 195, 138, 0.12);
+  --color-success-bg: rgba(76, 195, 138, 0.14);
   --color-warning: #F59E0B;
-  --color-warning-bg: rgba(245, 158, 11, 0.12);
-  --color-error: #E5484D;
-  --color-error-bg: rgba(229, 72, 77, 0.12);
+  --color-warning-bg: rgba(245, 158, 11, 0.14);
+  --color-error: #F87171;
+  --color-error-bg: rgba(248, 113, 113, 0.14);
 
   /* Cartographic Series */
   --cluster-1: #60A5FA;
@@ -156,25 +162,30 @@ body.dark-theme {
   --cluster-4: #F472B6;
   --cluster-5: #38BDF8;
 
-  /* Glass Material Tokens (Crystal dark lens tint + top white & bottom teal Fresnel bounce) */
-  --glass-surface-bg: rgba(16, 22, 32, 0.18);
-  --glass-surface-dense-bg: rgba(14, 18, 26, 0.52);
-  --glass-surface-border: rgba(255, 255, 255, 0.16);
-  --glass-inset-glint: inset 0 1px 1px rgba(255, 255, 255, 0.26), inset 0 -1px 2px rgba(45, 212, 191, 0.16);
-  --glass-blur: blur(8px) saturate(145%);
+  /* Balanced Dark Liquid Glass — legible chrome/cards, crisp subtle rims, crystal hero optics */
+  --glass-surface-bg: rgba(14, 19, 28, 0.72);
+  --glass-surface-hero-bg: rgba(14, 19, 28, 0.36);
+  --glass-surface-chrome-bg: rgba(9, 13, 20, 0.86);
+  --glass-surface-dense-bg: rgba(13, 17, 24, 0.92);
+  --glass-surface-overlay-bg: rgba(12, 16, 24, 0.84);
+  --glass-surface-border: rgba(255, 255, 255, 0.13);
+  --glass-rim-gradient: linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 48%, rgba(45, 212, 191, 0.16) 100%);
+  --glass-inset-glint: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(45, 212, 191, 0.08);
+  --glass-blur: blur(12px) saturate(140%);
+  --glass-chrome-blur: blur(16px) saturate(150%);
 
-  /* Dark Elevation Comes From Surface Steps & Hairlines, Neutral Shadow Only for Overlays */
+  /* Elevation via Hairlines & Surface Steps */
   --shadow-sm: none;
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.64);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.62);
 
   /* Scrollbar */
   --scrollbar-track: rgba(238, 240, 245, 0.02);
-  --scrollbar-thumb: rgba(238, 240, 245, 0.18);
-  --scrollbar-thumb-hover: rgba(238, 240, 245, 0.34);
+  --scrollbar-thumb: rgba(238, 240, 245, 0.20);
+  --scrollbar-thumb-hover: rgba(238, 240, 245, 0.36);
 }
 
-/* ==================== TRANSITIONS ==================== */
+/* ==================== THEME TRANSITIONS ==================== */
 html.theme-transitioning body,
 html.theme-transitioning .site-header,
 html.theme-transitioning .panel,
@@ -184,11 +195,11 @@ html.theme-transitioning .locus-feature-card,
 html.theme-transitioning .locus-switch-track,
 html.theme-transitioning .locus-switch-thumb {
   transition:
-    background-color 0.28s var(--ease-locus),
-    color 0.24s var(--ease-locus),
-    border-color 0.24s var(--ease-locus),
-    opacity 0.24s var(--ease-locus),
-    transform 0.22s var(--ease-locus);
+    background-color 0.26s var(--ease-locus),
+    color 0.22s var(--ease-locus),
+    border-color 0.22s var(--ease-locus),
+    opacity 0.22s var(--ease-locus),
+    transform 0.2s var(--ease-locus);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,10 +1,26 @@
 /**
  * LOCUS — Theme & Surface Material Controller
- * Handles Dark/Light modes and Liquid Glass optical refraction toggles.
+ * Safe storage access | Dark/Light modes | Liquid Glass optics toggle
  */
 
 (function (window, document) {
   'use strict';
+
+  function safeGet(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function safeSet(key, val) {
+    try {
+      window.localStorage.setItem(key, val);
+    } catch (e) {
+      // Ignore restricted storage
+    }
+  }
 
   function triggerSmoothTransition() {
     const root = document.documentElement;
@@ -12,54 +28,62 @@
     clearTimeout(triggerSmoothTransition._timer);
     triggerSmoothTransition._timer = setTimeout(function () {
       root.classList.remove('theme-transitioning');
-    }, 320);
+    }, 280);
   }
 
   function getCurrentTheme() {
-    const saved = localStorage.getItem('theme');
-    if (saved === 'dark' || saved === 'light') {
-      return saved;
-    }
-    return 'dark';
+    const saved = safeGet('theme');
+    return saved === 'light' ? 'light' : 'dark';
   }
 
   function getLiquidGlass() {
-    const saved = localStorage.getItem('liquidGlass');
-    if (saved === 'on') return true;
-    if (saved === 'off') return false;
-    return true;
+    const saved = safeGet('liquidGlass');
+    return saved !== 'off';
   }
 
+  let emitQueued = false;
   function emitSurfaceChange() {
-    document.dispatchEvent(new CustomEvent('locus:surface-change', {
-      detail: {
-        theme: getCurrentTheme(),
-        glass: getLiquidGlass()
-      }
-    }));
-    if (window.LocusGlass && typeof window.LocusGlass.recompute === 'function') {
-      window.LocusGlass.recompute();
-    }
+    if (emitQueued) return;
+    emitQueued = true;
+    queueMicrotask(function () {
+      emitQueued = false;
+      document.dispatchEvent(new CustomEvent('locus:surface-change', {
+        detail: {
+          theme: getCurrentTheme(),
+          glass: getLiquidGlass()
+        }
+      }));
+    });
+  }
+
+  function syncSwitches() {
+    const isDark = getCurrentTheme() === 'dark';
+    const isGlass = getLiquidGlass();
+
+    document.querySelectorAll('[data-dark-switch], #darkModeSwitch').forEach(el => {
+      el.setAttribute('aria-checked', String(isDark));
+      el.classList.toggle('is-on', isDark);
+    });
+    document.querySelectorAll('[data-glass-switch], #liquidGlassSwitch').forEach(el => {
+      el.setAttribute('aria-checked', String(isGlass));
+      el.classList.toggle('is-on', isGlass);
+    });
   }
 
   function applyTheme(theme, isExplicitUserAction = false) {
-    const isDark = theme === 'dark' || theme === 'glass';
+    const isDark = theme !== 'light';
     const effectiveTheme = isDark ? 'dark' : 'light';
 
     if (isExplicitUserAction) {
       triggerSmoothTransition();
-      localStorage.setItem('theme', effectiveTheme);
+      safeSet('theme', effectiveTheme);
     }
 
     document.documentElement.classList.toggle('dark-theme', isDark);
     document.body && document.body.classList.toggle('dark-theme', isDark);
-    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', effectiveTheme);
 
-    const darkSwitches = document.querySelectorAll('[data-dark-switch], #darkModeSwitch');
-    darkSwitches.forEach(el => {
-      el.setAttribute('aria-checked', String(isDark));
-      el.classList.toggle('is-on', isDark);
-    });
+    syncSwitches();
 
     if (typeof window.onThemeChanged === 'function') {
       window.onThemeChanged(effectiveTheme);
@@ -72,18 +96,14 @@
 
     if (isExplicitUserAction) {
       triggerSmoothTransition();
-      localStorage.setItem('liquidGlass', isOn ? 'on' : 'off');
+      safeSet('liquidGlass', isOn ? 'on' : 'off');
     }
 
     document.documentElement.classList.toggle('liquid-glass', isOn);
     document.body && document.body.classList.toggle('liquid-glass', isOn);
     document.documentElement.setAttribute('data-glass', isOn ? 'on' : 'off');
 
-    const glassSwitches = document.querySelectorAll('[data-glass-switch], #liquidGlassSwitch');
-    glassSwitches.forEach(el => {
-      el.setAttribute('aria-checked', String(isOn));
-      el.classList.toggle('is-on', isOn);
-    });
+    syncSwitches();
 
     if (typeof window.onLiquidGlassChanged === 'function') {
       window.onLiquidGlassChanged(isOn);
@@ -92,9 +112,7 @@
   }
 
   function toggleTheme() {
-    const current = getCurrentTheme();
-    const next = (current === 'dark' || current === 'glass') ? 'light' : 'dark';
-    applyTheme(next, true);
+    applyTheme(getCurrentTheme() === 'dark' ? 'light' : 'dark', true);
   }
 
   function toggleLiquidGlass() {
@@ -106,17 +124,12 @@
     applyLiquidGlass(getLiquidGlass(), false);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initTheme);
-  } else {
-    initTheme();
-  }
-
   window.Theme = {
     getCurrentTheme: getCurrentTheme,
     getLiquidGlass: getLiquidGlass,
     applyTheme: applyTheme,
     applyLiquidGlass: applyLiquidGlass,
+    syncSwitches: syncSwitches,
     toggleTheme: toggleTheme,
     toggleLiquidGlass: toggleLiquidGlass,
     initTheme: initTheme

@@ -1,54 +1,88 @@
 """
-JWT Token handling for Locus Copilot
+JWT Token handling for LOCUS.
 """
 
-import os
-import jwt
 import logging
+import os
+import secrets
+import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Dict, Optional
 
+import jwt
+
 logger = logging.getLogger(__name__)
 
-SECRET_KEY = os.getenv("LOCUS_SECRET_KEY", "locus_copilot_demo_secret_change_me")
-if os.getenv("VERCEL") and SECRET_KEY == "locus_copilot_demo_secret_change_me":
-    logger.warning("WARNING: Vercel production environment detected but fallback SECRET_KEY is active. Please configure LOCUS_SECRET_KEY!")
+_configured_secret = os.getenv("LOCUS_SECRET_KEY", "").strip()
+_strict_env = os.getenv("LOCUS_STRICT_ENV", "").strip() == "1"
+
+if _configured_secret and len(_configured_secret) >= 32:
+    SECRET_KEY = _configured_secret
+elif _strict_env:
+    raise RuntimeError("LOCUS_SECRET_KEY must be set (>= 32 chars) when LOCUS_STRICT_ENV=1.")
+elif _configured_secret:
+    logger.warning("LOCUS_SECRET_KEY is shorter than 32 characters; configure a strong random secret.")
+    SECRET_KEY = _configured_secret
+elif os.getenv("VERCEL") or os.getenv("ENV", "").lower() == "production":
+    # Never fall back to a publicly known static string in production.
+    SECRET_KEY = secrets.token_urlsafe(48)
+    logger.critical(
+        "LOCUS_SECRET_KEY is unset in production; generated an ephemeral per-instance secret. "
+        "Set LOCUS_SECRET_KEY in Vercel environment variables for persistent sessions."
+    )
+else:
+    SECRET_KEY = secrets.token_urlsafe(48)
+    logger.warning("LOCUS_SECRET_KEY is unset in dev; generated an ephemeral session secret.")
 
 ALGORITHM = "HS256"
 TOKEN_EXPIRY_HOURS = 24
+TOKEN_ISSUER = "locus-api"
+TOKEN_AUDIENCE = "locus-web"
+
 
 def create_token(user_id: int, email: str, is_admin: bool = False) -> str:
-    """Create JWT token"""
+    """Create signed HS256 JWT token with issuer, audience, and unique jti."""
     now_utc = datetime.now(timezone.utc)
     payload = {
-        "user_id": user_id,
-        "email": email,
-        "is_admin": is_admin,
+        "user_id": int(user_id),
+        "email": str(email),
+        "is_admin": bool(is_admin),
+        "iss": TOKEN_ISSUER,
+        "aud": TOKEN_AUDIENCE,
+        "jti": uuid.uuid4().hex,
         "exp": now_utc + timedelta(hours=TOKEN_EXPIRY_HOURS),
-        "iat": now_utc
+        "iat": now_utc,
     }
-    
-    token = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
-    return token
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 
 def verify_token(token: str) -> Optional[Dict]:
-    """Verify JWT token and return payload"""
-    try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        return payload
-    except jwt.ExpiredSignatureError:
+    """Verify JWT signature, issuer, audience, expiry, and required claims."""
+    if not token or not isinstance(token, str):
         return None
+    try:
+        payload = jwt.decode(
+            token,
+            SECRET_KEY,
+            algorithms=[ALGORITHM],
+            issuer=TOKEN_ISSUER,
+            audience=TOKEN_AUDIENCE,
+            options={"require": ["user_id", "email", "exp", "iat"]},
+        )
+        if not isinstance(payload.get("user_id"), int) or not payload.get("email"):
+            return None
+        return payload
     except jwt.InvalidTokenError:
         return None
 
+
 def extract_token_from_header(auth_header: str) -> Optional[str]:
-    """Extract token from Authorization header"""
+    """Extract Bearer token from Authorization header."""
     if not auth_header:
         return None
-    
+
     parts = auth_header.split()
     if len(parts) != 2 or parts[0].lower() != "bearer":
         return None
-    
+
     return parts[1]

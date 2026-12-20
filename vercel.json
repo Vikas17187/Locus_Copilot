@@ -11,8 +11,17 @@
   ],
   "routes": [
     {
+      "src": "/landing\\.html",
+      "status": 308,
+      "headers": { "Location": "/index.html" }
+    },
+    {
       "src": "/api/(.*)",
       "dest": "/api/index.py"
+    },
+    {
+      "src": "/(about|admin|app|contact|dashboard|index|login|privacy|register|terms)/?",
+      "dest": "/frontend/$1.html"
     },
     {
       "src": "/(.*)",

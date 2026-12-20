@@ -1,8 +1,7 @@
 /**
  * LOCUS — Unified Architectural Shell
- * Injects ambient horizon canvas, bespoke surveyor mark, uniform 1.5px stroke icons,
- * connected header navigation, Dark/Liquid Glass toggles, footer, mobile dock,
- * and binds LocusGlass optical refraction cleanly.
+ * Injects ambient horizon canvas, uniform 1.5px stroke icons, connected header/footer,
+ * mobile dock (including Clusters shortcut), and single-pass theme/glass sync.
  */
 
 (function (window, document) {
@@ -19,51 +18,56 @@
     </svg>
   `.trim();
 
-  const SWITCHES_HTML = `
-    <div class="locus-switch-group">
-      <button
-        type="button"
-        class="locus-switch-btn is-on"
-        id="darkModeSwitch"
-        data-dark-switch
-        role="switch"
-        aria-checked="true"
-        aria-label="Toggle dark mode"
-        title="Dark mode"
-        onclick="Theme.toggleTheme()"
-      >
-        <svg class="locus-switch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-        </svg>
-        <span class="locus-switch-label">Dark</span>
-        <span class="locus-switch-track" aria-hidden="true">
-          <span class="locus-switch-thumb"></span>
-        </span>
-      </button>
+  function buildSwitchesHtml() {
+    const isDark = document.documentElement.classList.contains('dark-theme');
+    const isGlass = document.documentElement.classList.contains('liquid-glass');
 
-      <button
-        type="button"
-        class="locus-switch-btn is-on"
-        id="liquidGlassSwitch"
-        data-glass-switch
-        role="switch"
-        aria-checked="true"
-        aria-label="Toggle liquid glass surface"
-        title="Liquid Glass optics"
-        onclick="Theme.toggleLiquidGlass()"
-      >
-        <svg class="locus-switch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-          <polyline points="2 17 12 22 22 17"></polyline>
-          <polyline points="2 12 12 17 22 12"></polyline>
-        </svg>
-        <span class="locus-switch-label">Liquid Glass</span>
-        <span class="locus-switch-track" aria-hidden="true">
-          <span class="locus-switch-thumb"></span>
-        </span>
-      </button>
-    </div>
-  `.trim();
+    return `
+      <div class="locus-switch-group">
+        <button
+          type="button"
+          class="locus-switch-btn${isDark ? ' is-on' : ''}"
+          id="darkModeSwitch"
+          data-dark-switch
+          role="switch"
+          aria-checked="${isDark}"
+          aria-label="Toggle dark mode"
+          title="Dark mode"
+          onclick="Theme.toggleTheme()"
+        >
+          <svg class="locus-switch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span class="locus-switch-label">Dark</span>
+          <span class="locus-switch-track" aria-hidden="true">
+            <span class="locus-switch-thumb"></span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="locus-switch-btn${isGlass ? ' is-on' : ''}"
+          id="liquidGlassSwitch"
+          data-glass-switch
+          role="switch"
+          aria-checked="${isGlass}"
+          aria-label="Toggle liquid glass surface"
+          title="Liquid Glass optics"
+          onclick="Theme.toggleLiquidGlass()"
+        >
+          <svg class="locus-switch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+          <span class="locus-switch-label">Liquid Glass</span>
+          <span class="locus-switch-track" aria-hidden="true">
+            <span class="locus-switch-thumb"></span>
+          </span>
+        </button>
+      </div>
+    `.trim();
+  }
 
   function renderNavItems(activeKey) {
     const isClusters = activeKey === 'analysis' && new URLSearchParams(window.location.search).get('mode') === 'clusters';
@@ -97,6 +101,7 @@
 
   function mountShell() {
     injectAmbientField();
+    const switchesHtml = buildSwitchesHtml();
 
     const headerHost = document.querySelector('[data-shell="header"]');
     if (headerHost) {
@@ -113,7 +118,7 @@
             <ul class="nav-links">${renderNavItems(active)}</ul>
           </nav>
           <div class="nav-actions">
-            ${SWITCHES_HTML}
+            ${switchesHtml}
             <span class="locus-nav-divider" aria-hidden="true"></span>
             <div id="navAuthContainer" data-auth-mode="minimal">
               <div class="nav-auth-pair">
@@ -130,11 +135,11 @@
     if (authHeaderHost) {
       authHeaderHost.className = 'auth-header-bar';
       authHeaderHost.innerHTML = `
-        <a href="index.html" class="btn btn-ghost btn-sm" aria-label="Return to LOCUS" style="display:inline-flex;align-items:center;gap:8px;">
+        <a href="index.html" class="brand-logo" aria-label="Return to LOCUS">
           ${LOCUS_MARK_SVG}
           <span>LOCUS</span>
         </a>
-        ${SWITCHES_HTML}
+        ${switchesHtml}
       `;
     }
 
@@ -162,7 +167,9 @@
 
     const mobileHost = document.querySelector('[data-shell="mobile"]');
     if (mobileHost) {
-      const active = mobileHost.getAttribute('data-active') || '';
+      const rawActive = mobileHost.getAttribute('data-active') || '';
+      const isClusters = rawActive === 'analysis' && new URLSearchParams(window.location.search).get('mode') === 'clusters';
+      const active = isClusters ? 'clusters' : rawActive;
       mobileHost.className = 'phone-tab-bar';
       mobileHost.setAttribute('aria-label', 'Mobile Navigation');
       mobileHost.innerHTML = `
@@ -174,23 +181,23 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a14 14 0 0 0 0 18 14 14 0 0 0 0-18"></path><path d="M3 12h18"></path></svg>
           <span>Analysis</span>
         </a>
+        <a href="app.html?mode=clusters" class="phone-tab-item${active === 'clusters' ? ' active" aria-current="page' : ''}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+          <span>Clusters</span>
+        </a>
         <a href="dashboard.html" class="phone-tab-item${active === 'dashboard' ? ' active" aria-current="page' : ''}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
-          <span>Dashboard</span>
+          <span>Saved</span>
         </a>
         <a href="about.html" class="phone-tab-item${active === 'about' ? ' active" aria-current="page' : ''}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
           <span>About</span>
         </a>
-        <a href="contact.html" class="phone-tab-item${active === 'contact' ? ' active" aria-current="page' : ''}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="14" x="3" y="5" rx="2"></rect><path d="m21 7-9 5.5L3 7"></path></svg>
-          <span>Contact</span>
-        </a>
       `;
     }
 
-    if (window.Theme && typeof window.Theme.initTheme === 'function') {
-      window.Theme.initTheme();
+    if (window.Theme && typeof window.Theme.syncSwitches === 'function') {
+      window.Theme.syncSwitches();
     }
     if (window.Auth && typeof window.Auth.renderNavAuth === 'function') {
       window.Auth.renderNavAuth();
@@ -208,7 +215,7 @@
 
   window.LocusShell = {
     markSvg: LOCUS_MARK_SVG,
-    switchesHtml: SWITCHES_HTML,
+    buildSwitchesHtml: buildSwitchesHtml,
     mountShell: mountShell
   };
 })(window, document);

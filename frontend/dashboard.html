@@ -3,28 +3,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard - LOCUS</title>
+  <meta name="description" content="Manage saved Chennai localities, criteria weight profiles, ML recommendations, and search history.">
+  <title>LOCUS — Dashboard</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script>
     (function () {
-      var savedTheme = localStorage.getItem('theme');
+      var savedTheme = null, savedGlass = null, token = null;
+      try {
+        savedTheme = localStorage.getItem('theme');
+        savedGlass = localStorage.getItem('liquidGlass');
+        token = localStorage.getItem('token');
+      } catch (e) {}
+      if (!token) {
+        window.location.replace('login.html?returnTo=dashboard.html');
+        return;
+      }
       var isDark = savedTheme !== 'light';
       document.documentElement.classList.toggle('dark-theme', isDark);
       document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
 
-      var savedGlass = localStorage.getItem('liquidGlass');
       var isGlass = savedGlass !== 'off';
       document.documentElement.classList.toggle('liquid-glass', isGlass);
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
-  <link rel="stylesheet" href="css/tokens.css?v=7.0">
-  <link rel="stylesheet" href="css/base.css?v=7.0">
-  <link rel="stylesheet" href="css/layout.css?v=7.0">
-  <link rel="stylesheet" href="css/components.css?v=7.0">
+  <link rel="stylesheet" href="css/tokens.css?v=8.0">
+  <link rel="stylesheet" href="css/base.css?v=8.0">
+  <link rel="stylesheet" href="css/layout.css?v=8.0">
+  <link rel="stylesheet" href="css/components.css?v=8.0">
   <style>
     .dashboard-container {
       max-width: 1120px;
@@ -232,14 +241,14 @@
   </main>
 
   <!-- Accessible Confirmation Modal -->
-  <div id="confirmModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
-    <div class="modal-dialog">
+  <div id="confirmModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
       <div class="modal-header">
-        <h3 id="confirmTitle" class="modal-title">Confirm Action</h3>
+        <h3 id="confirmTitle" class="modal-title">Confirm action</h3>
         <button type="button" class="modal-close-btn" onclick="DOM.closeModal('confirmModal')" aria-label="Close dialog">&times;</button>
       </div>
-      <p id="confirmMessage" style="font-size:var(--text-sm);color:var(--color-text-secondary);margin-bottom:1.5rem;"></p>
-      <div style="display:flex;justify-content:flex-end;gap:0.75rem;">
+      <p id="confirmMessage" style="font-size:var(--text-sm);color:var(--color-text-secondary);margin-bottom:24px;"></p>
+      <div style="display:flex;justify-content:flex-end;gap:12px;">
         <button type="button" class="btn btn-secondary btn-sm" onclick="DOM.closeModal('confirmModal')">Cancel</button>
         <button type="button" class="btn btn-danger btn-sm" id="confirmActionBtn">Remove</button>
       </div>
@@ -249,13 +258,13 @@
   <footer data-shell="footer"></footer>
   <nav data-shell="mobile" data-active="dashboard"></nav>
 
-  <script src="js/dom.js?v=7.0"></script>
-  <script src="js/displacement-utils.js?v=7.0"></script>
-  <script src="js/glass-element.js?v=7.0"></script>
-  <script src="js/theme.js?v=7.0"></script>
-  <script src="js/api.js?v=7.0"></script>
-  <script src="js/shell.js?v=7.0"></script>
-  <script src="js/auth.js?v=7.0"></script>
+  <script src="js/dom.js?v=8.0"></script>
+  <script src="js/displacement-utils.js?v=8.0"></script>
+  <script src="js/glass-element.js?v=8.0"></script>
+  <script src="js/theme.js?v=8.0"></script>
+  <script src="js/api.js?v=8.0"></script>
+  <script src="js/shell.js?v=8.0"></script>
+  <script src="js/auth.js?v=8.0"></script>
   <script>
     // Enforce authentication
     if (!Auth.getToken()) {
@@ -332,9 +341,8 @@
           const id = DOM.escapeHtml(f.id);
           const latStr = formatCoord(f.latitude);
           const lngStr = formatCoord(f.longitude);
-          const coords = (f.latitude !== null && f.longitude !== null)
-            ? `${latStr}, ${lngStr}`
-            : 'Chennai';
+          const hasCoords = f.latitude != null && f.longitude != null && Number.isFinite(Number(f.latitude)) && Number.isFinite(Number(f.longitude));
+          const coords = hasCoords ? `${latStr}, ${lngStr}` : 'Chennai';
 
           return `
             <div class="list-item-card">
@@ -343,12 +351,12 @@
                 <div class="item-subtitle">${coords}${notes ? ' &middot; ' + notes : ''}</div>
               </div>
               <div class="item-actions">
-                ${(f.latitude !== null && f.longitude !== null) ? `
+                ${hasCoords ? `
                   <a href="app.html?locality=${encodeURIComponent(f.location_name || '')}&autorun=1" class="btn btn-secondary btn-sm" title="Analyze this spot">
                     Analyze
                   </a>
                 ` : ''}
-                <button type="button" class="btn btn-ghost btn-sm" style="color:var(--color-error);" onclick="promptRemoveFavorite('${id}', '${name.replace(/'/g, "\\'")}')" aria-label="Remove ${name}">
+                <button type="button" class="btn btn-ghost btn-sm fav-remove-btn" style="color:var(--color-error);" data-fav-id="${id}" data-fav-name="${name}" aria-label="Remove ${name}">
                   Delete
                 </button>
               </div>
@@ -527,15 +535,20 @@
         }
 
         container.innerHTML = recs.map(rec => {
-          const title = DOM.escapeHtml(rec.locality_name || rec.name || 'Chennai Zone');
-          const match = rec.match_score != null ? `${Math.round(Number(rec.match_score) * 100)}% match` : 'ML Pick';
+          const rawName = rec.locality_name || rec.name || 'Chennai Zone';
+          const title = DOM.escapeHtml(rawName);
+          const matchVal = rec.match_score != null ? Number(rec.match_score) : null;
+          const matchPct = matchVal != null && Number.isFinite(matchVal)
+            ? Math.round(matchVal <= 1 ? matchVal * 100 : matchVal)
+            : null;
+          const match = matchPct != null ? `${matchPct}% match` : 'ML Pick';
           const reason = DOM.escapeHtml(rec.reason || 'Aligned with your search profile and commercial benchmarks.');
-          const rentLabel = rec.features && rec.features.rent ? `₹${DOM.escapeHtml(String(rec.features.rent))}/sqft` : '';
+          const rentLabel = rec.features && rec.features.rent && rec.features.rent !== 'N/A' ? `₹${DOM.escapeHtml(String(rec.features.rent))}/sqft` : '';
 
           return `
             <div class="list-item-card">
               <div class="item-main">
-                <div class="item-title" style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                <div class="item-title" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                   <span>${title}</span>
                   <span class="badge badge-primary">${DOM.escapeHtml(match)}</span>
                   ${rentLabel ? `<span class="badge">${rentLabel}</span>` : ''}
@@ -559,6 +572,13 @@
         `;
       }
     }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.fav-remove-btn');
+      if (btn) {
+        promptRemoveFavorite(btn.getAttribute('data-fav-id'), btn.getAttribute('data-fav-name'));
+      }
+    });
 
     document.addEventListener('DOMContentLoaded', () => {
       loadUserProfile();

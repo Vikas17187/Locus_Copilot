@@ -11,16 +11,25 @@ __pycache__/
 .venv/
 env/
 venv/
+.pytest_cache/
 
-# IDEs
+# Local databases & duplicated ML training outputs
+*.db
+*.sqlite
+*.sqlite3
+ml_lab/models/*.joblib
+
+# IDEs & local tooling
 .idea/
 .vscode/
+.agents/
 
-# Vercel
+# Vercel & env
 .vercel/
-
 .vercel
 .env*
+
+# Runtime caches & logs
 api/cache/
 request_log.txt
 temp_extract/

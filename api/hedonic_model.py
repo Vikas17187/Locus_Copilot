@@ -41,13 +41,14 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     a = (math.sin(dlat / 2) ** 2 +
          math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) *
          math.sin(dlon / 2) ** 2)
-    return r * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+    a = max(0.0, min(1.0, a))
+    return r * 2 * math.atan2(math.sqrt(a), math.sqrt(max(0.0, 1.0 - a)))
 
 
 def build_feature_row(locality_item: Dict[str, Any]) -> Optional[Dict[str, float]]:
     """Construct the 28-feature spatial vector for one locality."""
-    lat = locality_item.get("actual_lat") or locality_item.get("lat")
-    lon = locality_item.get("actual_lon") or locality_item.get("lon")
+    lat = locality_item.get("actual_lat") if locality_item.get("actual_lat") is not None else locality_item.get("lat")
+    lon = locality_item.get("actual_lon") if locality_item.get("actual_lon") is not None else locality_item.get("lon")
     if lat is None or lon is None:
         return None
 
@@ -215,14 +216,14 @@ class HedonicRentPredictor:
         except (ValueError, TypeError):
             actual_rent = None
 
-        if actual_rent is None or actual_rent <= 0:
+        if actual_rent is None or actual_rent <= 0 or pred_rent <= 0:
             return pred_rent, None, "NO_BASE_RENT"
 
         diff = pred_rent - actual_rent
         arbitrage_pct = round((diff / pred_rent) * 100, 1)
 
         if arbitrage_pct >= 10.0:
-            verdict = "UNDERPICED"
+            verdict = "UNDERPRICED"
         elif arbitrage_pct <= -10.0:
             verdict = "OVERPRICED"
         else:

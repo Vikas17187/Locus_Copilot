@@ -77,8 +77,8 @@
     }
 
     connectedCallback() {
+      this._listenersBoundFor = null;
       this.render();
-      this.setupEventListeners();
       this.setupResponsive();
 
       this._surfaceHandler = () => this.updateStyles();
@@ -190,7 +190,8 @@
 
     setupEventListeners() {
       const glassBox = this.shadowRoot.querySelector('.glass-box');
-      if (!glassBox || !this.isInteractive) return;
+      if (!glassBox || !this.isInteractive || this._listenersBoundFor === glassBox) return;
+      this._listenersBoundFor = glassBox;
 
       glassBox.addEventListener('pointermove', (e) => {
         if (!isGlassEnabled()) return;
@@ -223,13 +224,15 @@
         }
       });
 
-      this._mouseupHandler = () => {
-        if (this.clicked) {
-          this.clicked = false;
-          this.updateStyles();
-        }
-      };
-      document.addEventListener('mouseup', this._mouseupHandler);
+      if (!this._mouseupHandler) {
+        this._mouseupHandler = () => {
+          if (this.clicked) {
+            this.clicked = false;
+            this.updateStyles();
+          }
+        };
+        document.addEventListener('mouseup', this._mouseupHandler);
+      }
     }
 
     updateStyles() {
@@ -301,11 +304,11 @@
 
       element.style.background = glassBg;
       element.style.border = dark
-        ? '1px solid rgba(255, 255, 255, 0.16)'
-        : '1px solid rgba(255, 255, 255, 0.72)';
+        ? '1px solid rgba(255, 255, 255, 0.14)'
+        : '1px solid rgba(15, 23, 42, 0.08)';
       element.style.boxShadow = dark
-        ? '0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.34), inset 0 -1px 2px rgba(45, 212, 191, 0.18)'
-        : '0 10px 28px rgba(17, 24, 39, 0.10), inset 0 1px 1px rgba(255, 255, 255, 0.90), inset 0 -1px 2px rgba(14, 116, 144, 0.14)';
+        ? '0 10px 28px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.20), inset 0 -1px 1px rgba(45, 212, 191, 0.10)'
+        : '0 8px 24px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.90), inset 0 -1px 1px rgba(14, 116, 144, 0.08)';
 
       if (!this.hasSVGFilterSupport) {
         const fallback = `blur(16px) saturate(165%)`;
@@ -363,7 +366,7 @@
             inset: 0;
             border-radius: inherit;
             pointer-events: none;
-            background: radial-gradient(120% 90% at var(--lg-x) var(--lg-y), rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 34%, transparent 65%);
+            background: radial-gradient(120% 90% at var(--lg-x) var(--lg-y), rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 36%, transparent 65%);
             mix-blend-mode: screen;
             z-index: 1;
           }
@@ -372,9 +375,9 @@
             position: absolute;
             inset: 0;
             border-radius: inherit;
-            padding: 1.5px;
+            padding: 1px;
             pointer-events: none;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.10) 42%, rgba(45, 212, 191, 0.32) 100%);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.08) 46%, rgba(45, 212, 191, 0.22) 100%);
             -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
             -webkit-mask-composite: xor;
             mask-composite: exclude;
@@ -401,6 +404,7 @@
       `;
 
       const glassBox = this.shadowRoot.querySelector('.glass-box');
+      this.setupEventListeners();
       if (this.autoSize || this.isBlock) {
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
@@ -425,20 +429,16 @@
    * floating map capsules, cards, dialogs, dropdowns, and sticky navigation chrome.
    */
   const SURFACE_CONFIGS = [
-    { selector: '.site-header, .locus-landing-header', radius: 0, depth: 10, blur: 1.0, strength: 44, ca: 2.0, spec: 0.55 },
-    { selector: '.phone-tab-bar', radius: 0, depth: 10, blur: 1.0, strength: 44, ca: 2.0, spec: 0.55 },
-    { selector: '.map-mode-bar', radius: 16, depth: 14, blur: 0.25, strength: 68, ca: 3.5, spec: 0.95 },
-    { selector: '.cluster-legend-pill-bar', radius: 12, depth: 12, blur: 0.25, strength: 56, ca: 3.0, spec: 0.90 },
-    { selector: '.compare-tray', radius: 16, depth: 14, blur: 0.5, strength: 60, ca: 3.0, spec: 0.90 },
-    { selector: '.map-status-overlay', radius: 8, depth: 10, blur: 0.25, strength: 48, ca: 2.5, spec: 0.85 },
-    { selector: '.account-dropdown-panel', radius: 12, depth: 12, blur: 0.8, strength: 52, ca: 2.5, spec: 0.85 },
-    { selector: '.modal-dialog', radius: 16, depth: 18, blur: 1.0, strength: 54, ca: 2.5, spec: 0.82 },
-    { selector: '.locus-feature-card', radius: 16, depth: 20, blur: 0.4, strength: 64, ca: 3.0, spec: 0.92 },
-    { selector: '.auth-card, .form-card, .info-card, .section-card, .profile-banner, .pillar-card, .pipeline-item, .author-card, .stat-card, .table-card, .policy-section, .terms-section, .google-intel-card', radius: 14, depth: 16, blur: 0.6, strength: 52, ca: 2.5, spec: 0.82 }
+    { selector: '.map-mode-bar', radius: 16, depth: 12, blur: 0.7, strength: 36, ca: 1.8, spec: 0.42 },
+    { selector: '.cluster-legend-pill-bar', radius: 12, depth: 10, blur: 0.7, strength: 30, ca: 1.5, spec: 0.38 },
+    { selector: '.compare-tray', radius: 16, depth: 12, blur: 0.8, strength: 28, ca: 1.4, spec: 0.34 },
+    { selector: '.map-status-overlay', radius: 8, depth: 8, blur: 0.5, strength: 28, ca: 1.4, spec: 0.36 },
+    { selector: '.locus-feature-card', radius: 16, depth: 18, blur: 0.45, strength: 52, ca: 2.2, spec: 0.58 }
   ];
 
   const trackedElements = new Map();
   let observer = null;
+  let resizeTimer = null;
 
   function assignFilterId(el) {
     if (!el.dataset.locusGlassId) {
@@ -524,10 +524,13 @@
   function bindSurfaces() {
     if (!observer && window.ResizeObserver) {
       observer = new ResizeObserver((entries) => {
-        entries.forEach((entry) => {
-          const cfg = trackedElements.get(entry.target);
-          if (cfg) applySurfaceFilter(entry.target, cfg);
-        });
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          entries.forEach((entry) => {
+            const cfg = trackedElements.get(entry.target);
+            if (cfg) applySurfaceFilter(entry.target, cfg);
+          });
+        }, 80);
       });
     }
 

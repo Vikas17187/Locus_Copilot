@@ -8,8 +8,9 @@ Features:
 """
 
 import json
+import math
 import numpy as np
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional
 
 
 # Optional: sklearn for clustering (graceful fallback if not installed)
@@ -81,9 +82,13 @@ class LocationClusterer:
             row = []
             for feat in self.feature_names:
                 val = loc.get(feat, 0)
-                if val is None or (isinstance(val, str) and val == "N/A"):
-                    val = 0
-                row.append(float(val))
+                try:
+                    fval = float(val) if val not in (None, "", "N/A") else 0.0
+                    if not math.isfinite(fval):
+                        fval = 0.0
+                except (ValueError, TypeError):
+                    fval = 0.0
+                row.append(fval)
             features.append(row)
             ids.append(loc_id)
 
@@ -208,7 +213,7 @@ class LocationClusterer:
 
             self.cluster_labels[loc_id] = cluster
 
-        self.cluster_profiles = {k: v for k, v in CLUSTER_PROFILES.items()}
+        self.cluster_profiles = {k: dict(v) for k, v in CLUSTER_PROFILES.items()}
         self.is_trained = True
 
         return self.get_cluster_summary(localities_data)
@@ -345,8 +350,14 @@ class SmartWeightRecommender:
                 c_arr = np.array(criteria_vals[c], dtype=float)
                 if c_arr.std() > 0 and poi_arr.std() > 0:
                     corr = np.corrcoef(poi_arr, c_arr)[0, 1]
-                    # Use absolute correlation — both positive and negative matter
-                    correlations[key] = abs(corr) if not np.isnan(corr) else 0.1
+                    if np.isnan(corr):
+                        correlations[key] = 0.1
+                    elif key == "rent":
+                        # Positive corr with rent_normalized means business thrives in affordable areas.
+                        # Negative corr means it clusters in high-rent hubs, so reduce affordability weight.
+                        correlations[key] = max(0.08, 0.25 + float(corr) * 0.45)
+                    else:
+                        correlations[key] = max(0.08, float(corr))
                 else:
                     correlations[key] = 0.1
 
@@ -385,7 +396,7 @@ class SmartWeightRecommender:
             "business_type": business_type,
             "recommended_weights": weights,
             "explanation": explanation,
-            "confidence": "high" if self.recommendations.get(business_type) else "low",
+            "confidence": "high" if any(v != 0.25 for v in weights.values()) else "medium",
         }
 
     def get_all_recommendations(self) -> Dict:
@@ -520,13 +531,19 @@ class PersonalizedRecommender:
                 except (json.JSONDecodeError, TypeError):
                     continue
 
-            if weights:
+            if isinstance(weights, dict) and weights:
                 for k in weight_sums:
-                    weight_sums[k] += weights.get(k, 0.25)
+                    try:
+                        wval = float(weights.get(k, 0.25))
+                        weight_sums[k] += wval if (math.isfinite(wval) and wval >= 0) else 0.25
+                    except (ValueError, TypeError):
+                        weight_sums[k] += 0.25
                 weight_count += 1
 
         if weight_count > 0:
-            avg_weights = {k: v / weight_count for k, v in weight_sums.items()}
+            raw_avg = {k: v / weight_count for k, v in weight_sums.items()}
+            avg_total = sum(raw_avg.values())
+            avg_weights = {k: v / avg_total for k, v in raw_avg.items()} if avg_total > 0 else {"rent": 0.25, "crowd": 0.25, "competition": 0.25, "accessibility": 0.25}
         else:
             avg_weights = {"rent": 0.25, "crowd": 0.25, "competition": 0.25, "accessibility": 0.25}
 

@@ -12,26 +12,29 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <!-- Modular Design System -->
-  <link rel="stylesheet" href="css/tokens.css?v=7.0">
-  <link rel="stylesheet" href="css/base.css?v=7.0">
-  <link rel="stylesheet" href="css/layout.css?v=7.0">
-  <link rel="stylesheet" href="css/components.css?v=7.0">
-
-  <!-- Blocking Dark + Liquid Glass Bootstrapper -->
+  <!-- Blocking Dark + Liquid Glass Bootstrapper (runs BEFORE CSS to prevent FOUC) -->
   <script>
     (function () {
-      var savedTheme = localStorage.getItem('theme');
+      var savedTheme = null, savedGlass = null;
+      try {
+        savedTheme = localStorage.getItem('theme');
+        savedGlass = localStorage.getItem('liquidGlass');
+      } catch (e) {}
       var isDark = savedTheme !== 'light';
       document.documentElement.classList.toggle('dark-theme', isDark);
       document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
 
-      var savedGlass = localStorage.getItem('liquidGlass');
       var isGlass = savedGlass !== 'off';
       document.documentElement.classList.toggle('liquid-glass', isGlass);
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
+
+  <!-- Modular Design System -->
+  <link rel="stylesheet" href="css/tokens.css?v=8.0">
+  <link rel="stylesheet" href="css/base.css?v=8.0">
+  <link rel="stylesheet" href="css/layout.css?v=8.0">
+  <link rel="stylesheet" href="css/components.css?v=8.0">
 
   <!-- Google Maps JavaScript API with Places Library -->
   <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCZ4Egrbf8zXbG0yYXAmbkqTiUY68KBsRA&libraries=places" defer></script>
@@ -86,31 +89,25 @@
       font-weight: 500;
     }
 
-    /* Comparison Drawer Content */
-    .compare-items-row {
+    .bd-items {
       display: flex;
-      gap: 12px;
-      flex: 1;
-      overflow-x: auto;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      font-family: var(--font-family-mono);
+      font-size: 12px;
+      color: var(--color-text-tertiary);
     }
-    .compare-pill {
-      background: var(--color-surface-raised);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-control);
-      padding: 4px 12px;
-      font-size: var(--text-xs);
-      display: flex;
-      align-items: center;
-      gap: 8px;
+
+    .bd-items span {
       white-space: nowrap;
     }
 
     /* Map Tooltips & Overlays */
     .map-status-overlay {
       position: absolute;
-      top: 12px;
+      bottom: 12px;
       left: 12px;
-      z-index: 10;
+      z-index: 25;
       background: var(--color-surface);
       border: 1px solid var(--color-border);
       border-radius: var(--radius-control);
@@ -123,7 +120,7 @@
     }
   </style>
 </head>
-<body>
+<body class="app-workbench">
 
   <!-- Unified Navigation Shell -->
   <header data-shell="header" data-active="analysis"></header>
@@ -142,8 +139,7 @@
       <div class="form-group" style="margin-bottom:8px;">
         <label for="localitySearchInput" class="form-label">Locality</label>
         <div class="locality-dropdown-wrap">
-          <input type="text" id="localitySearchInput" class="form-control" placeholder="Search Chennai locality" autocomplete="off">
-          <input type="hidden" id="selectedLocalityKey" value="T. Nagar">
+          <input type="text" id="localitySearchInput" class="form-control" placeholder="Search Chennai locality" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="localityMenuList">
           <div id="localityMenuList" class="locality-menu-list" role="listbox"></div>
         </div>
       </div>
@@ -191,7 +187,7 @@
             <span class="priority-label-dot"><span class="priority-dot" style="background:var(--cluster-1);" aria-hidden="true"></span>Affordability</span>
             <span class="mono num" id="valRent">25%</span>
           </div>
-          <input type="range" id="sliderRent" class="priority-slider" min="0" max="100" value="25" oninput="onLinkedSliderInput('rent', this.value)">
+          <input type="range" id="sliderRent" class="priority-slider" style="--slider-accent:var(--cluster-1);" min="0" max="100" value="25" oninput="onLinkedSliderInput('rent', this.value)" aria-label="Affordability priority">
         </div>
 
         <!-- Linked Slider: Footfall Density -->
@@ -200,7 +196,7 @@
             <span class="priority-label-dot"><span class="priority-dot" style="background:var(--cluster-2);" aria-hidden="true"></span>Footfall</span>
             <span class="mono num" id="valCrowd">25%</span>
           </div>
-          <input type="range" id="sliderCrowd" class="priority-slider" min="0" max="100" value="25" oninput="onLinkedSliderInput('crowd', this.value)">
+          <input type="range" id="sliderCrowd" class="priority-slider" style="--slider-accent:var(--cluster-2);" min="0" max="100" value="25" oninput="onLinkedSliderInput('crowd', this.value)" aria-label="Footfall priority">
         </div>
 
         <!-- Linked Slider: Market Signal -->
@@ -209,7 +205,7 @@
             <span class="priority-label-dot"><span class="priority-dot" style="background:var(--cluster-3);" aria-hidden="true"></span>Market signal</span>
             <span class="mono num" id="valComp">25%</span>
           </div>
-          <input type="range" id="sliderComp" class="priority-slider" min="0" max="100" value="25" oninput="onLinkedSliderInput('comp', this.value)">
+          <input type="range" id="sliderComp" class="priority-slider" style="--slider-accent:var(--cluster-3);" min="0" max="100" value="25" oninput="onLinkedSliderInput('comp', this.value)" aria-label="Market signal priority">
         </div>
 
         <!-- Linked Slider: Transit Accessibility -->
@@ -218,7 +214,7 @@
             <span class="priority-label-dot"><span class="priority-dot" style="background:var(--cluster-5);" aria-hidden="true"></span>Transit access</span>
             <span class="mono num" id="valAccess">25%</span>
           </div>
-          <input type="range" id="sliderAccess" class="priority-slider" min="0" max="100" value="25" oninput="onLinkedSliderInput('access', this.value)">
+          <input type="range" id="sliderAccess" class="priority-slider" style="--slider-accent:var(--cluster-5);" min="0" max="100" value="25" oninput="onLinkedSliderInput('access', this.value)" aria-label="Transit access priority">
         </div>
       </div>
 
@@ -309,21 +305,21 @@
 
   <!-- Dockable Compare Tray (Appears when up to 3 candidates are selected) -->
   <aside id="compareTray" class="compare-tray" aria-label="Candidate Comparison Tray">
-    <div style="display:flex;align-items:center;gap:0.5rem;">
-      <span style="font-weight:700;font-size:var(--text-sm);color:var(--color-ink);">Compare:</span>
+    <div class="compare-tray-left">
+      <span style="font-weight:600;font-size:var(--text-sm);color:var(--color-ink);flex-shrink:0;">Compare</span>
       <div id="comparePillsContainer" class="compare-items-row"></div>
     </div>
-    <div style="display:flex;align-items:center;gap:0.5rem;">
-      <button type="button" class="btn btn-primary btn-sm" onclick="openCompareModal()">Compare Details</button>
+    <div class="compare-tray-actions">
+      <button type="button" class="btn btn-primary btn-sm" onclick="openCompareModal()">Compare details</button>
       <button type="button" class="btn btn-ghost btn-sm" onclick="clearComparison()">Clear</button>
     </div>
   </aside>
 
   <!-- Comparison Modal Dialog -->
   <div id="compareModal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal-dialog" style="max-width:760px;">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle" style="max-width:760px;">
       <div class="modal-header">
-        <h2 class="modal-title">Side-by-Side Candidate Comparison</h2>
+        <h2 class="modal-title" id="compareModalTitle">Side-by-Side Candidate Comparison</h2>
         <button type="button" class="modal-close-btn" onclick="DOM.closeModal('compareModal')" aria-label="Close dialog">&times;</button>
       </div>
       <div id="compareModalBody" style="overflow-x:auto;"></div>
@@ -332,20 +328,20 @@
 
   <!-- AI Commercial Due-Diligence Modal -->
   <div id="aiMemoModal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal-dialog" style="max-width:820px;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;">
-      <div class="modal-header" style="position:sticky;top:0;background:var(--color-surface);z-index:10;padding-bottom:12px;border-bottom:1px solid var(--color-border-subtle);">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="memoModalTitle" style="max-width:820px;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;">
+      <div class="modal-header modal-header-sticky">
         <div>
-          <div style="display:flex;align-items:center;gap:0.5rem;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <h2 class="modal-title" id="memoModalTitle">Commercial Due-Diligence Memo</h2>
-            <span class="badge badge-primary" id="memoConfidenceBadge">High Confidence</span>
+            <span class="badge badge-primary" id="memoConfidenceBadge">Model analysis</span>
           </div>
-          <p style="font-size:var(--text-xs);color:var(--color-text-tertiary);margin-top:0.2rem;" id="memoModalSubtitle">
-            Spatial economist memorandum synthesized from demographic microdata, competitor density, and commercial benchmarks.
+          <p style="font-size:var(--text-xs);color:var(--color-text-tertiary);margin-top:4px;" id="memoModalSubtitle">
+            Spatial feasibility memorandum synthesized from catchment telemetry and commercial benchmarks.
           </p>
         </div>
         <button type="button" class="modal-close-btn" onclick="DOM.closeModal('aiMemoModal')" aria-label="Close memo">&times;</button>
       </div>
-      <div id="memoModalBody" style="display:flex;flex-direction:column;gap:1rem;padding:1rem 0 0.5rem 0;">
+      <div id="memoModalBody" style="display:flex;flex-direction:column;gap:16px;">
         <!-- Dynamic Memo Content -->
       </div>
     </div>
@@ -355,13 +351,13 @@
   <nav data-shell="mobile" data-active="analysis"></nav>
 
   <!-- Shared Modules -->
-  <script src="js/dom.js?v=7.0"></script>
-  <script src="js/displacement-utils.js?v=7.0"></script>
-  <script src="js/glass-element.js?v=7.0"></script>
-  <script src="js/theme.js?v=7.0"></script>
-  <script src="js/api.js?v=7.0"></script>
-  <script src="js/shell.js?v=7.0"></script>
-  <script src="js/auth.js?v=7.0"></script>
+  <script src="js/dom.js?v=8.0"></script>
+  <script src="js/displacement-utils.js?v=8.0"></script>
+  <script src="js/glass-element.js?v=8.0"></script>
+  <script src="js/theme.js?v=8.0"></script>
+  <script src="js/api.js?v=8.0"></script>
+  <script src="js/shell.js?v=8.0"></script>
+  <script src="js/auth.js?v=8.0"></script>
 
   <!-- Application Controller Logic -->
   <script>
@@ -422,11 +418,9 @@
       weights[changedKey] = newVal;
 
       if (otherSum > 0) {
-        // Distribute -delta proportionately
         let distributed = 0;
         otherKeys.forEach((k, idx) => {
           if (idx === otherKeys.length - 1) {
-            // Give remaining to last key to guarantee exactly 100
             weights[k] = Math.max(0, 100 - (weights[changedKey] + distributed));
           } else {
             const ratio = weights[k] / otherSum;
@@ -436,7 +430,6 @@
           }
         });
       } else {
-        // Equal split if all others were 0
         const remainder = 100 - newVal;
         const perOther = Math.floor(remainder / 3);
         otherKeys.forEach((k, i) => {
@@ -444,11 +437,17 @@
         });
       }
 
+      // Enforce exact 100% invariant after rounding clamps
+      const total = weights.rent + weights.crowd + weights.comp + weights.access;
+      if (total !== 100) {
+        const adjustKey = otherKeys.reduce((best, k) => weights[k] > weights[best] ? k : best, otherKeys[0]);
+        weights[adjustKey] = Math.max(0, weights[adjustKey] + (100 - total));
+      }
+
       updateSliderUI();
     }
 
     function updateSliderUI() {
-      // Sliders & Number Badges
       ['rent', 'crowd', 'comp', 'access'].forEach(k => {
         const slider = document.getElementById('slider' + capitalize(k));
         const numLabel = document.getElementById('val' + capitalize(k));
@@ -456,7 +455,10 @@
         if (numLabel) numLabel.textContent = weights[k] + '%';
       });
 
-      // Stacked Bar
+      const total = weights.rent + weights.crowd + weights.comp + weights.access;
+      const badge = document.getElementById('priorityTotalBadge');
+      if (badge) badge.textContent = `Total ${total}%`;
+
       document.getElementById('barRent').style.width = weights.rent + '%';
       document.getElementById('barCrowd').style.width = weights.crowd + '%';
       document.getElementById('barComp').style.width = weights.comp + '%';
@@ -499,13 +501,70 @@
 
     // ==================== 2. LOCALITY SEARCH & INITIALIZATION ====================
 
+    function restoreDraftStateIfAny() {
+      try {
+        const raw = sessionStorage.getItem('locusDraftAnalysis');
+        if (!raw) return false;
+        sessionStorage.removeItem('locusDraftAnalysis');
+        const draft = JSON.parse(raw);
+        if (draft.businessType) {
+          const select = document.getElementById('businessTypeSelect');
+          if (select) select.value = draft.businessType;
+        }
+        if (draft.radius) {
+          const slider = document.getElementById('radiusSlider');
+          if (slider) {
+            slider.value = draft.radius;
+            onRadiusChanged(draft.radius);
+          }
+        }
+        if (draft.weights) {
+          setWeightDistribution(
+            Number(draft.weights.rent || 25),
+            Number(draft.weights.crowd || 25),
+            Number(draft.weights.comp || 25),
+            Number(draft.weights.access || 25)
+          );
+        }
+        if (draft.localityId) {
+          const m = localities.find(l => l.id === draft.localityId);
+          if (m) selectLocality(m);
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function saveDraftStateAndRedirectToLogin() {
+      try {
+        sessionStorage.setItem('locusDraftAnalysis', JSON.stringify({
+          localityId: selectedLocality ? selectedLocality.id : null,
+          businessType: document.getElementById('businessTypeSelect').value,
+          radius: parseFloat(document.getElementById('radiusSlider').value) || 5,
+          weights: { ...weights }
+        }));
+      } catch (e) {}
+      window.location.href = 'login.html?returnTo=app.html';
+    }
+
+    function findDefaultLocality() {
+      return (
+        localities.find(l => (l.locality_name || l.name || '').toLowerCase() === 't nagar')
+        || localities.find(l => (l.locality_name || l.name || '').toLowerCase().includes('t nagar'))
+        || localities.find(l => (l.locality_name || l.name || '').toLowerCase().includes('t. nagar'))
+        || localities[0]
+      );
+    }
+
     async function loadLocalities() {
       try {
         const data = await API.fetch('/localities');
         localities = data.localities || [];
         setupLocalitySearch();
 
-        // Read URL parameters and saved dashboard preferences
+        const restoredDraft = restoreDraftStateIfAny();
+
         const params = new URLSearchParams(window.location.search);
         const urlType = params.get('type') || params.get('business');
         const urlLoc = params.get('locality');
@@ -559,13 +618,11 @@
             || localities.find(l => (l.locality_name || l.name || '').toLowerCase().includes(normalized));
           if (match) {
             selectLocality(match);
-          } else if (localities.length > 0) {
-            const def = localities.find(l => (l.name || '').includes('T. Nagar')) || localities[0];
-            selectLocality(def);
+          } else if (!selectedLocality && localities.length > 0) {
+            selectLocality(findDefaultLocality());
           }
-        } else if (localities.length > 0) {
-          const def = localities.find(l => (l.name || '').includes('T. Nagar')) || localities[0];
-          selectLocality(def);
+        } else if (!restoredDraft && !selectedLocality && localities.length > 0) {
+          selectLocality(findDefaultLocality());
         }
 
         if (urlMode === 'clusters') {
@@ -575,54 +632,112 @@
         }
       } catch (err) {
         console.error('Failed to load localities:', err);
+        DOM.showToast('Unable to load localities dataset.', 'error');
       }
     }
 
     function setupLocalitySearch() {
       const input = document.getElementById('localitySearchInput');
       const list = document.getElementById('localityMenuList');
+      let activeIndex = -1;
 
-      input.addEventListener('input', () => {
+      function closeList() {
+        list.classList.remove('show');
+        input.setAttribute('aria-expanded', 'false');
+        activeIndex = -1;
+      }
+
+      function renderMatches() {
         const query = input.value.trim().toLowerCase();
-        const matches = localities.filter(l => (l.locality_name || l.name || '').toLowerCase().includes(query)).slice(0, 15);
+        const matches = localities
+          .filter(l => (l.locality_name || l.name || '').toLowerCase().includes(query))
+          .slice(0, 15);
 
         if (matches.length === 0) {
-          list.innerHTML = '<div style="padding:0.6rem;color:var(--color-text-tertiary);font-size:12px;">No matching localities</div>';
+          list.innerHTML = '<div style="padding:10px 12px;color:var(--color-text-tertiary);font-size:12px;">No matching localities</div>';
         } else {
-          list.innerHTML = matches.map(l => `
-            <div class="locality-menu-item" onclick="onLocalityClicked('${DOM.escapeHtml(l.name)}')">
-              <span>${DOM.escapeHtml(l.locality_name || l.name)}</span>
-              <span style="font-size:11px;color:var(--color-text-tertiary);">${DOM.escapeHtml(l.name)}</span>
-            </div>
-          `).join('');
+          list.innerHTML = matches.map((l, idx) => {
+            const label = l.locality_name || l.name || 'Chennai Zone';
+            const coordHint = (l.lat != null && l.lon != null)
+              ? `${Number(l.lat).toFixed(3)}, ${Number(l.lon).toFixed(3)}`
+              : (l.id || '');
+            return `
+              <div class="locality-menu-item" role="option" aria-selected="false" data-loc-id="${DOM.escapeHtml(l.id || '')}" data-index="${idx}">
+                <span>${DOM.escapeHtml(label)}</span>
+                <span class="mono" style="font-size:12px;color:var(--color-text-tertiary);">${DOM.escapeHtml(coordHint)}</span>
+              </div>
+            `;
+          }).join('');
         }
+        activeIndex = -1;
         list.classList.add('show');
+        input.setAttribute('aria-expanded', 'true');
+      }
+
+      input.addEventListener('input', renderMatches);
+      input.addEventListener('focus', () => {
+        if (!list.classList.contains('show')) renderMatches();
       });
 
-      input.addEventListener('focus', () => {
-        if (!list.classList.contains('show')) input.dispatchEvent(new Event('input'));
+      input.addEventListener('keydown', (e) => {
+        const items = Array.from(list.querySelectorAll('.locality-menu-item'));
+        if (!items.length) {
+          if (e.key === 'Escape') closeList();
+          return;
+        }
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          activeIndex = (activeIndex + 1) % items.length;
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          activeIndex = (activeIndex - 1 + items.length) % items.length;
+        } else if (e.key === 'Enter' && activeIndex >= 0) {
+          e.preventDefault();
+          const chosenId = items[activeIndex].getAttribute('data-loc-id');
+          onLocalityClickedById(chosenId);
+          return;
+        } else if (e.key === 'Escape') {
+          closeList();
+          return;
+        } else {
+          return;
+        }
+        items.forEach((el, idx) => {
+          const isAct = idx === activeIndex;
+          el.classList.toggle('active', isAct);
+          el.setAttribute('aria-selected', String(isAct));
+        });
+        items[activeIndex].scrollIntoView({ block: 'nearest' });
+      });
+
+      list.addEventListener('click', (e) => {
+        const item = e.target.closest('.locality-menu-item');
+        if (item) {
+          onLocalityClickedById(item.getAttribute('data-loc-id'));
+        }
       });
 
       document.addEventListener('click', (e) => {
         if (!e.target.closest('.locality-dropdown-wrap')) {
-          list.classList.remove('show');
+          closeList();
         }
       });
     }
 
-    function onLocalityClicked(name) {
-      const loc = localities.find(l => l.name === name);
+    function onLocalityClickedById(locId) {
+      const loc = localities.find(l => l.id === locId);
       if (loc) selectLocality(loc);
-      document.getElementById('localityMenuList').classList.remove('show');
+      const list = document.getElementById('localityMenuList');
+      list.classList.remove('show');
+      document.getElementById('localitySearchInput').setAttribute('aria-expanded', 'false');
     }
 
     function selectLocality(loc) {
       selectedLocality = loc;
       document.getElementById('localitySearchInput').value = loc.locality_name || loc.name;
-      document.getElementById('selectedLocalityKey').value = loc.name;
 
-      const lat = loc.actual_lat || loc.lat || loc.center_lat || 13.0827;
-      const lon = loc.actual_lon || loc.lon || loc.center_lon || 80.2707;
+      const lat = loc.actual_lat ?? loc.lat ?? loc.center_lat ?? 13.0827;
+      const lon = loc.actual_lon ?? loc.lon ?? loc.center_lon ?? 80.2707;
 
       if (map) {
         const center = new google.maps.LatLng(lat, lon);
@@ -640,6 +755,7 @@
       map = new google.maps.Map(document.getElementById('map'), {
         center: defaultCoord,
         zoom: 13,
+        backgroundColor: isDark ? '#09101a' : '#e5e7eb',
         styles: isDark ? APPLE_DARK_MAP_STYLE : [],
         mapTypeControl: false,
         streetViewControl: false,
@@ -648,10 +764,12 @@
         zoomControl: true
       });
 
-      // Update map vector styles when theme changes
       window.onThemeChanged = function(theme) {
         if (map) {
-          map.setOptions({ styles: theme === 'dark' ? APPLE_DARK_MAP_STYLE : [] });
+          map.setOptions({
+            backgroundColor: theme === 'dark' ? '#09101a' : '#e5e7eb',
+            styles: theme === 'dark' ? APPLE_DARK_MAP_STYLE : []
+          });
         }
       };
 
@@ -771,53 +889,63 @@
       container.innerHTML = results.map((r, idx) => {
         const rank = idx + 1;
         const name = DOM.escapeHtml(r.locality_name || r.name);
-        const score = (r.score_percent || (r.score * 100)).toFixed(1);
-        const dist = (r.distance_km || 0).toFixed(2);
-        const rentRate = r.features && r.features.rent ? `₹${DOM.escapeHtml(r.features.rent)}/sqft` : 'Est. ₹55/sqft';
+        const safeId = DOM.escapeHtml(String(r.id || ''));
+        const scoreVal = Number(r.score_percent ?? (Number(r.score || 0) * 100));
+        const score = Number.isFinite(scoreVal) ? scoreVal.toFixed(1) : '0.0';
+        const dist = Number(r.distance_km || 0).toFixed(2);
+        const rentNum = r.features && r.features.rent != null && r.features.rent !== 'N/A' ? Number(r.features.rent) : null;
+        const rentRate = (rentNum !== null && Number.isFinite(rentNum)) ? `₹${rentNum.toFixed(1)}/sqft` : 'N/A';
+        const rentTag = (r.features && r.features.rent_label) ? DOM.escapeHtml(r.features.rent_label) : 'Rent';
+        const blendedNum = r.features && r.features.blended_rent != null ? Number(r.features.blended_rent) : null;
         const isChecked = selectedForCompare.some(item => item.id === r.id);
 
-        // Breakdown values for "Why this rank" stacked bar
         const bd = r.breakdown || {};
         const wRent = Math.round((bd.rent != null ? bd.rent : 0) * 100);
         const wCrowd = Math.round((bd.crowd != null ? bd.crowd : 0) * 100);
         const wComp = Math.round((bd.competition != null ? bd.competition : 0) * 100);
         const wAccess = Math.round((bd.accessibility != null ? bd.accessibility : 0) * 100);
 
+        const arbPct = r.rent_arbitrage_pct;
+        const arbLabel = arbPct >= 10 ? 'undervalued' : arbPct <= -10 ? 'premium' : 'fair';
+        const arbBadgeClass = arbPct >= 10 ? 'badge-success' : arbPct <= -10 ? 'badge-warning' : 'badge-primary';
+        const fairRentCompare = (blendedNum !== null && Number.isFinite(blendedNum))
+          ? `Blended ₹${blendedNum.toFixed(0)} vs fair ₹${Number(r.ml_fair_rent).toFixed(0)}/sqft`
+          : `Model fair ₹${Number(r.ml_fair_rent).toFixed(0)}/sqft`;
+
         return `
-          <article class="candidate-row ${rank === 1 ? 'selected' : ''}" id="candRow_${rank}" 
+          <article class="candidate-row ${rank === 1 ? 'selected' : ''}" id="candRow_${rank}"
                    onmouseenter="highlightPin(${rank})" onmouseleave="unhighlightPin(${rank})"
-                   onclick="focusCandidate(${rank}, ${r.lat}, ${r.lon})">
+                   onclick="focusCandidate(${rank}, ${Number(r.lat || 0)}, ${Number(r.lon || 0)})">
             <div class="candidate-top">
-              <div style="display:flex;align-items:center;gap:0.5rem;">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;">
                 <span class="badge ${rank === 1 ? 'badge-top-pick' : 'badge-primary'}">#${rank}</span>
                 <span class="candidate-name">${name}</span>
               </div>
               <span class="candidate-score tabular">${score}%</span>
             </div>
 
-            <div style="display:flex;justify-content:space-between;font-size:var(--text-xs);color:var(--color-text-secondary);">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:var(--text-xs);color:var(--color-text-secondary);">
               <span>Distance: ${dist} km</span>
-              <span>Rent: ${rentRate}</span>
+              <span>${rentTag}: ${rentRate}</span>
             </div>
 
-            <!-- Model Fair Rent Benchmark -->
-            ${r.ml_fair_rent != null && r.rent_arbitrage_pct != null ? `
-              <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;padding:4px 8px;border-radius:var(--radius-tag);background:var(--color-surface);border:1px solid var(--color-border-subtle);margin:4px 0;" title="Extra Trees hedonic rent model (90.1% R²) calibrated on 28 spatial and transit attributes.">
-                <span style="color:var(--color-text-secondary);display:inline-flex;align-items:center;gap:4px;">
-                  <span>Model fair rent</span>
-                  <strong class="mono" style="color:var(--color-ink);font-weight:500;">₹${Number(r.ml_fair_rent).toFixed(0)}/sqft</strong>
-                </span>
-                <span class="badge ${r.rent_arbitrage_pct >= 10 ? 'badge-success' : r.rent_arbitrage_pct <= -10 ? 'badge-warning' : 'badge-primary'}" style="font-size:11px;padding:2px 6px;">
-                  ${r.rent_arbitrage_pct > 0 ? '+' : ''}${r.rent_arbitrage_pct}% ${r.rent_arbitrage_pct >= 10 ? 'undervalued' : r.rent_arbitrage_pct <= -10 ? 'premium' : 'fair'}
+            ${r.ml_fair_rent != null && arbPct != null ? `
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;font-size:12px;padding:6px 8px;border-radius:var(--radius-tag);background:var(--color-surface);border:1px solid var(--color-border-subtle);" title="Extra Trees hedonic model compares blended locality rent against spatial fair value.">
+                <span class="mono" style="color:var(--color-text-secondary);">${fairRentCompare}</span>
+                <span class="badge ${arbBadgeClass}" style="padding:2px 6px;">
+                  ${arbPct > 0 ? '+' : ''}${arbPct}% ${arbLabel}
                 </span>
               </div>
             ` : ''}
 
-            <!-- Score Breakdown Stacked Bar -->
             <div style="display:flex;flex-direction:column;gap:4px;">
-              <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 8px;font-size:11px;color:var(--color-text-tertiary);">
-                <span>Breakdown</span>
-                <span class="mono">Afford ${wRent}% · Crowd ${wCrowd}% · Signal ${wComp}% · Transit ${wAccess}%</span>
+              <div style="display:flex;flex-direction:column;gap:4px;">
+                <div class="bd-items">
+                  <span>Afford ${wRent}%</span>
+                  <span>Crowd ${wCrowd}%</span>
+                  <span>Signal ${wComp}%</span>
+                  <span>Transit ${wAccess}%</span>
+                </div>
               </div>
               <div class="why-rank-bar">
                 <div class="why-bar-part seg-rent" style="width:${wRent}%;" title="Affordability ${wRent}%"></div>
@@ -827,20 +955,19 @@
               </div>
             </div>
 
-            <!-- Action Bar: Feasibility Memo, Bookmark & Compare -->
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;padding-top:8px;border-top:1px solid var(--color-border-subtle);" onclick="event.stopPropagation();">
               <div style="display:inline-flex;align-items:center;gap:4px;">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="openAiDueDiligence(${rank})" style="height:28px;padding:0 8px;font-size:12px;gap:4px;" title="Commercial feasibility memo">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openAiDueDiligence(${rank})" style="height:32px;padding:0 10px;font-size:12px;gap:6px;" title="Commercial feasibility memo">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                   <span>Memo</span>
                 </button>
-                <button type="button" class="btn btn-ghost btn-sm" id="favBtn_${rank}" onclick="bookmarkCandidate(${rank})" style="height:28px;padding:0 8px;font-size:12px;gap:4px;" title="Save to dashboard">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                <button type="button" class="btn btn-ghost btn-sm" id="favBtn_${rank}" onclick="bookmarkCandidate(${rank})" style="height:32px;padding:0 10px;font-size:12px;gap:6px;" title="Save to dashboard">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
                   <span>Save</span>
                 </button>
               </div>
-              <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;color:var(--color-text-secondary);">
-                <input type="checkbox" onchange="toggleCompareItem('${DOM.escapeHtml(r.id)}', this.checked)" ${isChecked ? 'checked' : ''}>
+              <label style="display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 4px;font-size:12px;cursor:pointer;color:var(--color-text-secondary);">
+                <input type="checkbox" class="compare-checkbox" data-cand-id="${safeId}" ${isChecked ? 'checked' : ''}>
                 <span>Compare</span>
               </label>
             </div>
@@ -898,10 +1025,11 @@
         });
       }
 
-      // Add Ranked Candidate Pins (Pin 1 is Top-Pick Amber)
+      // Add Ranked Candidate Pins (WCAG AA contrast: #05070B on amber, #FFFFFF on teal)
       results.forEach((r, idx) => {
         const rank = idx + 1;
-        const color = rank === 1 ? '#F2A900' : '#0E7C86';
+        const fill = rank === 1 ? '#F59E0B' : '#0E7490';
+        const ink = rank === 1 ? '#05070B' : '#FFFFFF';
         const marker = new google.maps.Marker({
           position: { lat: r.lat, lng: r.lon },
           map: map,
@@ -909,8 +1037,8 @@
           icon: {
             url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
               <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 34 34">
-                <circle cx="17" cy="17" r="14" fill="${color}" stroke="#ffffff" stroke-width="2.5"/>
-                <text x="17" y="21.5" font-size="12" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="#0B1F33">${rank}</text>
+                <circle cx="17" cy="17" r="14" fill="${fill}" stroke="#ffffff" stroke-width="2"/>
+                <text x="17" y="21.5" font-size="12" font-family="Inter, sans-serif" font-weight="600" text-anchor="middle" fill="${ink}">${rank}</text>
               </svg>
             `),
             scaledSize: new google.maps.Size(28, 28),
@@ -928,7 +1056,7 @@
       });
 
       if (results.length > 0) {
-        map.fitBounds(bounds, { top: 30, right: 30, bottom: 30, left: 30 });
+        map.fitBounds(bounds, { top: 68, right: 32, bottom: 32, left: 32 });
       }
     }
 
@@ -986,8 +1114,8 @@
       if (selectedForCompare.length > 0) {
         container.innerHTML = selectedForCompare.map(item => `
           <span class="compare-pill">
-            <strong>${DOM.escapeHtml(item.locality_name || item.name)}</strong>
-            <button type="button" style="background:none;border:none;cursor:pointer;color:var(--color-text-tertiary);" onclick="toggleCompareItem('${DOM.escapeHtml(item.id)}', false)">&times;</button>
+            <span class="compare-pill-name">${DOM.escapeHtml(item.locality_name || item.name)}</span>
+            <button type="button" class="compare-pill-remove" data-remove-id="${DOM.escapeHtml(item.id)}" aria-label="Remove ${DOM.escapeHtml(item.locality_name || item.name)}">&times;</button>
           </span>
         `).join('');
         tray.classList.add('visible');
@@ -1009,31 +1137,35 @@
       body.innerHTML = `
         <table style="width:100%;border-collapse:collapse;font-size:var(--text-sm);text-align:left;">
           <thead>
-            <tr style="border-bottom:2px solid var(--color-border);">
-              <th style="padding:0.75rem;">Metric</th>
-              ${selectedForCompare.map(c => `<th style="padding:0.75rem;color:var(--color-primary);">${DOM.escapeHtml(c.locality_name || c.name)}</th>`).join('')}
+            <tr style="border-bottom:1px solid var(--color-border);">
+              <th style="padding:12px;">Metric</th>
+              ${selectedForCompare.map(c => `<th style="padding:12px;color:var(--color-brand-mark);font-weight:500;">${DOM.escapeHtml(c.locality_name || c.name)}</th>`).join('')}
             </tr>
           </thead>
           <tbody>
             <tr style="border-bottom:1px solid var(--color-border-subtle);">
-              <td style="padding:0.6rem;font-weight:600;">Overall Fit Score</td>
-              ${selectedForCompare.map(c => `<td class="tabular" style="padding:0.6rem;font-weight:700;">${(c.score_percent || c.score*100).toFixed(1)}%</td>`).join('')}
+              <td style="padding:12px;font-weight:500;">Overall fit score</td>
+              ${selectedForCompare.map(c => `<td class="mono" style="padding:12px;font-weight:600;">${Number(c.score_percent ?? (c.score * 100)).toFixed(1)}%</td>`).join('')}
             </tr>
             <tr style="border-bottom:1px solid var(--color-border-subtle);">
-              <td style="padding:0.6rem;font-weight:600;">Distance</td>
-              ${selectedForCompare.map(c => `<td class="tabular" style="padding:0.6rem;">${(c.distance_km || 0).toFixed(2)} km</td>`).join('')}
+              <td style="padding:12px;font-weight:500;">Distance</td>
+              ${selectedForCompare.map(c => `<td class="mono" style="padding:12px;">${Number(c.distance_km || 0).toFixed(2)} km</td>`).join('')}
             </tr>
             <tr style="border-bottom:1px solid var(--color-border-subtle);">
-              <td style="padding:0.6rem;font-weight:600;">Est. Commercial Rent</td>
-              ${selectedForCompare.map(c => `<td class="tabular" style="padding:0.6rem;">₹${DOM.escapeHtml(c.features?.rent || '55')}/sqft</td>`).join('')}
+              <td style="padding:12px;font-weight:500;">Est. rent (selected vertical)</td>
+              ${selectedForCompare.map(c => `<td class="mono" style="padding:12px;">${c.features?.rent != null && c.features.rent !== 'N/A' ? '₹' + Number(c.features.rent).toFixed(1) + '/sqft' : 'N/A'}</td>`).join('')}
             </tr>
             <tr style="border-bottom:1px solid var(--color-border-subtle);">
-              <td style="padding:0.6rem;font-weight:600;">Retail Shops</td>
-              ${selectedForCompare.map(c => `<td class="tabular" style="padding:0.6rem;">${c.features?.shops || 0}</td>`).join('')}
+              <td style="padding:12px;font-weight:500;">Blended vs ML fair rent</td>
+              ${selectedForCompare.map(c => `<td class="mono" style="padding:12px;">${c.features?.blended_rent != null && c.ml_fair_rent != null ? '₹' + Number(c.features.blended_rent).toFixed(0) + ' / ₹' + Number(c.ml_fair_rent).toFixed(0) : 'N/A'}</td>`).join('')}
+            </tr>
+            <tr style="border-bottom:1px solid var(--color-border-subtle);">
+              <td style="padding:12px;font-weight:500;">Retail shops</td>
+              ${selectedForCompare.map(c => `<td class="mono" style="padding:12px;">${c.features?.shops || 0}</td>`).join('')}
             </tr>
             <tr>
-              <td style="padding:0.6rem;font-weight:600;">Transit Stops Nearby</td>
-              ${selectedForCompare.map(c => `<td class="tabular" style="padding:0.6rem;">${c.features?.transit_stops || 0}</td>`).join('')}
+              <td style="padding:12px;font-weight:500;">Transit stops nearby</td>
+              ${selectedForCompare.map(c => `<td class="mono" style="padding:12px;">${c.features?.transit_stops || 0}</td>`).join('')}
             </tr>
           </tbody>
         </table>
@@ -1076,9 +1208,10 @@
         const res = await API.fetch('/ai/due-diligence', {
           method: 'POST',
           body: {
+            locality_id: candidate.id || null,
             locality_name: locName,
             business_type: bType,
-            score: candidate.score_percent || (candidate.score * 100),
+            score: Number(candidate.score_percent ?? (candidate.score * 100)),
             radius_km: radiusKm,
             features: candidate.features || {},
             cluster_info: candidate.cluster_info || {},
@@ -1095,10 +1228,10 @@
       } catch (err) {
         console.error('AI Memo error:', err);
         bodyEl.innerHTML = `
-          <div class="card" style="text-align:center;padding:2rem;color:var(--color-error);">
-            <div style="font-weight:700;margin-bottom:0.5rem;">Failed to generate memo</div>
-            <div style="font-size:var(--text-xs);color:var(--color-text-secondary);margin-bottom:1rem;">${DOM.escapeHtml(err.message || 'Spatial synthesis error')}</div>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="openAiDueDiligence(${rank})">Retry Analysis</button>
+          <div class="card" style="text-align:center;padding:32px;color:var(--color-error);">
+            <div style="font-weight:600;margin-bottom:8px;">Failed to generate memo</div>
+            <div style="font-size:var(--text-xs);color:var(--color-text-secondary);margin-bottom:16px;">${DOM.escapeHtml(err.message || 'Spatial synthesis error')}</div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="openAiDueDiligence(${rank})">Retry analysis</button>
           </div>
         `;
       }
@@ -1181,17 +1314,17 @@
         <!-- Demographics & Trade Catchment -->
         <div class="memo-section-card">
           <span class="memo-section-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            Catchment Demographics & Peak Trading Windows
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Catchment Demographics &amp; Peak Trading Windows
           </span>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;font-size:12.5px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;">
             <div>
-              <span style="font-weight:600;color:var(--color-ink);">Target Consumer Profile:</span>
-              <div style="color:var(--color-text-secondary);margin-top:0.2rem;">${DOM.escapeHtml(td.target_customer || 'Mixed urban residential and commercial footfall')}</div>
+              <span style="font-weight:500;color:var(--color-ink);">Target consumer profile</span>
+              <div style="color:var(--color-text-secondary);margin-top:4px;">${DOM.escapeHtml(td.target_customer || 'Mixed urban residential and commercial footfall')}</div>
             </div>
             <div>
-              <span style="font-weight:600;color:var(--color-ink);">Peak Sales Window:</span>
-              <div style="color:var(--color-text-secondary);margin-top:0.2rem;">${DOM.escapeHtml(td.peak_hours || 'Evening 6:00 PM - 9:30 PM & Weekends')}</div>
+              <span style="font-weight:500;color:var(--color-ink);">Peak sales window</span>
+              <div style="color:var(--color-text-secondary);margin-top:4px;">${DOM.escapeHtml(td.peak_hours || 'Evening 6:00 PM - 9:30 PM & Weekends')}</div>
             </div>
           </div>
         </div>
@@ -1199,18 +1332,18 @@
         <!-- Competitor Vulnerability & Market Whitespace -->
         <div class="memo-section-card">
           <span class="memo-section-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg>
-            Competitor Vulnerability & Market Whitespace
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg>
+            Competitor Vulnerability &amp; Market Whitespace
           </span>
-          <div style="display:flex;flex-direction:column;gap:0.5rem;font-size:12.5px;">
-            <div style="display:flex;align-items:center;gap:0.5rem;">
-              <span style="font-weight:600;color:var(--color-ink);">Saturation Level:</span>
-              <span class="badge ${cv.saturation_level === 'Intense' ? 'badge-warning' : 'badge-primary'}">${DOM.escapeHtml(cv.saturation_level || 'Moderate')}</span>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-weight:500;color:var(--color-ink);">Saturation level</span>
+              <span class="badge ${cv.saturation_level === 'Intense' ? 'badge-warning' : 'badge-primary'}">${DOM.escapeHtml(cv.saturation_level || 'Unverified')}</span>
             </div>
             <div style="color:var(--color-text-secondary);">
-              <strong style="color:var(--color-ink);">Exploitable Market Gap:</strong> ${DOM.escapeHtml(cv.market_gap || 'Differentiated quality service and digital takeaway delivery.')}
+              <strong style="color:var(--color-ink);font-weight:500;">Market gap:</strong> ${DOM.escapeHtml(cv.market_gap || 'Differentiated quality service and digital delivery.')}
             </div>
-            <div style="color:var(--color-text-tertiary);font-size:11.5px;">
+            <div style="color:var(--color-text-tertiary);font-size:12px;">
               ${DOM.escapeHtml(cv.competitor_summary || '')}
             </div>
           </div>
@@ -1220,14 +1353,14 @@
         ${risks.length > 0 ? `
           <div class="memo-section-card">
             <span class="memo-section-title">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-              Key Underwriting Risks & Operator Mitigations
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              Key Underwriting Risks &amp; Mitigations
             </span>
-            <div style="display:flex;flex-direction:column;gap:0.5rem;">
+            <div style="display:flex;flex-direction:column;gap:8px;">
               ${risks.map(r => `
                 <div class="memo-risk-item">
-                  <div class="memo-risk-title">${DOM.escapeHtml(r.risk)}</div>
-                  <div class="memo-risk-mitigation">${DOM.escapeHtml(r.mitigation)}</div>
+                  <div class="memo-risk-title">${DOM.escapeHtml(typeof r === 'string' ? r : r.risk)}</div>
+                  <div class="memo-risk-mitigation">${DOM.escapeHtml(typeof r === 'string' ? '' : (r.mitigation || ''))}</div>
                 </div>
               `).join('')}
             </div>
@@ -1238,10 +1371,10 @@
         ${checklist.length > 0 ? `
           <div class="memo-section-card">
             <span class="memo-section-title">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-              Recommended Due-Diligence Action Checklist
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              Due-Diligence Action Checklist
             </span>
-            <div style="display:flex;flex-direction:column;gap:0.4rem;">
+            <div style="display:flex;flex-direction:column;gap:8px;">
               ${checklist.map(item => `
                 <div class="memo-checklist-item">
                   <span class="memo-check-icon">&check;</span>
@@ -1282,7 +1415,7 @@
         if (resultMarkers.length > 0 && map) {
           const bounds = new google.maps.LatLngBounds();
           resultMarkers.forEach(m => bounds.extend(m.getPosition()));
-          map.fitBounds(bounds, { top: 30, right: 30, bottom: 30, left: 30 });
+          map.fitBounds(bounds, { top: 68, right: 32, bottom: 32, left: 32 });
         }
       } else {
         if (btnClust) btnClust.classList.add('active');
@@ -1322,9 +1455,11 @@
         }
       } catch (err) {
         console.error('Failed to load cluster map:', err);
-        DOM.showToast('Could not load cluster layer: ' + err.message, 'error');
-      } finally {
         if (statusOverlay) statusOverlay.style.display = 'none';
+        DOM.showToast('Could not load cluster layer: ' + err.message, 'error');
+      }
+      if (!clusterMapData && statusOverlay) {
+        statusOverlay.style.display = 'none';
       }
     }
 
@@ -1339,8 +1474,25 @@
         ? localities 
         : localities.filter(l => String(l.cluster_id) === String(filter));
 
-      // Limit max markers rendered simultaneously to preserve 60fps interaction
-      const renderPool = filtered.slice(0, 800);
+      // Balanced sampling across cluster IDs so one archetype doesn't crowd out the map
+      let renderPool = filtered;
+      const MAX_MARKERS = 900;
+      if (filter === 'all' && filtered.length > MAX_MARKERS) {
+        const stride = Math.ceil(filtered.length / MAX_MARKERS);
+        renderPool = filtered.filter((_, i) => i % stride === 0).slice(0, MAX_MARKERS);
+      } else if (filtered.length > MAX_MARKERS) {
+        const stride = Math.ceil(filtered.length / MAX_MARKERS);
+        renderPool = filtered.filter((_, i) => i % stride === 0).slice(0, MAX_MARKERS);
+      }
+
+      const statusOverlay = document.getElementById('mapStatusOverlay');
+      if (statusOverlay) {
+        statusOverlay.style.display = 'block';
+        statusOverlay.textContent = renderPool.length < filtered.length
+          ? `Showing ${renderPool.length} sampled of ${filtered.length} zones`
+          : `Showing ${renderPool.length} zones`;
+      }
+
       const bounds = new google.maps.LatLngBounds();
 
       if (!clusterInfoWindow) {
@@ -1348,10 +1500,14 @@
       }
 
       renderPool.forEach(loc => {
-        if (!loc.lat || !loc.lon) return;
+        if (loc.lat == null || loc.lon == null) return;
 
         const pos = { lat: loc.lat, lng: loc.lon };
         bounds.extend(pos);
+
+        const clusterColor = loc.cluster_color || '#0E7490';
+        const isLightBadge = ['#E69F00', '#009E73', '#CC79A7', '#56B4E9'].includes(String(clusterColor).toUpperCase());
+        const badgeTextColor = isLightBadge ? '#05070B' : '#FFFFFF';
 
         const marker = new google.maps.Marker({
           position: pos,
@@ -1361,9 +1517,9 @@
           icon: {
             path: google.maps.SymbolPath.CIRCLE,
             scale: 5,
-            fillColor: loc.cluster_color || '#0E7C86',
-            fillOpacity: 0.85,
-            strokeWeight: 1.5,
+            fillColor: clusterColor,
+            fillOpacity: 0.88,
+            strokeWeight: 1,
             strokeColor: '#FFFFFF'
           },
           zIndex: 20
@@ -1371,16 +1527,16 @@
 
         marker.addListener('click', () => {
           const content = `
-            <div style="font-family:inherit;padding:0.25rem;max-width:240px;color:#0B1F33;">
-              <div style="font-weight:700;font-size:14px;margin-bottom:0.2rem;">${DOM.escapeHtml(loc.locality_name || loc.name)}</div>
-              <div style="display:inline-flex;align-items:center;gap:0.35rem;font-size:11px;font-weight:600;padding:0.2rem 0.5rem;border-radius:9999px;background:${DOM.escapeHtml(loc.cluster_color)};color:#FFFFFF;margin-bottom:0.5rem;">
+            <div class="cluster-iw">
+              <div class="cluster-iw-title">${DOM.escapeHtml(loc.locality_name || loc.name)}</div>
+              <div class="cluster-iw-badge" style="background:${DOM.escapeHtml(clusterColor)};color:${badgeTextColor};">
                 ${DOM.escapeHtml(loc.cluster_name)}
               </div>
-              <div style="font-size:11.5px;color:#3E5266;margin-bottom:0.6rem;">
-                Machine-learned economic archetype classified by POI density, transit velocity, and rental bracket.
+              <div class="cluster-iw-desc">
+                K-Means economic archetype classified by POI density, transit stops, and rental bracket.
               </div>
-              <button type="button" class="btn btn-primary btn-sm" style="width:100%;font-size:11px;padding:0.35rem 0.5rem;" onclick="selectClusterLocalityAndAnalyze('${DOM.escapeHtml(loc.name)}')">
-                Set as Focal Locality
+              <button type="button" class="btn btn-primary btn-sm cluster-focal-btn" style="width:100%;" data-loc-id="${DOM.escapeHtml(loc.id || '')}">
+                Set as focal locality
               </button>
             </div>
           `;
@@ -1392,7 +1548,7 @@
       });
 
       if (!bounds.isEmpty()) {
-        map.fitBounds(bounds, { top: 40, right: 40, bottom: 40, left: 40 });
+        map.fitBounds(bounds, { top: 112, right: 32, bottom: 32, left: 32 });
       }
     }
 
@@ -1407,14 +1563,14 @@
       }
     }
 
-    function selectClusterLocalityAndAnalyze(localityName) {
+    async function selectClusterLocalityById(locId) {
       if (clusterInfoWindow) clusterInfoWindow.close();
-      const match = localities.find(l => l.name === localityName || l.locality_name === localityName);
+      const match = localities.find(l => l.id === locId);
       if (match) {
         selectLocality(match);
       }
-      setMapDisplayMode('candidates');
-      executeAnalysis();
+      await setMapDisplayMode('candidates');
+      await executeAnalysis();
     }
 
     // Apply ML Smart Weights for active business vertical
@@ -1452,7 +1608,7 @@
     // Save custom priority weights profile to user dashboard
     async function saveCurrentPreferences() {
       if (!Auth.getToken()) {
-        window.location.href = 'login.html';
+        saveDraftStateAndRedirectToLogin();
         return;
       }
       const bType = document.getElementById('businessTypeSelect').value;
@@ -1495,7 +1651,7 @@
     // Bookmark ranked candidate zone to favorites
     async function bookmarkCandidate(rank) {
       if (!Auth.getToken()) {
-        window.location.href = 'login.html';
+        saveDraftStateAndRedirectToLogin();
         return;
       }
       const cand = currentResults[rank - 1];
@@ -1553,17 +1709,38 @@
       }
     }
 
+    // Delegated listeners for safe data-* handling (no inline quoted JS escaping)
+    document.addEventListener('change', (e) => {
+      const cb = e.target.closest('.compare-checkbox');
+      if (cb) {
+        toggleCompareItem(cb.getAttribute('data-cand-id'), cb.checked);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const remBtn = e.target.closest('.compare-pill-remove');
+      if (remBtn) {
+        toggleCompareItem(remBtn.getAttribute('data-remove-id'), false);
+        renderCandidateResults(currentResults);
+        return;
+      }
+      const clusterBtn = e.target.closest('.cluster-focal-btn');
+      if (clusterBtn) {
+        selectClusterLocalityById(clusterBtn.getAttribute('data-loc-id'));
+      }
+    });
+
     // Google Maps Auth Failure Hook
     window.gm_authFailure = function() {
-      console.info('[LOCUS] Google Maps authentication check completed.');
+      console.info('[LOCUS] Google Maps authentication unavailable.');
       const overlay = document.getElementById('mapStatusOverlay');
       if (overlay) {
         overlay.style.display = 'block';
-        overlay.innerHTML = '<span style="color:var(--color-warning);font-weight:600;">Maps Key Domain Protection Active</span> &middot; <span style="font-size:11px;">Spatial calculation continues</span>';
+        overlay.innerHTML = '<span style="color:var(--color-warning);font-weight:500;">Map tiles unavailable</span> &middot; <span>Spatial analysis continues</span>';
       }
     };
 
-    // Initialize Map and Localities on page ready
+    // Initialize Map and Localities on page ready (wait up to 12s on slow networks)
     window.addEventListener('load', () => {
       loadLocalities();
       if (window.google && window.google.maps) {
@@ -1575,9 +1752,13 @@
           if (window.google && window.google.maps) {
             clearInterval(checkGoogle);
             initMap();
-          } else if (attempts >= 30) {
+          } else if (attempts >= 120) {
             clearInterval(checkGoogle);
-            console.info('[LOCUS] Maps script check timed out. Spatial analysis remains active.');
+            const overlay = document.getElementById('mapStatusOverlay');
+            if (overlay) {
+              overlay.style.display = 'block';
+              overlay.textContent = 'Map timed out — spatial analysis remains available';
+            }
           }
         }, 100);
       }

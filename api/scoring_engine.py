@@ -6,7 +6,7 @@ Score = sum(weight_i * normalized_value_i)
 """
 
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List
 import json
 import math
 
@@ -101,12 +101,8 @@ class ScoringEngine:
             math.sin(dlat / 2) ** 2
             + math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(dlon / 2) ** 2
         )
-        return r * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
-
-    @staticmethod
-    def validate_weights(weights: Dict[str, float]) -> bool:
-        total = sum(weights.values())
-        return 0.99 <= total <= 1.01
+        a = max(0.0, min(1.0, a))
+        return r * 2 * math.atan2(math.sqrt(a), math.sqrt(max(0.0, 1.0 - a)))
 
     def normalize_weights(self, weights: Dict[str, float]) -> Dict[str, float]:
         total = sum(weights.values())
@@ -154,6 +150,11 @@ class ScoringEngine:
         business_type: str = None,
     ) -> List[Dict]:
         """Rank nearby localities based on criteria and business type."""
+        if business_type and business_type.strip().lower() == "stationary":
+            business_type = "stationery"
+        elif business_type:
+            business_type = business_type.strip().lower()
+
         weights = self.normalize_weights(weights)
 
         if business_type and business_type in self.BUSINESS_WEIGHT_MODIFIERS:
@@ -165,7 +166,8 @@ class ScoringEngine:
         max_bt_count = 0
 
         lat_offset = search_radius_km / 111.0
-        lon_offset = search_radius_km / (111.0 * math.cos(math.radians(reference_lat)))
+        cos_lat = max(0.05, abs(math.cos(math.radians(reference_lat))))
+        lon_offset = search_radius_km / (111.0 * cos_lat)
 
         # Prefer up-to-date in-memory localities loaded from localities.json so deployments
         # never serve stale records from an external DB that has not been re-migrated.
@@ -199,21 +201,23 @@ class ScoringEngine:
                 from database import get_db_connection
 
             conn = get_db_connection()
-            cursor = conn.cursor()
+            try:
+                cursor = conn.cursor()
 
-            # Approximate Bounding Box Query fallback when JSON is absent
-            cursor.execute("""
-                SELECT id, lat, lon, data 
-                FROM localities 
-                WHERE lat BETWEEN ? AND ? 
-                  AND lon BETWEEN ? AND ?
-            """, (
-                reference_lat - lat_offset, reference_lat + lat_offset,
-                reference_lon - lon_offset, reference_lon + lon_offset
-            ))
+                # Approximate Bounding Box Query fallback when JSON is absent
+                cursor.execute("""
+                    SELECT id, lat, lon, data 
+                    FROM localities 
+                    WHERE lat BETWEEN ? AND ? 
+                      AND lon BETWEEN ? AND ?
+                """, (
+                    reference_lat - lat_offset, reference_lat + lat_offset,
+                    reference_lon - lon_offset, reference_lon + lon_offset
+                ))
 
-            rows = cursor.fetchall()
-            conn.close()
+                rows = cursor.fetchall()
+            finally:
+                conn.close()
 
             for row in rows:
                 locality_id = row['id']
@@ -237,15 +241,19 @@ class ScoringEngine:
         # Determine rent field based on business type
         rent_field = "rent_normalized"
         rent_raw_field = "rent"
+        rent_label = "Blended est."
         if business_type in ["restaurant", "stationery", "laptop"]:
             rent_field = "rent_retail_normalized"
             rent_raw_field = "rent_retail"
+            rent_label = "Retail est."
         elif business_type in ["medical", "mobile", "automobile"]:
             rent_field = "rent_office_normalized"
             rent_raw_field = "rent_office"
+            rent_label = "Commercial/office est."
         elif business_type:
             rent_field = "rent_residential_normalized"
             rent_raw_field = "rent_residential"
+            rent_label = "Residential est."
 
         nearby = []
 
@@ -298,8 +306,12 @@ class ScoringEngine:
                 rent_confidence = float(locality.get("rent_confidence", 0.5))
                 confidence_factor = 0.88 + 0.12 * min(max(rent_confidence, 0.0), 1.0)
 
-                score = (score + support_bonus + type_signal_bonus + mode_bonus - low_presence_penalty) * confidence_factor
-                score = min(max(score, 0.0), 1.0)
+                raw_score = (score + support_bonus + type_signal_bonus + mode_bonus - low_presence_penalty) * confidence_factor
+                # Smooth high-end compression prevents multiple top candidates from tying at 100.0%
+                if raw_score > 0.80:
+                    score = 0.80 + 0.19 * math.tanh((raw_score - 0.80) / 0.28)
+                else:
+                    score = max(0.0, raw_score)
             else:
                 score = self.compute_score(locality, weights, rent_field=rent_field)
                 competition_value = locality.get("competition_normalized", 0)
@@ -307,19 +319,22 @@ class ScoringEngine:
                 bt_strength = 0.0
                 mode = "general"
 
-            breakdown = {
+            raw_breakdown = {
                 "rent": weights.get("rent", 0) * locality.get(rent_field, 0.0),
                 "crowd": weights.get("crowd", 0) * locality.get("crowd_normalized", 0),
                 "competition": weights.get("competition", 0) * competition_value,
                 "accessibility": weights.get("accessibility", 0) * locality.get("accessibility_normalized", 0),
             }
-
-            pred_fair_rent, rent_arb_pct, arb_verdict = None, None, "UNAVAILABLE"
-            if hedonic_predictor and hedonic_predictor.is_available:
-                pred_fair_rent, rent_arb_pct, arb_verdict = hedonic_predictor.predict_fair_rent(locality)
+            # Align breakdown proportionally with displayed score so parts always sum to total fit %
+            bd_sum = sum(raw_breakdown.values())
+            if bd_sum > 0:
+                breakdown = {k: round((v / bd_sum) * score, 4) for k, v in raw_breakdown.items()}
+            else:
+                breakdown = {k: 0.0 for k in raw_breakdown}
 
             nearby.append(
                 {
+                    "_raw_locality": locality,
                     "id": locality_id,
                     "name": locality.get("name", "Unknown"),
                     "locality_name": locality.get("locality_name", ""),
@@ -331,15 +346,17 @@ class ScoringEngine:
                     "score_percent": round(score * 100, 1),
                     "breakdown": breakdown,
                     "distance_km": round(dist_km, 2),
-                    "ml_fair_rent": pred_fair_rent,
-                    "rent_arbitrage_pct": rent_arb_pct,
-                    "arbitrage_verdict": arb_verdict,
+                    "ml_fair_rent": None,
+                    "rent_arbitrage_pct": None,
+                    "arbitrage_verdict": "UNAVAILABLE",
                     "features": {
                         "poi_count": locality.get("poi_count", 0),
                         "transit_stops": locality.get("transit_stops", 0),
                         "bus_stops": locality.get("bus_stops", 0),
                         "metro_stops": locality.get("metro_stops", 0),
                         "rent": locality.get(rent_raw_field, "N/A"),
+                        "blended_rent": locality.get("rent"),
+                        "rent_label": rent_label,
                         "rent_source": locality.get("rent_source", "unknown"),
                         "rent_confidence": locality.get("rent_confidence", 0.0),
                         "shops": locality.get("shops", 0),
@@ -398,8 +415,19 @@ class ScoringEngine:
                 continue
             seen_names.add(key)
             unique_results.append(row)
+            if len(unique_results) >= limit:
+                break
 
-        return unique_results[:limit]
+        # Run hedonic ML inference only on the top ranked results instead of the full radius
+        for row in unique_results:
+            raw_loc = row.pop("_raw_locality", None)
+            if raw_loc and hedonic_predictor and hedonic_predictor.is_available:
+                pred_fair_rent, rent_arb_pct, arb_verdict = hedonic_predictor.predict_fair_rent(raw_loc)
+                row["ml_fair_rent"] = pred_fair_rent
+                row["rent_arbitrage_pct"] = rent_arb_pct
+                row["arbitrage_verdict"] = arb_verdict
+
+        return unique_results
 
     def get_criterion_stats(self) -> Dict:
         """Get min/max/avg for each criterion across all localities."""

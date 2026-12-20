@@ -3,30 +3,35 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contact - LOCUS</title>
+  <meta name="description" content="Contact the LOCUS developer regarding datasets, scoring weights, or coverage.">
+  <title>LOCUS — Contact</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script>
     (function () {
-      var savedTheme = localStorage.getItem('theme');
+      var savedTheme = null, savedGlass = null;
+      try {
+        savedTheme = localStorage.getItem('theme');
+        savedGlass = localStorage.getItem('liquidGlass');
+      } catch (e) {}
       var isDark = savedTheme !== 'light';
       document.documentElement.classList.toggle('dark-theme', isDark);
       document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
 
-      var savedGlass = localStorage.getItem('liquidGlass');
       var isGlass = savedGlass !== 'off';
       document.documentElement.classList.toggle('liquid-glass', isGlass);
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
-  <link rel="stylesheet" href="css/tokens.css?v=7.0">
-  <link rel="stylesheet" href="css/base.css?v=7.0">
-  <link rel="stylesheet" href="css/layout.css?v=7.0">
-  <link rel="stylesheet" href="css/components.css?v=7.0">
+  <link rel="stylesheet" href="css/tokens.css?v=8.0">
+  <link rel="stylesheet" href="css/base.css?v=8.0">
+  <link rel="stylesheet" href="css/layout.css?v=8.0">
+  <link rel="stylesheet" href="css/components.css?v=8.0">
   <style>
     .page-container {
+      width: 100%;
       max-width: 960px;
       margin: 0 auto;
       padding: 48px 24px 64px;
@@ -175,7 +180,7 @@
         <div class="info-item">
           <h3>Direct Email</h3>
           <p>
-            <a href="mailto:vikasoo474@gmail.com" style="color:var(--color-primary);font-weight:600;">
+            <a href="mailto:vikasoo474@gmail.com" class="inline-link">
               vikasoo474@gmail.com
             </a>
           </p>
@@ -184,7 +189,7 @@
         <div class="info-item">
           <h3>Professional Profile</h3>
           <p>
-            <a href="https://www.linkedin.com/in/vikas-chintada-4a262029b/" target="_blank" rel="noopener noreferrer" style="color:var(--color-primary);font-weight:600;">
+            <a href="https://www.linkedin.com/in/vikas-chintada-4a262029b/" target="_blank" rel="noopener noreferrer" class="inline-link">
               Connect on LinkedIn &rarr;
             </a>
           </p>
@@ -193,7 +198,7 @@
         <div class="info-item">
           <h3>Open Source Codebase</h3>
           <p>
-            <a href="https://github.com/Vikas17187/Locus_Copilot" target="_blank" rel="noopener noreferrer" style="color:var(--color-primary);font-weight:600;">
+            <a href="https://github.com/Vikas17187/Locus_Copilot" target="_blank" rel="noopener noreferrer" class="inline-link">
               GitHub Repository &rarr;
             </a>
           </p>
@@ -202,7 +207,7 @@
         <div class="info-item">
           <h3>Message Handling Policy</h3>
           <p>
-            Submissions are transmitted directly to the FastAPI server backend. If the service is temporarily unreachable, you will see a clear error prompt rather than an unconfirmed confirmation.
+            Submissions are transmitted directly to the FastAPI backend. If the service is temporarily unreachable, an error banner is shown instead of a false confirmation.
           </p>
         </div>
       </aside>
@@ -212,13 +217,13 @@
   <footer data-shell="footer"></footer>
   <nav data-shell="mobile" data-active="contact"></nav>
 
-  <script src="js/dom.js?v=7.0"></script>
-  <script src="js/displacement-utils.js?v=7.0"></script>
-  <script src="js/glass-element.js?v=7.0"></script>
-  <script src="js/theme.js?v=7.0"></script>
-  <script src="js/api.js?v=7.0"></script>
-  <script src="js/shell.js?v=7.0"></script>
-  <script src="js/auth.js?v=7.0"></script>
+  <script src="js/dom.js?v=8.0"></script>
+  <script src="js/displacement-utils.js?v=8.0"></script>
+  <script src="js/glass-element.js?v=8.0"></script>
+  <script src="js/theme.js?v=8.0"></script>
+  <script src="js/api.js?v=8.0"></script>
+  <script src="js/shell.js?v=8.0"></script>
+  <script src="js/auth.js?v=8.0"></script>
   <script>
     function showAlert(message, type) {
       const el = document.getElementById('statusAlert');

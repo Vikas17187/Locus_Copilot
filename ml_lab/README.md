@@ -1,62 +1,41 @@
-# Machine Learning Lab: Spatial Hedonic Rent Valuation & Arbitrage Regressor
+# ML Lab — Spatial Hedonic Rent Valuation
 
-This directory is an **independent, isolated machine learning module** built to test, train, and evaluate a supervised commercial valuation model for Greater Chennai commercial localities before any production integration.
+Training, benchmarking, and standalone inference utilities for the hedonic commercial rent regressor deployed inside LOCUS (`api/models/hedonic_rent_regressor.joblib`, loaded by `api/hedonic_model.py`).
 
----
+## Current Benchmark (`evaluation_report.json`)
 
-## 1. Objective
-Predict the **Intrinsic Fair Market Rent (₹/sq.ft)** of any commercial location given its spatial micro-features, and calculate the **Commercial Arbitrage Index**:
-$$\text{Arbitrage Index} = \left(\frac{\text{Predicted Fair Rent} - \text{Actual Rent}}{\text{Predicted Fair Rent}}\right) \times 100\%$$
+Trained on **916** high-confidence locality rows (`direct` + `nearby_interpolated`, confidence >= `0.35`) with 28 shared spatial, POI, retail, transit, and CBD-distance features (`api.hedonic_model.FEATURE_NAMES`):
 
-- **Positive Arbitrage (+15% to +35%):** Commercial Bargain / Alpha Opportunity (rich infrastructure at lower rent).
-- **Negative Arbitrage (-20% to -50%):** Overpriced / Rent Premium Bubble.
+| Algorithm | 5-Fold CV R² | CV MAE (₹/sqft) | CV MAPE |
+| :--- | :---: | :---: | :---: |
+| Baseline Ridge Regression | `0.8235` | `₹7.48` | `12.67%` |
+| Random Forest Regressor | `0.9036` | `₹4.86` | `7.23%` |
+| **Extra Trees Regressor** *(Selected Best)* | **`0.9091`** | **`₹4.72`** | **`7.01%`** |
+| HistGradientBoosting Regressor | `0.9013` | `₹4.72` | `7.02%` |
 
----
+### Holdout Test Metrics (20% split)
 
-## 2. Experimental Setup & Cross-Validation Results
+- **R² Score:** `0.9007` (`90.1%`)
+- **MAE:** `₹4.63 / sq.ft`
+- **RMSE:** `₹7.35 / sq.ft`
+- **MAPE:** `7.55%`
 
-### 5-Fold Cross-Validation on High-Confidence Training Set (N = 916 localities):
+### Top Feature Importances (Impurity)
 
-| Algorithm | Mean $R^2$ Score | Mean Absolute Error (MAE) | Mean Abs % Error (MAPE) |
-| :--- | :--- | :--- | :--- |
-| **Baseline Ridge Regression** | 0.8193 | ₹7.65 / sq.ft | 13.0% |
-| **Random Forest Regressor** | 0.9109 | ₹4.54 / sq.ft | 6.9% |
-| **Extra Trees Regressor** | 0.9109 | ₹4.51 / sq.ft | 6.7% |
-| **HistGradientBoosting Regressor** *(Selected Best)* | **0.9140 (91.4%)** | **₹4.16 / sq.ft** | **6.4%** |
+1. `dist_to_tnagar` — `22.72%`
+2. `dist_to_nungambakkam` — `11.11%`
+3. `transit_stops` — `9.77%`
+4. `dist_to_guindy_omr` — `9.64%`
+5. `bus_stops` — `9.17%`
 
-### Final Holdout Test Set (20% Unseen Localities):
-- **$R^2$ Score:** **0.8785 (87.8% variance explained)**
-- **Mean Absolute Error (MAE):** **₹4.58 / sq.ft**
-- **Root Mean Squared Error (RMSE):** **₹8.24 / sq.ft**
-- **MAPE:** **6.99%**
+> **Methodological note:** `86%` of the 916 training rows are `nearby_interpolated` around 128 direct rent anchors, and random `KFold` splits neighboring cells across train/test. Treat the `90.1%` R² score as an in-sample spatial interpolation benchmark rather than an out-of-region generalization guarantee.
 
----
+## Usage
 
-## 3. Top Driving Features (Permutation Importance)
-1. **Distance to T. Nagar (`dist_to_tnagar`):** 39.1%
-2. **Distance to Guindy & OMR Tech Gateway (`dist_to_guindy_omr`):** 25.2%
-3. **Longitude / East-Coast Proximity (`lon`):** 8.2%
-4. **Distance to Airport (`dist_to_airport`):** 4.4%
-5. **Transit Stops Frequency (`transit_stops`):** 3.0%
+```powershell
+# Retrain model directly to api/models/hedonic_rent_regressor.joblib and refresh evaluation_report.json
+.venv\Scripts\python ml_lab\train_hedonic_rent_model.py
 
----
-
-## 4. How to Test & Re-train
-
-### To re-run the training benchmark:
-```bash
-python ml_lab/train_hedonic_rent_model.py
+# Run sample inference demo
+.venv\Scripts\python ml_lab\predict_sample.py "T Nagar"
 ```
-
-### To test predictions on any locality:
-```bash
-python ml_lab/predict_sample.py "Adyar"
-python ml_lab/predict_sample.py "Velachery"
-python ml_lab/predict_sample.py "Tambaram"
-```
-
----
-
-## 5. Artifacts
-- **Model weights:** `ml_lab/models/hedonic_rent_regressor.joblib`
-- **Evaluation report:** `ml_lab/evaluation_report.json`

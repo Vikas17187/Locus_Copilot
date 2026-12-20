@@ -17,7 +17,6 @@ BUSINESS_TYPES = ["medical", "restaurant", "laptop", "mobile", "automobile", "st
 class DataProcessor:
     def __init__(self):
         self.pois_df = None
-        self.roads_df = None
         self.transit_df = None
         self.rent_df = None
         self.localities = {}
@@ -33,7 +32,8 @@ class DataProcessor:
             math.sin(dlat / 2) ** 2
             + math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(dlon / 2) ** 2
         )
-        return r * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+        a = max(0.0, min(1.0, a))
+        return r * 2 * math.atan2(math.sqrt(a), math.sqrt(max(0.0, 1.0 - a)))
 
     def _assign_cell_keys_vectorized(self, df, lat_col="lat", lon_col="lon"):
         """Assign H3 grid cell keys to point dataframe using fast list comprehension."""
@@ -82,9 +82,7 @@ class DataProcessor:
             print(f"  Error loading POIs: {e}")
             self.pois_df = pd.DataFrame()
 
-        # Roads are currently not consumed by ranking features.
-        # Skip loading this heavy file to reduce startup cost.
-        self.roads_df = pd.DataFrame()
+        # Skip roads dataset (not used in scoring pipeline)
         print("  Skipped roads dataset (not used in scoring pipeline)")
 
         # Load transit stops
@@ -95,14 +93,24 @@ class DataProcessor:
                 for feature in transit_geojson.get("features", []):
                     props = feature.get("properties", {})
                     geom = feature.get("geometry", {})
-                    coords = geom.get("coordinates", [None, None])
-                    if coords[0] is not None and coords[1] is not None:
+                    coords = geom.get("coordinates") or []
+                    if len(coords) >= 2 and coords[0] is not None and coords[1] is not None:
+                        railway_val = str(props.get("railway", "")).lower()
+                        is_disused = railway_val in ("disused", "abandoned") or "construction:railway" in props
+                        if is_disused:
+                            continue
+                        if str(props.get("subway", "")).lower() == "yes" or str(props.get("station", "")).lower() == "subway":
+                            t_type = "metro"
+                        elif railway_val or str(props.get("train", "")).lower() == "yes":
+                            t_type = "rail"
+                        else:
+                            t_type = "bus"
                         transit_list.append(
                             {
                                 "lon": float(coords[0]),
                                 "lat": float(coords[1]),
                                 "name": props.get("name", ""),
-                                "type": "metro" if "railway" in props else "bus",
+                                "type": t_type,
                             }
                         )
                 self.transit_df = pd.DataFrame(transit_list) if transit_list else pd.DataFrame()
@@ -124,7 +132,7 @@ class DataProcessor:
         import h3
         print("\nCreating H3 locality grid...")
 
-        min_lat, min_lon = 12.70, 79.96
+        min_lat, min_lon = 12.65, 79.94
         max_lat, max_lon = 13.30, 80.42
 
         try:
@@ -279,6 +287,19 @@ class DataProcessor:
             cell["transit_stops"] = int(len(chunk))
             cell["bus_stops"] = int((chunk["type"] == "bus").sum())
             cell["metro_stops"] = int((chunk["type"] == "metro").sum())
+            cell["rail_stops"] = int((chunk["type"] == "rail").sum())
+
+        # Include k=1 H3 neighbor ring catchment count so transit accessibility isn't binary
+        try:
+            import h3
+            grid_disk = getattr(h3, "grid_disk", getattr(h3, "k_ring", None))
+            if grid_disk:
+                raw_totals = {k: v["transit_stops"] for k, v in self.localities.items()}
+                for cell_key, cell in self.localities.items():
+                    neighbors = [n for n in grid_disk(cell_key, 1) if n != cell_key and n in raw_totals]
+                    cell["transit_nearby_k1"] = int(cell["transit_stops"] + sum(raw_totals[n] for n in neighbors))
+        except Exception:
+            pass
 
     def map_rent_to_localities(self):
         """Map rent data to localities with confidence-aware interpolation."""
@@ -307,6 +328,8 @@ class DataProcessor:
             print("  Rent data has no lat/lon columns; skipping rent mapping")
             return
 
+        direct_buckets = {}
+
         for _, rent_row in self.rent_df.iterrows():
             if pd.isna(rent_row.get("lat")) or pd.isna(rent_row.get("lon")):
                 continue
@@ -315,8 +338,10 @@ class DataProcessor:
 
             locality_name = str(rent_row.get("locality", "")).strip()
             avg_rent = float(rent_row["avg_rent"])
-            min_rent = float(rent_row.get("min_rent", avg_rent * 0.75))
-            max_rent = float(rent_row.get("max_rent", avg_rent * 1.25))
+            raw_min = rent_row.get("min_rent")
+            raw_max = rent_row.get("max_rent")
+            min_rent = float(raw_min) if pd.notna(raw_min) else avg_rent * 0.75
+            max_rent = float(raw_max) if pd.notna(raw_max) else avg_rent * 1.25
             target_lat = float(rent_row["lat"])
             target_lon = float(rent_row["lon"])
 
@@ -324,17 +349,37 @@ class DataProcessor:
             if direct_key not in self.localities:
                 continue
 
+            # Aggregate H3 cell collisions rather than silently overwriting earlier localities
+            bucket = direct_buckets.setdefault(direct_key, [])
+            bucket.append({
+                "name": locality_name,
+                "avg_rent": avg_rent,
+                "min_rent": min_rent,
+                "max_rent": max_rent,
+                "lat": target_lat,
+                "lon": target_lon,
+            })
+
+        for direct_key, items in direct_buckets.items():
             direct_cell = self.localities[direct_key]
-            direct_cell["rent"] = avg_rent
-            direct_cell["rent_min"] = min_rent
-            direct_cell["rent_max"] = max_rent
+            direct_cell["rent"] = round(float(np.mean([i["avg_rent"] for i in items])), 2)
+            direct_cell["rent_min"] = round(float(np.min([i["min_rent"] for i in items])), 2)
+            direct_cell["rent_max"] = round(float(np.max([i["max_rent"] for i in items])), 2)
             direct_cell["rent_confidence"] = 1.0
             direct_cell["rent_source"] = "direct"
-            direct_cell["locality_name"] = locality_name
-            direct_cell["name"] = locality_name or direct_cell.get("name", "Unknown")
-            direct_cell["actual_lat"] = round(target_lat, 4)
-            direct_cell["actual_lon"] = round(target_lon, 4)
-            mapped_count += 1
+            names = [i["name"] for i in items if i["name"]]
+            combined_name = " / ".join(dict.fromkeys(names))
+            direct_cell["locality_name"] = combined_name
+            direct_cell["name"] = combined_name or direct_cell.get("name", "Unknown")
+            direct_cell["actual_lat"] = round(float(np.mean([i["lat"] for i in items])), 4)
+            direct_cell["actual_lon"] = round(float(np.mean([i["lon"] for i in items])), 4)
+            mapped_count += len(items)
+
+            avg_rent = direct_cell["rent"]
+            min_rent = direct_cell["rent_min"]
+            max_rent = direct_cell["rent_max"]
+            target_lat = direct_cell["actual_lat"]
+            target_lon = direct_cell["actual_lon"]
 
             for cell in self.localities.values():
                 if cell.get("rent_source") == "direct":
@@ -399,11 +444,12 @@ class DataProcessor:
         for cell in self.localities.values():
             transit_count = cell.get("transit_stops", 0)
             if transit_count > 0 and cell.get("rent") is not None:
-                # Up to 25% premium based on bus/metro stops availability inside the zone
                 multiplier = 1.0 + 0.05 * min(transit_count, 5)
                 cell["rent"] = round(cell["rent"] * multiplier, 2)
-                # Boost confidence slightly since transit stops confirm high accessibility / economy
-                cell["rent_confidence"] = min(1.0, round(cell["rent_confidence"] + 0.05, 3))
+                if cell.get("rent_min") is not None:
+                    cell["rent_min"] = round(cell["rent_min"] * multiplier, 2)
+                if cell.get("rent_max") is not None:
+                    cell["rent_max"] = round(cell["rent_max"] * multiplier, 2)
                 boosted_count += 1
         print(f"  Applied transit premium boosts to {boosted_count} cells")
 
@@ -429,12 +475,12 @@ class DataProcessor:
             best_dist = float("inf")
             best_name = ""
             for nlat, nlon, nname in named_cells:
-                dist = ((cell["lat"] - nlat) ** 2 + (cell["lon"] - nlon) ** 2) ** 0.5
+                dist = self._haversine(cell["lat"], cell["lon"], nlat, nlon)
                 if dist < best_dist:
                     best_dist = dist
                     best_name = nname
 
-            if best_name and best_dist < 0.05:
+            if best_name and best_dist < 5.5:
                 cell["locality_name"] = f"Near {best_name}"
                 cell["name"] = f"Near {best_name}"
                 unnamed_count += 1

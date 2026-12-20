@@ -2,20 +2,26 @@
 Database initialization and management for Locus Copilot
 """
 
-import sqlite3
-import hashlib
-import os
 import base64
-import bcrypt
+import hashlib
+import hmac
+import json
 import logging
-from pathlib import Path
+import os
+import secrets
+import sqlite3
 from datetime import datetime
+from pathlib import Path
+
+import bcrypt
 
 try:
     import psycopg2
     PSYCOPG2_AVAILABLE = True
+    INTEGRITY_ERRORS = (sqlite3.IntegrityError, psycopg2.IntegrityError)
 except ImportError:
     PSYCOPG2_AVAILABLE = False
+    INTEGRITY_ERRORS = (sqlite3.IntegrityError,)
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +38,7 @@ else:
     DB_PATH = Path(__file__).parent / "locus_copilot.db"
 
 MIN_PASSWORD_LENGTH = 6
-MAX_PASSWORD_LENGTH = 16
+MAX_PASSWORD_LENGTH = 72
 MAX_BCRYPT_PASSWORD_BYTES = 72
 
 
@@ -77,12 +83,12 @@ def translate_query(query: str) -> str:
     # 2. Convert SQLite AUTOINCREMENT to Postgres SERIAL
     query = query.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "SERIAL PRIMARY KEY")
     
-    # 3. Convert COLLATE NOCASE (sqlite specific)
-    query = query.replace("COLLATE NOCASE", "")
-    
-    # 4. Remove SQLite unique index email collation
+    # 3. Remove SQLite unique index email collation before stripping generic COLLATE NOCASE
     query = query.replace("users(email COLLATE NOCASE)", "users(email)")
-    
+
+    # 4. Convert remaining COLLATE NOCASE (SQLite-specific)
+    query = query.replace("COLLATE NOCASE", "")
+
     return query
 
 
@@ -166,7 +172,8 @@ def get_db_connection():
     """Get database connection (PostgreSQL if URL is set, else SQLite)"""
     db_url = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL") or os.getenv("STORAGE_URL") or os.getenv("NEON_URL")
     if db_url:
-        import psycopg2
+        if not PSYCOPG2_AVAILABLE:
+            raise RuntimeError("DATABASE_URL is configured but psycopg2 is not installed.")
         conn = psycopg2.connect(db_url)
         return DatabaseConnection(conn, is_postgres=True)
     else:
@@ -198,7 +205,10 @@ def verify_pbkdf2_sha256(password: str, hashed: str) -> bool:
         salt = base64.b64decode(salt_str.replace('.', '+') + '=' * ((4 - len(salt_str) % 4) % 4))
         checksum = base64.b64decode(checksum_str.replace('.', '+') + '=' * ((4 - len(checksum_str) % 4) % 4))
         
-        return hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt, rounds, dklen=32) == checksum
+        return hmac.compare_digest(
+            hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, rounds, dklen=32),
+            checksum,
+        )
     except Exception:
         return False
 
@@ -298,13 +308,23 @@ def init_database():
     
     conn.commit()
 
-    # Canonical uniqueness guard for case-insensitive email handling.
-    try:
-        cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_nocase ON users(email COLLATE NOCASE)")
-        conn.commit()
-    except (sqlite3.IntegrityError, psycopg2.IntegrityError if PSYCOPG2_AVAILABLE else tuple()):
-        # Existing legacy duplicates may block index creation; app-level checks still enforce canonical uniqueness.
-        pass
+    # Indexes for query performance & canonical uniqueness
+    index_sqls = [
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_nocase ON users(email COLLATE NOCASE)",
+        "CREATE INDEX IF NOT EXISTS idx_searches_user_id ON searches(user_id)",
+        "CREATE INDEX IF NOT EXISTS idx_favorites_user_id ON favorites(user_id)",
+        "CREATE INDEX IF NOT EXISTS idx_preferences_user_id ON saved_preferences(user_id)",
+        "CREATE INDEX IF NOT EXISTS idx_localities_lat_lon ON localities(lat, lon)",
+        "CREATE INDEX IF NOT EXISTS idx_contact_created_at ON contact_messages(created_at)",
+    ]
+    for idx_sql in index_sqls:
+        try:
+            cursor.execute(idx_sql)
+            conn.commit()
+        except INTEGRITY_ERRORS:
+            conn.rollback() if hasattr(conn, "rollback") else None
+        except Exception as e:
+            logger.warning("Index creation notice (%s): %s", idx_sql, e)
     
     # Auto-seed localities table if empty
     try:
@@ -320,40 +340,61 @@ def init_database():
                 records = [
                     (k, v.get("name", k), v.get("lat"), v.get("lon"), json.dumps(v))
                     for k, v in loc_data.get("localities", {}).items()
-                    if v.get("lat") and v.get("lon")
+                    if v.get("lat") is not None and v.get("lon") is not None
                 ]
                 cursor.executemany("INSERT INTO localities (id, name, lat, lon, data) VALUES (?, ?, ?, ?, ?)", records)
                 conn.commit()
-                print(f"Auto-seeded {len(records)} localities into database")
+                logger.info("Auto-seeded %d localities into database", len(records))
     except Exception as e:
         logger.warning(f"Locality auto-seed notice: {e}")
 
-    # Create default demo user (non-admin, safe demo account)
-    demo_email = normalize_email("demo@locuscopilot.com")
-    cursor.execute("SELECT * FROM users WHERE lower(trim(email)) = ?", (demo_email,))
-    if not cursor.fetchone():
-        demo_password_hash = hash_password("demo123")
-        cursor.execute("""
-            INSERT INTO users (email, password, full_name, is_admin, is_active)
-            VALUES (?, ?, ?, ?, ?)
-        """, (demo_email, demo_password_hash, "Demo User", 0, 1))
-        conn.commit()
+    # Seed demo account only in non-production or when explicitly enabled
+    is_prod = bool(os.getenv("VERCEL") or os.getenv("ENV", "").lower() == "production")
+    enable_demo = os.getenv("LOCUS_ENABLE_DEMO_USER", "").strip() == "1"
+    if enable_demo or not is_prod:
+        demo_email = normalize_email("demo@locuscopilot.com")
+        cursor.execute("SELECT id FROM users WHERE lower(trim(email)) = ?", (demo_email,))
+        if not cursor.fetchone():
+            demo_pw = os.getenv("LOCUS_DEMO_PASSWORD", "").strip() or (
+                "demo123" if not is_prod else secrets.token_urlsafe(16)
+            )
+            cursor.execute(
+                """
+                INSERT INTO users (email, password, full_name, is_admin, is_active)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (demo_email, hash_password(demo_pw), "Demo User", 0, 1),
+            )
+            conn.commit()
 
-    # Create admin user if not exists
+    # Create admin user only if not already present; never use a hardcoded weak default in production
     admin_email = normalize_email(os.getenv("LOCUS_ADMIN_EMAIL", "admin@locuscopilot.com"))
-    admin_password = os.getenv("LOCUS_ADMIN_PASSWORD", "LocusAdmin2026!Secure")
-    cursor.execute("SELECT * FROM users WHERE lower(trim(email)) = ?", (admin_email,))
-    if not cursor.fetchone():
-        admin_password_hash = hash_password(admin_password)
-        cursor.execute("""
-            INSERT INTO users (email, password, full_name, is_admin, is_active)
-            VALUES (?, ?, ?, ?, ?)
-        """, (admin_email, admin_password_hash, "System Administrator", 1, 1))
-        conn.commit()
-    print(f"Default admin created for {admin_email}")
-    
+    admin_password = os.getenv("LOCUS_ADMIN_PASSWORD", "").strip()
+    if admin_email:
+        cursor.execute("SELECT id FROM users WHERE lower(trim(email)) = ?", (admin_email,))
+        if not cursor.fetchone():
+            if not admin_password:
+                if os.getenv("LOCUS_STRICT_ENV", "").strip() == "1":
+                    conn.close()
+                    raise RuntimeError("LOCUS_ADMIN_PASSWORD must be set when LOCUS_STRICT_ENV=1.")
+                admin_password = secrets.token_urlsafe(24)
+                logger.critical(
+                    "LOCUS_ADMIN_PASSWORD is unset; created admin %s with a random unprinted password. "
+                    "Set LOCUS_ADMIN_PASSWORD in environment variables.",
+                    admin_email,
+                )
+            cursor.execute(
+                """
+                INSERT INTO users (email, password, full_name, is_admin, is_active)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (admin_email, hash_password(admin_password), "System Administrator", 1, 1),
+            )
+            conn.commit()
+            logger.info("Default admin created for %s", admin_email)
+
     conn.close()
-    print("Database initialized")
+    logger.info("Database initialized")
 
 def get_all_localities_from_db() -> dict:
     """Fetch all localities from database for ML training or caching."""
@@ -372,54 +413,74 @@ def get_all_localities_from_db() -> dict:
 # User functions
 def create_user(email: str, password: str, full_name: str = "") -> dict:
     """Create a new user"""
+    conn = None
     try:
-        conn = get_db_connection()
-        cursor = conn.cursor()
-
         email = normalize_email(email)
         full_name = (full_name or "").strip()
 
         if not email:
-            conn.close()
             return {"success": False, "message": "Email is required"}
 
-        if not password_length_is_valid(password):
-            conn.close()
+        if not password_length_is_valid(password) or password_exceeds_bcrypt_limit(password):
             return {
                 "success": False,
-                "message": f"Password must be {MIN_PASSWORD_LENGTH} to {MAX_PASSWORD_LENGTH} characters.",
+                "message": f"Password must be {MIN_PASSWORD_LENGTH} to {MAX_PASSWORD_LENGTH} characters (max 72 UTF-8 bytes).",
             }
+
+        conn = get_db_connection()
+        cursor = conn.cursor()
 
         cursor.execute("SELECT id FROM users WHERE lower(trim(email)) = ?", (email,))
         if cursor.fetchone():
-            conn.close()
             return {"success": False, "message": "Email already registered"}
-        
+
         password_hash = hash_password(password)
-        cursor.execute("""
+        cursor.execute(
+            """
             INSERT INTO users (email, password, full_name)
             VALUES (?, ?, ?)
             RETURNING id
-        """, (email, password_hash, full_name))
-        
+            """,
+            (email, password_hash, full_name),
+        )
+
         row = cursor.fetchone()
-        user_id = row['id'] if row else None
+        user_id = row["id"] if row else None
         conn.commit()
-        conn.close()
-        
+
         return {"success": True, "user_id": user_id, "message": "User created successfully"}
-    except (sqlite3.IntegrityError, psycopg2.IntegrityError if PSYCOPG2_AVAILABLE else tuple()):
+    except INTEGRITY_ERRORS:
         return {"success": False, "message": "Email already registered"}
     except Exception as e:
         message = str(e)
         if "72 bytes" in message:
             return {
                 "success": False,
-                "message": f"Password must be {MIN_PASSWORD_LENGTH} to {MAX_PASSWORD_LENGTH} characters.",
+                "message": f"Password must be {MIN_PASSWORD_LENGTH} to {MAX_PASSWORD_LENGTH} characters (max 72 UTF-8 bytes).",
             }
         if any(term in message.lower() for term in ["unique constraint", "duplicate key", "already exists", "already registered"]):
             return {"success": False, "message": "Email already registered"}
+        logger.warning("User registration error: %s", e)
         return {"success": False, "message": "Registration failed. Please try again."}
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
+
+def get_user_by_id(user_id: int) -> dict:
+    """Get user record by integer ID (for active/admin JWT re-verification)."""
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT id, email, full_name, is_admin, is_active, created_at, last_login FROM users WHERE id = ?", (user_id,))
+        user = cursor.fetchone()
+        return dict(user) if user else None
+    finally:
+        conn.close()
+
 
 def get_user_by_email(email: str) -> dict:
     """Get user by email"""
@@ -428,24 +489,27 @@ def get_user_by_email(email: str) -> dict:
         return None
 
     conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute("SELECT * FROM users WHERE lower(trim(email)) = ?", (canonical_email,))
-    user = cursor.fetchone()
-    conn.close()
-    
-    if user:
-        return dict(user)
-    return None
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM users WHERE lower(trim(email)) = ?", (canonical_email,))
+        user = cursor.fetchone()
+        return dict(user) if user else None
+    finally:
+        conn.close()
+
 
 def verify_password(email: str, password: str) -> bool:
-    """Verify user password"""
+    """Verify user password with constant-time comparisons and auto-upgrade legacy hashes."""
+    if not password:
+        return False
     user = get_user_by_email(email)
     if not user:
         return False
 
-    stored = user.get("password", "")
+    stored = user.get("password") or ""
+    if not stored:
+        return False
 
-    # Preferred path: bcrypt hash (starts with $2a$ or $2b$)
     if stored.startswith("$2"):
         if password_exceeds_bcrypt_limit(password):
             return False
@@ -454,47 +518,53 @@ def verify_password(email: str, password: str) -> bool:
         except Exception:
             return False
 
-    # Check for legacy passlib pbkdf2_sha256 hash
     if stored.startswith("$pbkdf2-sha256$"):
         if verify_pbkdf2_sha256(password, stored):
-            # Auto-upgrade to bcrypt
-            try:
-                conn = get_db_connection()
-                cursor = conn.cursor()
-                cursor.execute("UPDATE users SET password = ? WHERE id = ?", (hash_password(password), user["id"]))
-                conn.commit()
-                conn.close()
-            except Exception:
-                pass
+            _upgrade_password_hash(user["id"], password)
             return True
         return False
 
-    # Backward compatibility: legacy SHA256, then auto-upgrade to current hash
-    legacy_match = stored == _legacy_sha256_hash(password)
+    # Backward compatibility: legacy unsalted SHA256 (constant-time compare + immediate bcrypt upgrade)
+    legacy_match = hmac.compare_digest(stored, _legacy_sha256_hash(password))
     if legacy_match:
-        try:
-            conn = get_db_connection()
-            cursor = conn.cursor()
-            cursor.execute("UPDATE users SET password = ? WHERE id = ?", (hash_password(password), user["id"]))
-            conn.commit()
-            conn.close()
-        except Exception:
-            pass
-
+        _upgrade_password_hash(user["id"], password)
     return legacy_match
+
+
+def _upgrade_password_hash(user_id: int, password: str) -> None:
+    conn = None
+    try:
+        if password_exceeds_bcrypt_limit(password):
+            return
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute("UPDATE users SET password = ? WHERE id = ?", (hash_password(password), user_id))
+        conn.commit()
+    except Exception:
+        pass
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
 
 def update_last_login(user_id: int):
     """Update last login timestamp"""
     conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute("UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE id = ?", (user_id,))
-    conn.commit()
-    conn.close()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE id = ?", (user_id,))
+        conn.commit()
+    finally:
+        conn.close()
 
 # Search history functions
 def save_search(user_id: int, locality_name: str, lat: float, lon: float, 
-                radius: float, business_type: str, weights: dict, result_count: int):
-    """Save search to history (dual-written to SQLite and Google Cloud Firestore)"""
+                radius: float, business_type: str, weights: dict, result_count: int) -> bool:
+    """Save search to history (dual-written to SQLite/Postgres and Firestore)."""
+    remote_ok = False
+    local_ok = False
     try:
         from .firestore_db import firestore_save_search
     except ImportError:
@@ -502,30 +572,33 @@ def save_search(user_id: int, locality_name: str, lat: float, lon: float,
             from firestore_db import firestore_save_search
         except ImportError:
             firestore_save_search = None
-            
+
     if firestore_save_search:
         try:
-            firestore_save_search(user_id, locality_name, lat, lon, radius, business_type, weights, result_count)
-        except Exception:
-            pass
+            remote_ok = bool(firestore_save_search(user_id, locality_name, lat, lon, radius, business_type, weights, result_count))
+        except Exception as e:
+            logger.warning("Firestore save_search notice: %s", e)
 
+    conn = None
     try:
         conn = get_db_connection()
         cursor = conn.cursor()
-        
-        import json
-        weights_json = json.dumps(weights)
-        
-        cursor.execute("""
+        cursor.execute(
+            """
             INSERT INTO searches 
             (user_id, locality_name, latitude, longitude, search_radius, business_type, weights, result_count)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        """, (user_id, locality_name, lat, lon, radius, business_type, weights_json, result_count))
-        
+            """,
+            (user_id, locality_name, lat, lon, radius, business_type, json.dumps(weights), result_count),
+        )
         conn.commit()
-        conn.close()
+        local_ok = True
     except Exception as e:
-        logger.warning(f"Local DB save_search notice: {e}")
+        logger.warning("Local DB save_search notice: %s", e)
+    finally:
+        if conn is not None:
+            conn.close()
+    return local_ok or remote_ok
 
 def get_user_searches(user_id: int, limit: int = 50) -> list:
     """Get user search history"""
@@ -565,8 +638,10 @@ def get_user_searches(user_id: int, limit: int = 50) -> list:
 
 # Saved preferences functions
 def save_preference(user_id: int, preference_name: str, weights: dict, 
-                   business_type: str = None, search_radius: float = 5.0, description: str = ""):
-    """Save a search preference (dual-written to SQLite and Google Cloud Firestore)"""
+                   business_type: str = None, search_radius: float = 5.0, description: str = "") -> bool:
+    """Save a search preference (dual-written to SQLite/Postgres and Firestore)."""
+    remote_ok = False
+    local_ok = False
     try:
         from .firestore_db import firestore_save_preference
     except ImportError:
@@ -574,30 +649,33 @@ def save_preference(user_id: int, preference_name: str, weights: dict,
             from firestore_db import firestore_save_preference
         except ImportError:
             firestore_save_preference = None
-            
+
     if firestore_save_preference:
         try:
-            firestore_save_preference(user_id, preference_name, weights, business_type, search_radius, description)
+            remote_ok = bool(firestore_save_preference(user_id, preference_name, weights, business_type, search_radius, description))
         except Exception as e:
-            logger.warning(f"Firestore save_preference notice: {e}")
+            logger.warning("Firestore save_preference notice: %s", e)
 
+    conn = None
     try:
         conn = get_db_connection()
         cursor = conn.cursor()
-        
-        import json
-        weights_json = json.dumps(weights)
-        
-        cursor.execute("""
+        cursor.execute(
+            """
             INSERT INTO saved_preferences 
             (user_id, preference_name, weights, business_type, search_radius, description)
             VALUES (?, ?, ?, ?, ?, ?)
-        """, (user_id, preference_name, weights_json, business_type, search_radius, description))
-        
+            """,
+            (user_id, preference_name, json.dumps(weights), business_type, search_radius, description),
+        )
         conn.commit()
-        conn.close()
+        local_ok = True
     except Exception as e:
-        logger.warning(f"Local DB save_preference notice: {e}")
+        logger.warning("Local DB save_preference notice: %s", e)
+    finally:
+        if conn is not None:
+            conn.close()
+    return local_ok or remote_ok
 
 def get_user_preferences(user_id: int) -> list:
     """Get user saved preferences"""
@@ -636,8 +714,10 @@ def get_user_preferences(user_id: int) -> list:
 
 # Favorites functions
 def add_favorite(user_id: int, location_id: str, location_name: str, 
-                lat: float, lon: float, notes: str = ""):
-    """Add location to favorites (saved to Firestore cloud and local DB)"""
+                lat: float, lon: float, notes: str = "") -> bool:
+    """Add location to favorites (dual-written to Firestore and local DB)."""
+    remote_ok = False
+    local_ok = False
     try:
         from .firestore_db import firestore_add_favorite
     except ImportError:
@@ -645,26 +725,32 @@ def add_favorite(user_id: int, location_id: str, location_name: str,
             from firestore_db import firestore_add_favorite
         except ImportError:
             firestore_add_favorite = None
-            
+
     if firestore_add_favorite:
         try:
-            firestore_add_favorite(user_id, location_id, location_name, lat, lon, notes)
-        except Exception:
-            pass
+            remote_ok = bool(firestore_add_favorite(user_id, location_id, location_name, lat, lon, notes))
+        except Exception as e:
+            logger.warning("Firestore add_favorite notice: %s", e)
 
+    conn = None
     try:
         conn = get_db_connection()
         cursor = conn.cursor()
-        
-        cursor.execute("""
+        cursor.execute(
+            """
             INSERT INTO favorites (user_id, location_id, location_name, latitude, longitude, notes)
             VALUES (?, ?, ?, ?, ?, ?)
-        """, (user_id, location_id, location_name, lat, lon, notes))
-        
+            """,
+            (user_id, location_id, location_name, lat, lon, notes),
+        )
         conn.commit()
-        conn.close()
+        local_ok = True
     except Exception as e:
-        logger.warning(f"Local DB add_favorite notice: {e}")
+        logger.warning("Local DB add_favorite notice: %s", e)
+    finally:
+        if conn is not None:
+            conn.close()
+    return local_ok or remote_ok
 
 def get_user_favorites(user_id: int) -> list:
     """Get user favorite locations"""
@@ -693,9 +779,10 @@ def get_user_favorites(user_id: int) -> list:
                 
     return favorites
 
-def remove_favorite(favorite_id, user_id: int = None):
-    """Remove favorite location, verifying ownership and dual-syncing to Firestore."""
-    # Dual-sync removal to Firestore
+def remove_favorite(favorite_id, user_id: int = None) -> bool:
+    """Remove favorite location, verifying ownership in both local DB and Firestore."""
+    remote_ok = False
+    local_ok = False
     try:
         from .firestore_db import firestore_remove_favorite
     except ImportError:
@@ -703,17 +790,17 @@ def remove_favorite(favorite_id, user_id: int = None):
             from firestore_db import firestore_remove_favorite
         except ImportError:
             firestore_remove_favorite = None
-            
-    if firestore_remove_favorite:
-        try:
-            firestore_remove_favorite(str(favorite_id))
-        except Exception as e:
-            logger.warning(f"Firestore remove_favorite notice: {e}")
 
+    if firestore_remove_favorite and user_id is not None:
+        try:
+            remote_ok = bool(firestore_remove_favorite(str(favorite_id), user_id=user_id))
+        except Exception as e:
+            logger.warning("Firestore remove_favorite notice: %s", e)
+
+    conn = None
     try:
         conn = get_db_connection()
         cursor = conn.cursor()
-        # If favorite_id is numeric, delete by id; if string, delete by location_id or id
         try:
             numeric_id = int(favorite_id)
             if user_id is not None:
@@ -721,15 +808,18 @@ def remove_favorite(favorite_id, user_id: int = None):
             else:
                 cursor.execute("DELETE FROM favorites WHERE id = ?", (numeric_id,))
         except (ValueError, TypeError):
-            # String Firestore document ID
             if user_id is not None:
                 cursor.execute("DELETE FROM favorites WHERE location_id = ? AND user_id = ?", (str(favorite_id), user_id))
             else:
                 cursor.execute("DELETE FROM favorites WHERE location_id = ?", (str(favorite_id),))
+        local_ok = getattr(cursor.cursor, "rowcount", 0) > 0
         conn.commit()
-        conn.close()
     except Exception as e:
-        logger.warning(f"Local DB remove_favorite notice: {e}")
+        logger.warning("Local DB remove_favorite notice: %s", e)
+    finally:
+        if conn is not None:
+            conn.close()
+    return local_ok or remote_ok
 
 # Admin functions
 def get_all_users() -> list:
@@ -780,21 +870,30 @@ def get_user_stats() -> dict:
         "active_today": active_today
     }
 
-def deactivate_user(user_id: int):
-    """Deactivate user account"""
+def deactivate_user(user_id: int) -> bool:
+    """Deactivate user account; returns True if a matching user row was updated."""
     conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute("UPDATE users SET is_active = 0 WHERE id = ?", (user_id,))
-    conn.commit()
-    conn.close()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("UPDATE users SET is_active = 0 WHERE id = ?", (user_id,))
+        updated = getattr(cursor.cursor, "rowcount", 0) > 0
+        conn.commit()
+        return updated
+    finally:
+        conn.close()
 
-def activate_user(user_id: int):
-    """Reactivate user account"""
+
+def activate_user(user_id: int) -> bool:
+    """Reactivate user account; returns True if a matching user row was updated."""
     conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute("UPDATE users SET is_active = 1 WHERE id = ?", (user_id,))
-    conn.commit()
-    conn.close()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("UPDATE users SET is_active = 1 WHERE id = ?", (user_id,))
+        updated = getattr(cursor.cursor, "rowcount", 0) > 0
+        conn.commit()
+        return updated
+    finally:
+        conn.close()
 
 # ==================== CONTACT MESSAGES ====================
 

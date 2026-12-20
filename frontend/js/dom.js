@@ -1,16 +1,11 @@
 /**
  * LOCUS — DOM Utilities & Security
- * HTML Escaping | Accessible Modal Dialogs | Quiet Toast Notifications
+ * HTML Escaping | Accessible Stacked Modals with Scroll Lock | Toast Notifications
  */
 
 (function (window) {
   'use strict';
 
-  /**
-   * Escape unsafe HTML strings to permanently prevent XSS vulnerabilities.
-   * @param {*} str - Raw string or value
-   * @returns {string} - Escaped string safe for innerHTML interpolation
-   */
   function escapeHtml(str) {
     if (str === null || str === undefined) return '';
     return String(str)
@@ -21,35 +16,53 @@
       .replace(/'/g, '&#39;');
   }
 
-  /**
-   * Accessible Modal Management with Focus Trap & Escape Key Listener
-   */
-  let lastActiveElement = null;
+  const modalStack = [];
+  const focusStack = [];
+
+  function onBackdropClick(e) {
+    if (e.target === e.currentTarget && e.currentTarget.classList.contains('open')) {
+      closeModal(e.currentTarget.id);
+    }
+  }
 
   function openModal(modalId) {
     const backdrop = document.getElementById(modalId);
     if (!backdrop) return;
 
-    lastActiveElement = document.activeElement;
+    if (!modalStack.includes(modalId)) {
+      focusStack.push(document.activeElement);
+      modalStack.push(modalId);
+    }
+
     backdrop.classList.add('open');
     backdrop.setAttribute('aria-hidden', 'false');
+    backdrop.removeEventListener('click', onBackdropClick);
+    backdrop.addEventListener('click', onBackdropClick);
+    document.body.classList.add('modal-open');
 
     const dialog = backdrop.querySelector('.modal-dialog') || backdrop;
     dialog.setAttribute('role', 'dialog');
     dialog.setAttribute('aria-modal', 'true');
+    if (dialog !== backdrop) {
+      backdrop.removeAttribute('role');
+      backdrop.removeAttribute('aria-modal');
+    }
 
     if (window.LocusGlass && typeof window.LocusGlass.recompute === 'function') {
       requestAnimationFrame(() => window.LocusGlass.recompute());
     }
 
-    // Focus first focusable element inside modal
     const focusable = dialog.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
     if (focusable.length > 0) {
       setTimeout(() => focusable[0].focus(), 50);
+    } else {
+      dialog.setAttribute('tabindex', '-1');
+      dialog.focus();
     }
 
-    // Add keydown listener for Escape and Tab trap
-    document.addEventListener('keydown', handleModalKeyDown);
+    if (modalStack.length === 1) {
+      document.addEventListener('keydown', handleModalKeyDown);
+    }
   }
 
   function closeModal(modalId) {
@@ -58,15 +71,28 @@
 
     backdrop.classList.remove('open');
     backdrop.setAttribute('aria-hidden', 'true');
-    document.removeEventListener('keydown', handleModalKeyDown);
+    backdrop.removeEventListener('click', onBackdropClick);
 
-    if (lastActiveElement && typeof lastActiveElement.focus === 'function') {
-      lastActiveElement.focus();
+    const idx = modalStack.lastIndexOf(modalId);
+    let lastActive = null;
+    if (idx !== -1) {
+      modalStack.splice(idx, 1);
+      lastActive = focusStack.splice(idx, 1)[0] || null;
+    }
+
+    if (modalStack.length === 0) {
+      document.removeEventListener('keydown', handleModalKeyDown);
+      document.body.classList.remove('modal-open');
+    }
+
+    if (lastActive && typeof lastActive.focus === 'function') {
+      lastActive.focus();
     }
   }
 
   function handleModalKeyDown(e) {
-    const openBackdrop = document.querySelector('.modal-backdrop.open');
+    if (modalStack.length === 0) return;
+    const openBackdrop = document.getElementById(modalStack[modalStack.length - 1]);
     if (!openBackdrop) return;
 
     if (e.key === 'Escape') {
@@ -93,9 +119,6 @@
     }
   }
 
-  /**
-   * Non-blocking toast notification replacing native alert() popups.
-   */
   function showToast(message, type) {
     let region = document.getElementById('locusToastRegion');
     if (!region) {
@@ -106,8 +129,15 @@
       document.body.appendChild(region);
     }
 
+    // Cap simultaneous stacked toasts
+    while (region.children.length >= 3) {
+      region.firstElementChild.remove();
+    }
+
     const toast = document.createElement('div');
     toast.className = 'locus-toast' + (type === 'error' ? ' is-error' : type === 'success' ? ' is-success' : '');
+    toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    toast.setAttribute('aria-atomic', 'true');
     toast.textContent = String(message || '');
     region.appendChild(toast);
 
@@ -119,7 +149,6 @@
     }, 3200);
   }
 
-  // Export to global scope
   window.DOM = {
     escapeHtml: escapeHtml,
     openModal: openModal,
@@ -127,7 +156,5 @@
     showToast: showToast
   };
 
-  // Global shortcut for rapid templating
   window.escapeHtml = escapeHtml;
-
 })(window);

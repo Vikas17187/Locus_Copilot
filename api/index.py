@@ -9,17 +9,42 @@ Endpoints:
 - GET /health - Health check
 """
 
-from fastapi import FastAPI, HTTPException, Depends, Header
+from fastapi import FastAPI, HTTPException, Depends, Header, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from typing import Dict, List, Optional, Any
+import logging
+import math
 import os
+import re
+import threading
+import time
+from collections import defaultdict, deque
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+_RATE_LOCK = threading.Lock()
+_RATE_BUCKETS: Dict[str, deque] = defaultdict(deque)
+
+
+def _check_rate_limit(request: Request, bucket: str, max_calls: int, window_s: int = 60) -> None:
+    client_ip = (request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+                 or (request.client.host if request.client else "unknown"))
+    key = f"{bucket}:{client_ip}"
+    now = time.monotonic()
+    with _RATE_LOCK:
+        dq = _RATE_BUCKETS[key]
+        while dq and (now - dq[0]) > window_s:
+            dq.popleft()
+        if len(dq) >= max_calls:
+            raise HTTPException(status_code=429, detail="Too many requests. Please wait and try again.")
+        dq.append(now)
 
 try:
     from .scoring_engine import ScoringEngine, load_localities
     from .database import (
-        init_database, create_user, get_user_by_email, verify_password,
+        init_database, create_user, get_user_by_email, get_user_by_id, verify_password,
         save_search, get_user_searches, save_preference, get_user_preferences,
         add_favorite, get_user_favorites, remove_favorite, get_all_users,
         get_user_stats, deactivate_user, activate_user, update_last_login,
@@ -33,7 +58,7 @@ try:
 except ImportError:
     from scoring_engine import ScoringEngine, load_localities
     from database import (
-        init_database, create_user, get_user_by_email, verify_password,
+        init_database, create_user, get_user_by_email, get_user_by_id, verify_password,
         save_search, get_user_searches, save_preference, get_user_preferences,
         add_favorite, get_user_favorites, remove_favorite, get_all_users,
         get_user_stats, deactivate_user, activate_user, update_last_login,
@@ -64,7 +89,7 @@ allow_all_origins = "*" in allowed_origins
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins or ["http://localhost:8080"],
-    allow_origin_regex=r"https://.*\.vercel\.app",
+    allow_origin_regex=r"^https://vikas-locus(-[a-z0-9-]+)?\.vercel\.app$",
     allow_credentials=not allow_all_origins,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -121,18 +146,29 @@ if localities_data:
 # ============================================================================
 
 def get_current_user(authorization: Optional[str] = Header(None)):
-    """Get current user from Authorization header"""
+    """Get current user from Authorization header and verify active/admin state against DB."""
     if not authorization:
         raise HTTPException(status_code=401, detail="Not authenticated")
-    
+
     token = extract_token_from_header(authorization)
     if not token:
         raise HTTPException(status_code=401, detail="Invalid token format")
-    
+
     payload = verify_token(token)
     if not payload:
         raise HTTPException(status_code=401, detail="Invalid or expired token")
-    
+
+    try:
+        db_user = get_user_by_id(payload["user_id"])
+    except Exception:
+        db_user = None
+
+    if db_user is not None:
+        if not db_user.get("is_active", 1):
+            raise HTTPException(status_code=401, detail="User account is inactive")
+        payload["is_admin"] = bool(db_user.get("is_admin", 0))
+        payload["email"] = db_user.get("email", payload["email"])
+
     return payload
 
 def get_admin_user(current_user: dict = Depends(get_current_user)):
@@ -147,19 +183,36 @@ def get_admin_user(current_user: dict = Depends(get_current_user)):
 # Pydantic Models
 # ============================================================================
 
-class CriterionInfo(BaseModel):
-    name: str
-    description: str
-    default_weight: float
-
-
 class AnalyzeRequest(BaseModel):
-    reference_lat: float
-    reference_lon: float
-    search_radius_km: float = 5.0
-    weights: Dict[str, float]  # e.g., {"rent": 0.25, "crowd": 0.25, ...}
-    business_type: Optional[str] = None  # e.g., "medical", "restaurant", "laptop", "mobile", "automobile", "stationary"
-    limit: int = 10
+    reference_lat: float = Field(..., ge=-90.0, le=90.0)
+    reference_lon: float = Field(..., ge=-180.0, le=180.0)
+    search_radius_km: float = Field(5.0, ge=0.5, le=30.0)
+    weights: Dict[str, float]
+    business_type: Optional[str] = None
+    limit: int = Field(10, ge=1, le=50)
+
+    @field_validator("weights")
+    @classmethod
+    def validate_weights_finite_non_negative(cls, v: Dict[str, float]) -> Dict[str, float]:
+        if not v:
+            raise ValueError("Weights must not be empty")
+        cleaned = {}
+        for k, val in v.items():
+            fval = float(val)
+            if not math.isfinite(fval) or fval < 0:
+                raise ValueError("Weights must be finite non-negative numbers")
+            cleaned[k] = fval
+        if sum(cleaned.values()) <= 0:
+            raise ValueError("Weights must sum to a positive value")
+        return cleaned
+
+    @field_validator("business_type")
+    @classmethod
+    def normalize_business_type(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        b = v.strip().lower()
+        return "stationery" if b == "stationary" else (b or None)
 
 
 class LocationScore(BaseModel):
@@ -195,63 +248,56 @@ class AnalyzeResponse(BaseModel):
 # ============================================================================
 
 class RegisterRequest(BaseModel):
-    email: str
-    password: str = Field(..., min_length=6, max_length=16)
-    full_name: str = ""
+    email: str = Field(..., min_length=3, max_length=255)
+    password: str = Field(..., min_length=6, max_length=72)
+    full_name: str = Field("", max_length=120)
+
+    @field_validator("email")
+    @classmethod
+    def validate_email_format(cls, v: str) -> str:
+        cleaned = (v or "").strip()
+        if not _EMAIL_RE.match(cleaned):
+            raise ValueError("Please enter a valid email address")
+        return cleaned
 
 
 class LoginRequest(BaseModel):
-    email: str
-    password: str
-
-
-class AuthResponse(BaseModel):
-    success: bool
-    token: Optional[str] = None
-    user: Optional[Dict] = None
-    message: str = ""
-
-
-class UserProfile(BaseModel):
-    id: int
-    email: str
-    full_name: str
-    is_admin: bool
-    created_at: str
+    email: str = Field(..., min_length=1, max_length=255)
+    password: str = Field(..., min_length=1, max_length=128)
 
 
 class SaveSearchRequest(BaseModel):
-    locality_name: str
-    latitude: float
-    longitude: float
-    search_radius: float
-    business_type: Optional[str] = None
+    locality_name: str = Field(..., min_length=1, max_length=160)
+    latitude: float = Field(..., ge=-90.0, le=90.0)
+    longitude: float = Field(..., ge=-180.0, le=180.0)
+    search_radius: float = Field(..., ge=0.5, le=30.0)
+    business_type: Optional[str] = Field(None, max_length=40)
     weights: Dict[str, float]
-    result_count: int
+    result_count: int = Field(..., ge=0, le=5000)
 
 
 class SavePreferenceRequest(BaseModel):
-    preference_name: str
+    preference_name: str = Field(..., min_length=1, max_length=160)
     weights: Dict[str, float]
-    business_type: Optional[str] = None
-    search_radius: float = 5.0
-    description: str = ""
+    business_type: Optional[str] = Field(None, max_length=40)
+    search_radius: float = Field(5.0, ge=0.5, le=30.0)
+    description: str = Field("", max_length=500)
 
 
 class AddFavoriteRequest(BaseModel):
-    location_id: str
-    location_name: str
-    latitude: float
-    longitude: float
-    notes: str = ""
+    location_id: str = Field(..., min_length=1, max_length=128)
+    location_name: str = Field(..., min_length=1, max_length=160)
+    latitude: float = Field(..., ge=-90.0, le=90.0)
+    longitude: float = Field(..., ge=-180.0, le=180.0)
+    notes: str = Field("", max_length=500)
 
 
 class DueDiligenceRequest(BaseModel):
-    locality_id: Optional[str] = None
-    locality_name: str
-    business_type: str = "restaurant"
-    score: float = 75.0
-    radius_km: float = 5.0
+    locality_id: Optional[str] = Field(None, max_length=128)
+    locality_name: str = Field(..., min_length=1, max_length=160)
+    business_type: str = Field("restaurant", max_length=40)
+    score: float = Field(75.0, ge=0.0, le=100.0)
+    radius_km: float = Field(5.0, ge=0.5, le=30.0)
     cluster_info: Optional[Dict[str, Any]] = None
     features: Optional[Dict[str, Any]] = None
     google_intel: Optional[Dict[str, Any]] = None
@@ -303,33 +349,15 @@ async def get_criteria():
 
 
 @app.post("/api/analyze", tags=["Analysis"], response_model=AnalyzeResponse)
-async def analyze_location(request: AnalyzeRequest):
+async def analyze_location(request: AnalyzeRequest, raw_request: Request):
     """
     Analyze a location and rank nearby areas.
-    
-    Example Request:
-    {
-        "reference_lat": 13.0062,
-        "reference_lon": 80.2433,
-        "search_radius_km": 5.0,
-        "weights": {
-            "rent": 0.25,
-            "crowd": 0.25,
-            "competition": 0.25,
-            "accessibility": 0.25
-        },
-        "limit": 10
-    }
     """
+    _check_rate_limit(raw_request, "analyze", max_calls=30, window_s=60)
     if not localities_data or not scoring_engine:
         raise HTTPException(status_code=503, detail="Scoring engine not initialized")
     
     try:
-        # Validate weights
-        total_weight = sum(request.weights.values())
-        if total_weight == 0:
-            raise ValueError("Weights must not be all zero")
-        
         # Rank locations
         results = scoring_engine.rank_locations(
             reference_lat=request.reference_lat,
@@ -419,8 +447,13 @@ async def analyze_location(request: AnalyzeRequest):
             "live_google_intelligence": live_intel,
         }
     
-    except Exception as e:
+    except HTTPException:
+        raise
+    except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        logger.exception("Analysis endpoint failed: %s", e)
+        raise HTTPException(status_code=500, detail="Unable to complete spatial analysis.")
 
 
 @app.get("/api/analyze/preset/{preset_name}", tags=["Analysis"])
@@ -428,7 +461,9 @@ async def analyze_preset(
     preset_name: str,
     reference_lat: float,
     reference_lon: float,
+    raw_request: Request,
     search_radius_km: float = 5.0,
+    business_type: Optional[str] = None,
     limit: int = 10,
 ):
     """
@@ -458,10 +493,11 @@ async def analyze_preset(
         reference_lon=reference_lon,
         search_radius_km=search_radius_km,
         weights=presets[preset_name],
+        business_type=business_type,
         limit=limit,
     )
     
-    return await analyze_location(request)
+    return await analyze_location(request, raw_request)
 
 
 # ============================================================================
@@ -492,8 +528,9 @@ async def root():
 # ============================================================================
 
 @app.post("/api/contact", tags=["Contact"])
-async def submit_contact_form(request: ContactRequest):
-    """Submit a contact form message. Persists to Firestore and SQLite."""
+async def submit_contact_form(request: ContactRequest, raw_request: Request):
+    """Submit a contact form message. Persists to Firestore and SQLite/Postgres."""
+    _check_rate_limit(raw_request, "contact", max_calls=10, window_s=60)
     name = request.name.strip()
     email = request.email.strip()
     subject = (request.subject or "").strip()
@@ -501,15 +538,15 @@ async def submit_contact_form(request: ContactRequest):
 
     if not name or not email or not message:
         raise HTTPException(status_code=400, detail="Name, email, and message are required.")
-    
-    if "@" not in email or "." not in email:
+
+    if not _EMAIL_RE.match(email):
         raise HTTPException(status_code=400, detail="Please enter a valid email address.")
 
     try:
         saved = save_contact_message(name, email, subject, message)
         return {
             "success": True,
-            "message": "Thank you! Your message has been received. Our team will contact you soon.",
+            "message": "Your message has been received.",
             "data": {
                 "id": saved.get("id"),
                 "name": name,
@@ -518,18 +555,22 @@ async def submit_contact_form(request: ContactRequest):
             }
         }
     except Exception as e:
-        print(f"Error saving contact message: {e}")
+        logger.exception("Error saving contact message: %s", e)
         raise HTTPException(status_code=500, detail="Failed to save message. Please try again later.")
 
 
 @app.get("/api/contact", tags=["Contact"])
-async def list_contact_messages(limit: int = 50):
-    """Retrieve recent contact messages."""
+async def list_contact_messages(
+    limit: int = Query(50, ge=1, le=200),
+    current_user: dict = Depends(get_admin_user),
+):
+    """Retrieve recent contact messages (admin only)."""
     try:
         messages = get_contact_messages(limit=limit)
         return {"success": True, "messages": messages, "count": len(messages)}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("Error listing contact messages: %s", e)
+        raise HTTPException(status_code=500, detail="Failed to retrieve messages.")
 
 
 # ============================================================================
@@ -537,8 +578,9 @@ async def list_contact_messages(limit: int = 50):
 # ============================================================================
 
 @app.post("/api/auth/register", tags=["Authentication"])
-async def register(request: RegisterRequest):
+async def register(request: RegisterRequest, raw_request: Request):
     """Register new user"""
+    _check_rate_limit(raw_request, "register", max_calls=10, window_s=60)
     result = create_user(request.email, request.password, request.full_name)
     
     if not result["success"]:
@@ -548,13 +590,14 @@ async def register(request: RegisterRequest):
 
 
 @app.post("/api/auth/login", tags=["Authentication"])
-async def login(request: LoginRequest):
+async def login(request: LoginRequest, raw_request: Request):
     """Login user and return JWT token"""
-    if not verify_password(request.email, request.password):
-        raise HTTPException(status_code=401, detail="Invalid email or password")
-    
+    _check_rate_limit(raw_request, "login", max_calls=15, window_s=60)
     user = get_user_by_email(request.email)
-    if not user or not user["is_active"]:
+    if not user or not verify_password(request.email, request.password):
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+
+    if not user["is_active"]:
         raise HTTPException(status_code=401, detail="User account is inactive")
     
     # Update last login
@@ -599,7 +642,7 @@ async def get_profile(current_user: dict = Depends(get_current_user)):
 async def save_user_search(request: SaveSearchRequest, current_user: dict = Depends(get_current_user)):
     """Save search to history"""
     try:
-        save_search(
+        ok = save_search(
             user_id=current_user["user_id"],
             locality_name=request.locality_name,
             lat=request.latitude,
@@ -609,9 +652,14 @@ async def save_user_search(request: SaveSearchRequest, current_user: dict = Depe
             weights=request.weights,
             result_count=request.result_count
         )
+        if not ok:
+            raise HTTPException(status_code=500, detail="Could not persist search.")
         return {"success": True, "message": "Search saved"}
+    except HTTPException:
+        raise
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("save_user_search failed: %s", e)
+        raise HTTPException(status_code=400, detail="Unable to save search.")
 
 
 @app.get("/api/user/searches", tags=["User"])
@@ -625,7 +673,7 @@ async def get_searches(current_user: dict = Depends(get_current_user)):
 async def save_user_preference(request: SavePreferenceRequest, current_user: dict = Depends(get_current_user)):
     """Save search preference"""
     try:
-        save_preference(
+        ok = save_preference(
             user_id=current_user["user_id"],
             preference_name=request.preference_name,
             weights=request.weights,
@@ -633,9 +681,14 @@ async def save_user_preference(request: SavePreferenceRequest, current_user: dic
             search_radius=request.search_radius,
             description=request.description
         )
+        if not ok:
+            raise HTTPException(status_code=500, detail="Could not persist preference.")
         return {"success": True, "message": "Preference saved"}
+    except HTTPException:
+        raise
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("save_user_preference failed: %s", e)
+        raise HTTPException(status_code=400, detail="Unable to save preference.")
 
 
 @app.get("/api/user/preferences", tags=["User"])
@@ -649,7 +702,7 @@ async def get_preferences(current_user: dict = Depends(get_current_user)):
 async def add_user_favorite(request: AddFavoriteRequest, current_user: dict = Depends(get_current_user)):
     """Add location to favorites"""
     try:
-        add_favorite(
+        ok = add_favorite(
             user_id=current_user["user_id"],
             location_id=request.location_id,
             location_name=request.location_name,
@@ -657,9 +710,14 @@ async def add_user_favorite(request: AddFavoriteRequest, current_user: dict = De
             lon=request.longitude,
             notes=request.notes
         )
+        if not ok:
+            raise HTTPException(status_code=500, detail="Could not persist favorite.")
         return {"success": True, "message": "Added to favorites"}
+    except HTTPException:
+        raise
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("add_user_favorite failed: %s", e)
+        raise HTTPException(status_code=400, detail="Unable to save favorite.")
 
 
 @app.get("/api/user/favorites", tags=["User"])
@@ -676,7 +734,8 @@ async def delete_favorite(favorite_id: str, current_user: dict = Depends(get_cur
         remove_favorite(favorite_id, user_id=current_user["user_id"])
         return {"success": True, "message": "Removed from favorites"}
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("delete_favorite failed: %s", e)
+        raise HTTPException(status_code=400, detail="Unable to remove favorite.")
 
 
 # ============================================================================
@@ -703,20 +762,30 @@ async def admin_deactivate_user(user_id: int, current_user: dict = Depends(get_a
     if user_id == current_user.get("user_id"):
         raise HTTPException(status_code=400, detail="Cannot deactivate your own administrator account")
     try:
-        deactivate_user(user_id)
+        updated = deactivate_user(user_id)
+        if not updated:
+            raise HTTPException(status_code=404, detail="User not found")
         return {"success": True, "message": "User deactivated"}
+    except HTTPException:
+        raise
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("admin_deactivate_user failed: %s", e)
+        raise HTTPException(status_code=400, detail="Unable to deactivate user.")
 
 
 @app.post("/api/admin/users/{user_id}/activate", tags=["Admin"])
 async def admin_activate_user(user_id: int, current_user: dict = Depends(get_admin_user)):
     """Reactivate user account (admin only)"""
     try:
-        activate_user(user_id)
+        updated = activate_user(user_id)
+        if not updated:
+            raise HTTPException(status_code=404, detail="User not found")
         return {"success": True, "message": "User reactivated"}
+    except HTTPException:
+        raise
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("admin_activate_user failed: %s", e)
+        raise HTTPException(status_code=400, detail="Unable to reactivate user.")
 
 
 # ============================================================================
@@ -773,31 +842,75 @@ async def get_smart_weights(business_type: str):
 
 
 @app.post("/api/ai/due-diligence", tags=["AI"])
-async def get_due_diligence_report(req: DueDiligenceRequest):
-    """Generate an AI Commercial Due-Diligence & Investment Memo."""
+async def get_due_diligence_report(req: DueDiligenceRequest, raw_request: Request):
+    """Generate an AI Commercial Due-Diligence & Investment Memo using server-verified site metrics when available."""
+    _check_rate_limit(raw_request, "ai_memo", max_calls=15, window_s=60)
     try:
+        loc_features = req.features or {}
+        cluster_info = req.cluster_info or {}
+        ml_fair_rent = req.ml_fair_rent
+        rent_arb_pct = req.rent_arbitrage_pct
+        loc_name = req.locality_name
+        btype = req.business_type.strip().lower()
+        if btype == "stationary":
+            btype = "stationery"
+
+        # Prefer authoritative server-side locality data when resolvable
+        server_loc = None
+        if localities_data:
+            locs = localities_data.get("localities", {})
+            if req.locality_id and req.locality_id in locs:
+                server_loc = (req.locality_id, locs[req.locality_id])
+            else:
+                target_name = req.locality_name.strip().lower()
+                for k, v in locs.items():
+                    if (v.get("locality_name") or v.get("name") or "").strip().lower() == target_name:
+                        server_loc = (k, v)
+                        break
+
+        if server_loc:
+            loc_id, raw_loc = server_loc
+            loc_name = raw_loc.get("locality_name") or raw_loc.get("name") or loc_name
+            rent_raw_key = "rent_retail" if btype in ("restaurant", "stationery", "laptop") else "rent_office" if btype in ("medical", "mobile", "automobile") else "rent"
+            loc_features = {
+                "rent": raw_loc.get(rent_raw_key, raw_loc.get("rent")),
+                "blended_rent": raw_loc.get("rent"),
+                "transit_stops": raw_loc.get("transit_stops", 0),
+                "shops": raw_loc.get("shops", 0),
+            }
+            if ml_engine:
+                c_info = ml_engine.get_locality_cluster(loc_id)
+                if c_info:
+                    cluster_info = c_info
+            if hedonic_predictor and hedonic_predictor.is_available:
+                ml_fair_rent, rent_arb_pct, _ = hedonic_predictor.predict_fair_rent(raw_loc)
+
         memo = generate_due_diligence_memo(
-            locality_name=req.locality_name,
-            business_type=req.business_type,
+            locality_name=loc_name,
+            business_type=btype,
             score=req.score,
-            cluster_info=req.cluster_info,
-            features=req.features,
+            cluster_info=cluster_info,
+            features=loc_features,
             google_intel=req.google_intel,
             radius_km=req.radius_km,
-            ml_fair_rent=req.ml_fair_rent,
-            rent_arbitrage_pct=req.rent_arbitrage_pct,
+            ml_fair_rent=ml_fair_rent,
+            rent_arbitrage_pct=rent_arb_pct,
         )
         return {"success": True, "memo": memo}
+    except HTTPException:
+        raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("due-diligence failed: %s", e)
+        raise HTTPException(status_code=500, detail="Unable to generate due-diligence memo.")
 
 
 @app.get("/api/ml/predict-rent/{locality_id}", tags=["ML"])
 async def predict_locality_rent(locality_id: str):
     """Predict intrinsic fair commercial rent and arbitrage using the trained ML model."""
+    if not localities_data:
+        raise HTTPException(status_code=503, detail="Data not loaded")
     loc = localities_data.get("localities", {}).get(locality_id)
     if not loc:
-        # Search by name if ID didn't match directly
         for k, v in localities_data.get("localities", {}).items():
             if (v.get("locality_name") or v.get("name") or "").lower() == locality_id.lower():
                 loc = v
@@ -826,7 +939,7 @@ async def predict_locality_rent(locality_id: str):
 
 @app.get("/api/ml/personalized", tags=["ML"])
 async def get_personalized_recommendations(
-    limit: int = 5,
+    limit: int = Query(5, ge=1, le=50),
     current_user: dict = Depends(get_current_user)
 ):
     """Get personalized location recommendations based on user history"""
@@ -874,7 +987,7 @@ async def ml_status():
             "hedonic_rent": bool(hedonic_predictor and hedonic_predictor.is_available),
         },
         "hedonic_algorithm": hedonic_predictor.algorithm if hedonic_predictor else None,
-        "hedonic_error": hedonic_predictor.load_error if hedonic_predictor else "Not imported",
+        "hedonic_error": "Model unavailable" if (hedonic_predictor and hedonic_predictor.load_error) else None,
     }
 
 
@@ -885,8 +998,7 @@ async def ml_status():
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(
-        "index:app",
+        app,
         host="0.0.0.0",
         port=8000,
-        reload=True,
     )

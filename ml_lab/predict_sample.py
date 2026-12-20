@@ -1,22 +1,32 @@
 """
 Standalone Inference Demo for ML Spatial Hedonic Rent Regressor.
-Allows testing predictions and calculating commercial arbitrage for any locality.
+Reuses shared feature engineering and reads the canonical model under api/models/.
 """
 
-import sys
 import json
+import sys
 from pathlib import Path
-import pandas as pd
+
 import joblib
+import numpy as np
+import pandas as pd
 
-if sys.platform == "win32":
-    sys.stdout.reconfigure(encoding="utf-8")
+if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
 
-BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = BASE_DIR / "models" / "hedonic_rent_regressor.joblib"
-LOCALITIES_JSON = BASE_DIR.parent / "api" / "localities.json"
+BASE_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BASE_DIR))
 
-def test_inference(locality_search="Velachery"):
+from api.hedonic_model import build_feature_row
+
+MODEL_PATH = BASE_DIR / "api" / "models" / "hedonic_rent_regressor.joblib"
+LOCALITIES_JSON = BASE_DIR / "api" / "localities.json"
+
+
+def test_inference(locality_search: str = "T Nagar"):
     if not MODEL_PATH.exists():
         print(f"Error: Model artifact not found at {MODEL_PATH}")
         return
@@ -34,11 +44,11 @@ def test_inference(locality_search="Velachery"):
     with open(LOCALITIES_JSON, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    matches = []
-    for loc_id, item in data.get("localities", {}).items():
-        name = item.get("locality_name") or item.get("name") or ""
-        if locality_search.lower() in name.lower():
-            matches.append((loc_id, item))
+    matches = [
+        (loc_id, item)
+        for loc_id, item in data.get("localities", {}).items()
+        if locality_search.lower() in (item.get("locality_name") or item.get("name") or "").lower()
+    ]
 
     if not matches:
         print(f"No locality found matching '{locality_search}'")
@@ -48,67 +58,28 @@ def test_inference(locality_search="Velachery"):
     print(f"{'Locality Name':<28} | {'Actual Rent':<12} | {'ML Fair Rent':<12} | {'Arbitrage Index':<18} | {'Verdict'}")
     print("-" * 85)
 
-    from train_hedonic_rent_model import EPICENTERS, haversine_km
-    import numpy as np
-
-    for loc_id, item in matches[:8]:
+    for _, item in matches[:8]:
         name = item.get("locality_name") or item.get("name") or "Unknown"
-        lat = item.get("actual_lat") or item.get("lat")
-        lon = item.get("actual_lon") or item.get("lon")
+        row = build_feature_row(item)
+        if row is None:
+            continue
         actual_rent = float(item.get("rent", 50.0))
-
-        bts = item.get("business_types", {})
-        poi_count = item.get("poi_count", 0)
-        shops = item.get("shops", 0)
-        transit_stops = item.get("transit_stops", 0)
-        bus_stops = item.get("bus_stops", 0)
-        metro_stops = item.get("metro_stops", 0)
-        amenities = item.get("amenities", 0)
-
-        row = {
-            "lat": lat,
-            "lon": lon,
-            "poi_count": poi_count,
-            "shops": shops,
-            "transit_stops": transit_stops,
-            "bus_stops": bus_stops,
-            "metro_stops": metro_stops,
-            "amenities": amenities,
-            "restaurants": bts.get("restaurant", 0),
-            "medical": bts.get("medical", 0),
-            "mobile": bts.get("mobile", 0),
-            "laptop_elec": bts.get("laptop", 0),
-            "automobile": bts.get("automobile", 0),
-            "stationery": bts.get("stationery", 0),
-            "log_poi": np.log1p(poi_count),
-            "log_shops": np.log1p(shops),
-            "retail_intensity": shops / (poi_count + 1),
-            "transit_per_shop": transit_stops / (shops + 1),
-            "metro_flag": 1 if metro_stops > 0 else 0,
-            "restaurant_density": bts.get("restaurant", 0) / (poi_count + 1),
-            "medical_density": bts.get("medical", 0) / (poi_count + 1),
-            "commercial_specialization": (bts.get("restaurant", 0) + bts.get("mobile", 0) + bts.get("laptop", 0)) / (poi_count + 1),
-        }
-
-        for epic_name, (elat, elon) in EPICENTERS.items():
-            row[epic_name] = haversine_km(lat, lon, elat, elon)
-
-        row["min_dist_to_any_cbd"] = min(row[epic_name] for epic_name in EPICENTERS)
-
         feat_df = pd.DataFrame([row])[feature_names]
         pred_rent = float(np.round(model.predict(feat_df)[0], 1))
-        diff = pred_rent - actual_rent
-        arbitrage = (diff / pred_rent) * 100
+        if pred_rent <= 0:
+            continue
 
-        if arbitrage > 10:
-            verdict = "UNDERPICED (Alpha Bargain)"
-        elif arbitrage < -10:
+        arbitrage = ((pred_rent - actual_rent) / pred_rent) * 100
+        if arbitrage >= 10.0:
+            verdict = "UNDERPRICED (Alpha Bargain)"
+        elif arbitrage <= -10.0:
             verdict = "OVERPRICED (Rent Premium)"
         else:
             verdict = "FAIR VALUE (Balanced)"
 
         print(f"{name:<28} | ₹{actual_rent:<10.1f} | ₹{pred_rent:<10.1f} | {arbitrage:+6.1f}%            | {verdict}")
 
+
 if __name__ == "__main__":
-    query = sys.argv[1] if len(sys.argv) > 1 else "T. Nagar"
+    query = sys.argv[1] if len(sys.argv) > 1 else "T Nagar"
     test_inference(query)

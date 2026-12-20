@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Page not found on LOCUS.">
+  <title>LOCUS — Not Found</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var savedTheme = null, savedGlass = null;
+      try {
+        savedTheme = localStorage.getItem('theme');
+        savedGlass = localStorage.getItem('liquidGlass');
+      } catch (e) {}
+      var isDark = savedTheme !== 'light';
+      document.documentElement.classList.toggle('dark-theme', isDark);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      var isGlass = savedGlass !== 'off';
+      document.documentElement.classList.toggle('liquid-glass', isGlass);
+      document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
+    })();
+  </script>
+  <link rel="stylesheet" href="css/tokens.css?v=8.0">
+  <link rel="stylesheet" href="css/base.css?v=8.0">
+  <link rel="stylesheet" href="css/layout.css?v=8.0">
+  <link rel="stylesheet" href="css/components.css?v=8.0">
+  <style>
+    .not-found-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 24px;
+    }
+    .not-found-card {
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header data-shell="header" data-active=""></header>
+
+  <main class="not-found-wrap">
+    <section class="section-card not-found-card">
+      <div class="mono" style="font-size:14px;color:var(--color-brand-mark);margin-bottom:8px;">404</div>
+      <h1 style="font-size:var(--text-xl);margin-bottom:12px;">Page not found</h1>
+      <p style="font-size:var(--text-sm);color:var(--color-text-secondary);margin-bottom:24px;line-height:1.6;">
+        The requested route does not exist on LOCUS. Return home or open the spatial analysis workbench.
+      </p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a href="index.html" class="btn btn-secondary btn-sm">Home</a>
+        <a href="app.html" class="btn btn-primary btn-sm">Open analysis</a>
+      </div>
+    </section>
+  </main>
+
+  <footer data-shell="footer"></footer>
+  <nav data-shell="mobile" data-active=""></nav>
+
+  <script src="js/dom.js?v=8.0"></script>
+  <script src="js/displacement-utils.js?v=8.0"></script>
+  <script src="js/glass-element.js?v=8.0"></script>
+  <script src="js/theme.js?v=8.0"></script>
+  <script src="js/api.js?v=8.0"></script>
+  <script src="js/shell.js?v=8.0"></script>
+  <script src="js/auth.js?v=8.0"></script>
+</body>
+</html>

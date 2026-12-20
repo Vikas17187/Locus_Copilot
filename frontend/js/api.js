@@ -1,15 +1,32 @@
 /**
  * LOCUS — API Client
- * Dynamic Port Handling | Unified Request Dispatcher | Bearer Auth
+ * Preserves host on localhost/127.0.0.1 | Safe storage access | Bearer Auth
  */
 
 (function (window) {
   'use strict';
 
+  function safeGetStorage(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function safeRemoveStorage(key) {
+    try {
+      window.localStorage.removeItem(key);
+    } catch (e) {
+      // Ignore restricted storage contexts
+    }
+  }
+
   function getApiBase() {
-    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const host = window.location.hostname;
+    const isLocal = host === 'localhost' || host === '127.0.0.1';
     if (isLocal && window.location.port !== '8000') {
-      return 'http://localhost:8000/api';
+      return `${window.location.protocol}//${host}:8000/api`;
     }
     return '/api';
   }
@@ -23,7 +40,7 @@
       ...(options.headers || {})
     };
 
-    const token = localStorage.getItem('token');
+    const token = safeGetStorage('token');
     if (token && !headers['Authorization']) {
       headers['Authorization'] = `Bearer ${token}`;
     }
@@ -40,11 +57,10 @@
     try {
       const response = await fetch(url, config);
 
-      if (response.status === 401) {
-        // If unauthorized, clear invalid token
-        localStorage.removeItem('token');
-        localStorage.removeItem('email');
-        localStorage.removeItem('is_admin');
+      if (response.status === 401 && token) {
+        safeRemoveStorage('token');
+        safeRemoveStorage('email');
+        safeRemoveStorage('is_admin');
         if (typeof window.Auth !== 'undefined' && typeof window.Auth.renderNavAuth === 'function') {
           window.Auth.renderNavAuth();
         }
@@ -75,5 +91,4 @@
   };
 
   window.apiFetch = apiFetch;
-
 })(window);

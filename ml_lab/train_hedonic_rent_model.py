@@ -4,14 +4,15 @@ Completely isolated from the main Locus application.
 """
 
 import json
-import math
-import os
 import sys
 from pathlib import Path
 
 # Ensure UTF-8 output on Windows terminal
-if sys.platform == "win32":
-    sys.stdout.reconfigure(encoding="utf-8")
+if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
 import numpy as np
 import pandas as pd
 import joblib
@@ -26,31 +27,16 @@ from sklearn.inspection import permutation_importance
 
 # Paths
 BASE_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BASE_DIR))
+from api.hedonic_model import FEATURE_NAMES, build_feature_row
+
 LOCALITIES_JSON = BASE_DIR / "api" / "localities.json"
-OUTPUT_DIR = Path(__file__).resolve().parent / "models"
+OUTPUT_DIR = BASE_DIR / "api" / "models"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-# Known Chennai Commercial Epicenters for spatial distance features
-EPICENTERS = {
-    "dist_to_tnagar": (13.0418, 80.2341),       # Core retail high street
-    "dist_to_nungambakkam": (13.0600, 80.2450), # Central corporate district
-    "dist_to_guindy_omr": (13.0067, 80.2206),   # Tech corridor gateway
-    "dist_to_parrys_cbd": (13.0930, 80.2830),   # Old financial district
-    "dist_to_airport": (12.9830, 80.1690),      # Connectivity hub
-}
-
-def haversine_km(lat1, lon1, lat2, lon2):
-    """Computes great-circle distance between two points in km."""
-    r = 6371.0
-    dlat = math.radians(lat2 - lat1)
-    dlon = math.radians(lon2 - lon1)
-    a = (math.sin(dlat / 2) ** 2 +
-         math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) *
-         math.sin(dlon / 2) ** 2)
-    return r * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 def load_and_engineer_features():
-    """Loads raw localities data and constructs rich spatial and commercial features."""
+    """Loads raw localities data and constructs the shared 28-feature spatial vector."""
     print(f"Loading data from: {LOCALITIES_JSON}")
     with open(LOCALITIES_JSON, "r", encoding="utf-8") as f:
         data = json.load(f)
@@ -60,71 +46,17 @@ def load_and_engineer_features():
 
     for loc_id, item in localities.items():
         rent = item.get("rent")
-        lat = item.get("actual_lat") or item.get("lat")
-        lon = item.get("actual_lon") or item.get("lon")
-        rent_source = item.get("rent_source", "unknown")
-        rent_conf = item.get("rent_confidence", 0.0)
-
-        # Must have valid rent and coordinates
-        if rent is None or lat is None or lon is None:
+        if rent is None:
+            continue
+        row = build_feature_row(item)
+        if row is None:
             continue
 
-        poi_count = item.get("poi_count", 0)
-        shops = item.get("shops", 0)
-        transit_stops = item.get("transit_stops", 0)
-        bus_stops = item.get("bus_stops", 0)
-        metro_stops = item.get("metro_stops", 0)
-        amenities = item.get("amenities", 0)
-
-        bts = item.get("business_types", {})
-        restaurants = bts.get("restaurant", 0)
-        medical = bts.get("medical", 0)
-        laptop_elec = bts.get("laptop", 0)
-        mobile = bts.get("mobile", 0)
-        auto = bts.get("automobile", 0)
-        stationery = bts.get("stationery", 0)
-
-        row = {
-            "id": loc_id,
-            "name": item.get("locality_name") or item.get("name") or "Unknown",
-            "lat": lat,
-            "lon": lon,
-            "actual_rent": float(rent),
-            "rent_source": rent_source,
-            "rent_confidence": float(rent_conf),
-            
-            # Raw features
-            "poi_count": poi_count,
-            "shops": shops,
-            "transit_stops": transit_stops,
-            "bus_stops": bus_stops,
-            "metro_stops": metro_stops,
-            "amenities": amenities,
-            "restaurants": restaurants,
-            "medical": medical,
-            "mobile": mobile,
-            "laptop_elec": laptop_elec,
-            "automobile": auto,
-            "stationery": stationery,
-
-            # Engineered Ratios & Log-transforms
-            "log_poi": np.log1p(poi_count),
-            "log_shops": np.log1p(shops),
-            "retail_intensity": shops / (poi_count + 1),
-            "transit_per_shop": transit_stops / (shops + 1),
-            "metro_flag": 1 if metro_stops > 0 else 0,
-            "restaurant_density": restaurants / (poi_count + 1),
-            "medical_density": medical / (poi_count + 1),
-            "commercial_specialization": (restaurants + mobile + laptop_elec) / (poi_count + 1),
-        }
-
-        # Spatial Distance Features to Key Epicenters
-        for epic_name, (elat, elon) in EPICENTERS.items():
-            row[epic_name] = haversine_km(lat, lon, elat, elon)
-
-        # Distance to minimum epicenter (closest commercial magnet)
-        row["min_dist_to_any_cbd"] = min(row[epic_name] for epic_name in EPICENTERS)
-
+        row["id"] = loc_id
+        row["name"] = item.get("locality_name") or item.get("name") or "Unknown"
+        row["actual_rent"] = float(rent)
+        row["rent_source"] = item.get("rent_source", "unknown")
+        row["rent_confidence"] = float(item.get("rent_confidence", 0.0) or 0.0)
         records.append(row)
 
     df = pd.DataFrame(records)
@@ -145,15 +77,7 @@ def run_ml_benchmark():
     print(f"\nTraining Dataset: {len(df_high_conf)} high-confidence commercial localities")
     print(f"Rent range: ₹{df_high_conf['actual_rent'].min():.1f} - ₹{df_high_conf['actual_rent'].max():.1f}/sqft (Median: ₹{df_high_conf['actual_rent'].median():.1f})")
 
-    feature_cols = [
-        "lat", "lon",
-        "poi_count", "shops", "transit_stops", "bus_stops", "metro_stops", "amenities",
-        "restaurants", "medical", "mobile", "laptop_elec", "automobile", "stationery",
-        "log_poi", "log_shops", "retail_intensity", "transit_per_shop", "metro_flag",
-        "restaurant_density", "medical_density", "commercial_specialization",
-        "dist_to_tnagar", "dist_to_nungambakkam", "dist_to_guindy_omr",
-        "dist_to_parrys_cbd", "dist_to_airport", "min_dist_to_any_cbd"
-    ]
+    feature_cols = list(FEATURE_NAMES)
 
     X = df_high_conf[feature_cols]
     y = df_high_conf["actual_rent"]
@@ -213,7 +137,7 @@ def run_ml_benchmark():
 
     print("="*75)
 
-    # Pick the best model based on R2 / MAE
+    # Pick the best model based on highest 5-fold CV R2
     best_name = max(results, key=lambda k: results[k]["cv_r2"])
     best_model = models[best_name]
 
@@ -263,7 +187,8 @@ def run_ml_benchmark():
     test_records = df_high_conf.loc[test_idx].copy()
     test_records["predicted_fair_rent"] = np.round(y_pred, 1)
     test_records["rent_difference"] = test_records["predicted_fair_rent"] - test_records["actual_rent"]
-    test_records["arbitrage_pct"] = np.round((test_records["rent_difference"] / test_records["predicted_fair_rent"]) * 100, 1)
+    safe_denom = test_records["predicted_fair_rent"].replace(0, np.nan)
+    test_records["arbitrage_pct"] = np.round((test_records["rent_difference"] / safe_denom) * 100, 1).fillna(0.0)
 
     # Top Undervalued Opportunities (Predicted > Actual: Bargain commercial nodes)
     top_undervalued = test_records.sort_values(by="arbitrage_pct", ascending=False).head(5)[
@@ -296,6 +221,7 @@ def run_ml_benchmark():
         "metrics": {
             "test_r2": float(round(test_r2, 4)),
             "test_mae": float(round(test_mae, 2)),
+            "test_rmse": float(round(test_rmse, 2)),
             "test_mape": float(round(test_mape, 2)),
         },
         "feature_importance": feature_importance
@@ -303,7 +229,7 @@ def run_ml_benchmark():
     print(f"\nTrained model artifact exported to: {model_save_path}")
 
     # Save comprehensive evaluation report JSON
-    report_path = OUTPUT_DIR.parent / "evaluation_report.json"
+    report_path = Path(__file__).resolve().parent / "evaluation_report.json"
     report_data = {
         "dataset_size": len(df_high_conf),
         "cross_validation_benchmark": results,

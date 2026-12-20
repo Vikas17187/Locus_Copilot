@@ -1,69 +1,48 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark-theme" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Sign in to LOCUS to access saved Chennai localities and priority profiles.">
-  <title>LOCUS — Sign In</title>
+  <meta name="description" content="Sign in to Locus to view saved zones and presets.">
+  <title>Sign in — Locus</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
   <script>
     (function () {
-      var savedTheme = null, savedGlass = null;
-      try {
-        savedTheme = localStorage.getItem('theme');
-        savedGlass = localStorage.getItem('liquidGlass');
-      } catch (e) {}
-      var isDark = savedTheme !== 'light';
-      document.documentElement.classList.toggle('dark-theme', isDark);
-      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-
+      var savedGlass = null;
+      try { savedGlass = localStorage.getItem('liquidGlass'); } catch (e) {}
+      document.documentElement.classList.add('dark-theme');
+      document.documentElement.setAttribute('data-theme', 'dark');
       var isGlass = savedGlass !== 'off';
       document.documentElement.classList.toggle('liquid-glass', isGlass);
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
-  <link rel="stylesheet" href="css/tokens.css?v=8.0">
-  <link rel="stylesheet" href="css/base.css?v=8.0">
-  <link rel="stylesheet" href="css/layout.css?v=8.0">
-  <link rel="stylesheet" href="css/components.css?v=8.0">
+  <link rel="stylesheet" href="css/tokens.css?v=9.0">
+  <link rel="stylesheet" href="css/base.css?v=9.0">
+  <link rel="stylesheet" href="css/layout.css?v=9.0">
+  <link rel="stylesheet" href="css/components.css?v=9.0">
   <style>
-    body {
-      min-height: 100vh;
+    .auth-main {
+      flex: 1;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 88px 24px 32px;
+      padding: 96px 16px 48px;
     }
     .auth-container {
       width: 100%;
-      max-width: 420px;
-      position: relative;
-      z-index: 2;
-    }
-    .auth-header-bar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 40;
-      padding: 16px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .auth-card {
-      position: relative;
+      max-width: 440px;
     }
     .auth-title {
-      font-size: var(--text-lg);
+      font-family: var(--font-family-display);
+      font-size: var(--text-section);
+      line-height: var(--line-height-section);
       font-weight: 500;
       color: var(--color-ink);
-      margin-bottom: 4px;
+      margin-bottom: 8px;
     }
     .auth-sub {
       font-size: var(--text-sm);
@@ -77,21 +56,27 @@
       margin-bottom: 16px;
       display: none;
     }
+    .auth-status.info {
+      background: var(--color-surface-2);
+      border: 1px solid var(--color-border-strong);
+      color: var(--color-text-secondary);
+      display: block;
+    }
     .auth-status.error {
       background: var(--color-error-bg);
-      border: 1px solid var(--color-error);
+      border: 1px solid rgba(248, 113, 113, 0.35);
       color: var(--color-error);
       display: block;
     }
     .auth-status.success {
       background: var(--color-success-bg);
-      border: 1px solid var(--color-success);
+      border: 1px solid rgba(45, 212, 191, 0.35);
       color: var(--color-success);
       display: block;
     }
     .demo-box {
-      margin-top: 20px;
-      padding-top: 20px;
+      margin-top: 24px;
+      padding-top: 24px;
       border-top: 1px solid var(--color-border);
       text-align: center;
     }
@@ -100,82 +85,95 @@
 <body>
   <div data-shell="auth-header"></div>
 
-  <main class="auth-container">
-    <div class="auth-card">
-      <h1 class="auth-title">Sign in</h1>
-      <p class="auth-sub">Access saved localities and weighting presets.</p>
+  <main class="auth-main">
+    <div class="auth-container">
+      <div class="auth-card">
+        <h1 class="auth-title">Sign in</h1>
+        <p class="auth-sub">Access your saved zones and presets.</p>
 
-      <div id="statusMsg" class="auth-status" role="alert" aria-live="polite"></div>
+        <div id="statusMsg" class="auth-status" role="alert" aria-live="polite"></div>
 
-      <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
-        <div class="form-group">
-          <label class="form-label" for="emailInput">Email address</label>
-          <input
-            type="email"
-            id="emailInput"
-            name="email"
-            class="form-control"
-            placeholder="name@company.com"
-            required
-            autocomplete="email"
-          >
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="passwordInput">Password</label>
-          <div class="password-field-wrapper">
+        <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="emailInput">Email address</label>
             <input
-              type="password"
-              id="passwordInput"
-              name="password"
+              type="email"
+              id="emailInput"
+              name="email"
               class="form-control"
-              placeholder="Enter your password"
+              placeholder="you@example.com"
               required
-              autocomplete="current-password"
+              autocomplete="email"
             >
-            <button
-              type="button"
-              class="password-toggle-btn"
-              id="passwordToggleBtn"
-              onclick="togglePasswordVisibility('passwordInput', this)"
-              aria-label="Show password"
-              title="Show password"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
           </div>
+
+          <div class="form-group" style="margin-bottom:24px;">
+            <label class="form-label" for="passwordInput">Password</label>
+            <div class="password-field-wrapper">
+              <input
+                type="password"
+                id="passwordInput"
+                name="password"
+                class="form-control"
+                placeholder="Enter your password"
+                required
+                autocomplete="current-password"
+              >
+              <button
+                type="button"
+                class="password-toggle-btn"
+                id="passwordToggleBtn"
+                onclick="togglePasswordVisibility('passwordInput', this)"
+                aria-label="Show password"
+                title="Show password"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="submitBtn">
+            Sign in
+          </button>
+        </form>
+
+        <div class="demo-box">
+          <button type="button" class="btn btn-secondary btn-block btn-sm" onclick="fillDemoUser()">
+            Use demo account
+          </button>
+          <p style="font-size:13px;color:var(--color-text-hint);margin-top:12px;">
+            No account needed to explore. <a href="app.html" class="inline-link">Open analysis</a>
+          </p>
         </div>
 
-        <button type="submit" class="btn btn-primary btn-block" id="submitBtn" style="margin-top:12px;">
-          Sign in
-        </button>
-      </form>
-
-      <div class="demo-box">
-        <button type="button" class="btn btn-secondary btn-block btn-sm" onclick="fillDemoUser()">
-          Demo account (demo@locuscopilot.com)
-        </button>
-        <p style="font-size:var(--text-xs);color:var(--color-text-tertiary);margin-top:12px;">
-          Guest analysis requires no account. <a href="app.html" class="inline-link">Open analysis</a>
+        <p style="font-size:var(--text-sm);color:var(--color-text-secondary);text-align:center;margin-top:24px;">
+          New to Locus? <a href="register.html" class="inline-link">Sign up</a>
         </p>
       </div>
-
-      <p style="font-size:var(--text-sm);color:var(--color-text-secondary);text-align:center;margin-top:24px;">
-        No account yet? <a href="register.html" class="inline-link">Sign up</a>
-      </p>
     </div>
   </main>
 
-  <script src="js/dom.js?v=8.0"></script>
-  <script src="js/displacement-utils.js?v=8.0"></script>
-  <script src="js/glass-element.js?v=8.0"></script>
-  <script src="js/theme.js?v=8.0"></script>
-  <script src="js/api.js?v=8.0"></script>
-  <script src="js/shell.js?v=8.0"></script>
-  <script src="js/auth.js?v=8.0"></script>
+  <footer data-shell="footer"></footer>
+
+  <script src="js/dom.js?v=9.0"></script>
+  <script src="js/displacement-utils.js?v=9.0"></script>
+  <script src="js/glass-element.js?v=9.0"></script>
+  <script src="js/theme.js?v=9.0"></script>
+  <script src="js/api.js?v=9.0"></script>
+  <script src="js/shell.js?v=9.0"></script>
+  <script src="js/auth.js?v=9.0"></script>
   <script>
-    // Auto redirect if already signed in
-    if (Auth.getToken()) {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('reason') === 'expired') {
+      if (window.Auth && typeof window.Auth.clearSessionKeys === 'function') {
+        window.Auth.clearSessionKeys();
+      }
+      const el = document.getElementById('statusMsg');
+      if (el) {
+        el.textContent = 'Your session expired. Sign in to continue.';
+        el.className = 'auth-status info';
+      }
+    } else if (Auth.getToken()) {
       window.location.href = 'dashboard.html';
     }
 
@@ -187,8 +185,8 @@
       btn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
       btn.title = isPassword ? 'Hide password' : 'Show password';
       btn.innerHTML = isPassword
-        ? '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
-        : '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
     }
 
     function fillDemoUser() {
@@ -223,7 +221,7 @@
       }
 
       btn.disabled = true;
-      btn.textContent = 'Signing in...';
+      btn.textContent = 'Signing in';
 
       try {
         const data = await API.fetch('/auth/login', {
@@ -233,21 +231,20 @@
 
         if (data && data.success && data.token) {
           Auth.setAuth(data.token, data.user);
-          showStatus('Signed in successfully. Redirecting...', 'success');
-          const params = new URLSearchParams(window.location.search);
-          const returnTo = params.get('returnTo') || '';
+          showStatus('Signed in. Opening your workspace.', 'success');
+          const returnTo = urlParams.get('returnTo') || '';
           const safeReturn = (/^(app|dashboard|admin|about|contact)\.html(\?.*)?$/.test(returnTo)) ? returnTo : '';
           setTimeout(() => {
             const dest = safeReturn || (data.user && data.user.is_admin ? 'admin.html' : 'dashboard.html');
             window.location.href = dest;
-          }, 300);
+          }, 250);
         } else {
           showStatus(data.detail || 'Invalid email or password.', 'error');
           btn.disabled = false;
           btn.textContent = 'Sign in';
         }
       } catch (err) {
-        showStatus(err.message || 'Login failed. Please verify credentials.', 'error');
+        showStatus(err.message || 'Sign in failed. Please check your details.', 'error');
         btn.disabled = false;
         btn.textContent = 'Sign in';
       }

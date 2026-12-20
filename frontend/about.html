@@ -1,382 +1,184 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark-theme" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Methodology, architecture, data sources, and machine learning models behind LOCUS.">
-  <title>LOCUS — About</title>
+  <meta name="description" content="How Locus helps shop owners evaluate Chennai zones with rent benchmarks, footfall, and nearby competition.">
+  <title>About — Locus</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
   <script>
     (function () {
-      var savedTheme = null, savedGlass = null;
-      try {
-        savedTheme = localStorage.getItem('theme');
-        savedGlass = localStorage.getItem('liquidGlass');
-      } catch (e) {}
-      var isDark = savedTheme !== 'light';
-      document.documentElement.classList.toggle('dark-theme', isDark);
-      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-
+      var savedGlass = null;
+      try { savedGlass = localStorage.getItem('liquidGlass'); } catch (e) {}
+      document.documentElement.classList.add('dark-theme');
+      document.documentElement.setAttribute('data-theme', 'dark');
       var isGlass = savedGlass !== 'off';
       document.documentElement.classList.toggle('liquid-glass', isGlass);
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
-  <link rel="stylesheet" href="css/tokens.css?v=8.0">
-  <link rel="stylesheet" href="css/base.css?v=8.0">
-  <link rel="stylesheet" href="css/layout.css?v=8.0">
-  <link rel="stylesheet" href="css/components.css?v=8.0">
+  <link rel="stylesheet" href="css/tokens.css?v=9.0">
+  <link rel="stylesheet" href="css/base.css?v=9.0">
+  <link rel="stylesheet" href="css/layout.css?v=9.0">
+  <link rel="stylesheet" href="css/components.css?v=9.0">
   <style>
-    .page-container {
-      width: 100%;
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 48px 24px 64px;
-    }
     .about-hero {
-      margin-bottom: 48px;
-    }
-    .about-hero h1 {
-      font-size: var(--text-xl);
-      font-weight: 500;
-      margin-bottom: 12px;
-      color: var(--color-ink);
+      margin-bottom: 96px;
     }
     .about-hero p {
-      font-size: var(--text-base);
-      color: var(--color-text-secondary);
-      max-width: 660px;
-      line-height: 1.65;
+      max-width: var(--measure-body);
+      margin-top: 16px;
     }
-    .about-metrics-strip {
+    .about-stats-row {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      margin-top: 24px;
+      margin-top: 48px;
+      border-top: 1px solid var(--color-border);
+      border-bottom: 1px solid var(--color-border);
     }
-    @media (max-width: 720px) {
-      .about-metrics-strip {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+    .about-stat {
+      padding: 24px 24px 24px 0;
+    }
+    .about-stat + .about-stat {
+      border-left: 1px solid var(--color-border);
+      padding-left: 24px;
     }
     .about-stat-num {
       font-family: var(--font-family-mono);
-      font-size: 20px;
+      font-size: 28px;
+      line-height: 1.2;
       font-weight: 500;
       color: var(--color-ink);
+      font-variant-numeric: tabular-nums;
     }
     .about-stat-label {
-      font-size: 12px;
-      color: var(--color-text-tertiary);
-      margin-top: 4px;
+      font-size: var(--text-label);
+      color: var(--color-text-secondary);
+      margin-top: 8px;
     }
     .section-block {
-      margin-bottom: 48px;
+      margin-bottom: 96px;
+    }
+    .section-block:last-child {
+      margin-bottom: 0;
     }
     .section-block h2 {
-      font-size: var(--text-lg);
-      font-weight: 500;
-      color: var(--color-ink);
-      margin-bottom: 12px;
-    }
-    .section-block p {
-      color: var(--color-text-secondary);
-      line-height: 1.65;
       margin-bottom: 16px;
+    }
+    .section-block > p {
+      max-width: var(--measure-body);
     }
     .pillars-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-      margin-top: 16px;
-    }
-    @media (max-width: 640px) {
-      .pillars-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-    .pillar-icon-box {
-      width: 36px;
-      height: 36px;
-      border-radius: var(--radius-control);
-      background: var(--color-primary-subtle);
-      color: var(--color-brand-mark);
-      border: 1px solid var(--color-border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 12px;
-    }
-    .pillar-icon-box svg {
-      width: 16px;
-      height: 16px;
+      gap: 24px;
+      margin-top: 32px;
     }
     .pillar-card h3 {
-      font-size: var(--text-base);
-      font-weight: 500;
+      margin-top: 16px;
       margin-bottom: 8px;
-      color: var(--color-ink);
     }
     .pillar-card p {
       font-size: var(--text-sm);
-      color: var(--color-text-secondary);
-      line-height: 1.55;
-      margin-bottom: 0;
+      line-height: var(--line-height-sm);
+      max-width: 48ch;
+      margin: 0;
     }
-    .pipeline-steps {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-top: 16px;
-    }
-    .pipeline-item {
-      display: flex;
-      gap: 16px;
-      align-items: flex-start;
-    }
-    .pipeline-num {
-      font-family: var(--font-family-mono);
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--color-brand-mark);
-      background: var(--color-primary-subtle);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-control);
-      padding: 6px 10px;
-      flex-shrink: 0;
-    }
-    .pipeline-text h3 {
-      font-size: var(--text-base);
-      font-weight: 500;
-      margin-bottom: 4px;
-      color: var(--color-ink);
-    }
-    .pipeline-text p {
-      font-size: var(--text-sm);
-      color: var(--color-text-secondary);
-      line-height: 1.55;
-      margin-bottom: 0;
-    }
-    .tech-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 16px;
-    }
-    .tech-tag {
-      font-family: var(--font-family-mono);
-      background: var(--color-surface-raised);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-tag);
-      padding: 4px 10px;
-      font-size: 12px;
-      font-weight: 400;
-      color: var(--color-text-secondary);
-    }
-    .author-card {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      margin-top: 16px;
-    }
-    .author-avatar {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: var(--color-brand-mark);
-      color: var(--color-primary-text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      font-weight: 500;
-      flex-shrink: 0;
-    }
-    html.dark-theme .author-avatar {
-      color: #05070B;
-    }
-    .author-info h3 {
-      font-size: var(--text-md);
-      font-weight: 500;
-      color: var(--color-ink);
-      margin-bottom: 4px;
-    }
-    .author-info .role {
-      font-size: var(--text-sm);
-      color: var(--color-text-tertiary);
-      margin-bottom: 12px;
-    }
-    .author-links {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    @media (max-width: 640px) {
-      .author-card {
-        flex-direction: column;
-        text-align: center;
-        gap: 16px;
+    @media (max-width: 767px) {
+      .about-hero,
+      .section-block {
+        margin-bottom: 64px;
       }
-      .author-links {
-        justify-content: center;
+      .about-stats-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .about-stat {
+        padding: 16px 16px 16px 0;
+      }
+      .about-stat:nth-child(odd) {
+        border-left: none;
+        padding-left: 0;
+      }
+      .about-stat:nth-child(n+3) {
+        border-top: 1px solid var(--color-border);
+      }
+      .pillars-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
       }
     }
   </style>
 </head>
 <body>
-  <header data-shell="header" data-active="about"></header>
+  <header data-shell="header" data-active=""></header>
 
   <main class="page-container">
     <section class="about-hero">
-      <h1>About LOCUS</h1>
+      <h1>About Locus</h1>
       <p>
-        Spatial commercial intelligence for Chennai. LOCUS combines a 4,345 H3 micro-locality database, Extra Trees hedonic rent modeling, and live Google Places ground truth to guide retail site decisions.
+        Locus helps shop owners choose a storefront in Chennai without relying on guesswork. Compare asking rents, street footfall, nearby competitors, and transit access side by side across the city.
       </p>
-      <div class="about-metrics-strip">
-        <div class="about-stat-box">
+
+      <div class="about-stats-row" aria-label="Dataset summary">
+        <div class="about-stat">
           <div class="about-stat-num">4,345</div>
-          <div class="about-stat-label">H3 hex localities</div>
+          <div class="about-stat-label">Chennai zones</div>
         </div>
-        <div class="about-stat-box">
+        <div class="about-stat">
           <div class="about-stat-num">143,473</div>
-          <div class="about-stat-label">Overture POIs indexed</div>
+          <div class="about-stat-label">Places indexed</div>
         </div>
-        <div class="about-stat-box">
+        <div class="about-stat">
           <div class="about-stat-num">71,885</div>
-          <div class="about-stat-label">Verified retail shops</div>
+          <div class="about-stat-label">Retail shops</div>
         </div>
-        <div class="about-stat-box">
+        <div class="about-stat">
           <div class="about-stat-num">90.1%</div>
-          <div class="about-stat-label">Rent estimator R&sup2;</div>
+          <div class="about-stat-label">Rent model accuracy</div>
         </div>
       </div>
     </section>
 
-    <section class="section-block">
-      <h2>The Problem We Address</h2>
+    <section class="section-block" id="why-locus">
+      <h2>Why Locus</h2>
       <p>
-        Opening a commercial storefront often depends on broker anecdotes, high-level demographic aggregates, or guesswork. A retail space in an oversaturated street corner or transit-isolated pocket can lead to costly operational losses. LOCUS standardizes site evaluation across micro-corridors using a transparent, multi-factor scoring and ML engine.
+        Signing a shop lease is one of the biggest bets a small business makes. Broker estimates rarely show whether a street is already crowded with similar stores or priced above nearby alternatives. Locus puts rent benchmarks, footfall, and local competition on one clear map so you can shortlist stronger sites before visiting in person.
       </p>
-    </section>
-
-    <section class="section-block">
-      <h2>Core Architectural Pillars</h2>
-      <div class="pillars-grid">
-        <div class="pillar-card">
-          <div class="pillar-icon-box">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          </div>
-          <h3>4,345 Chennai Localities</h3>
-          <p>Covers Greater Chennai Corporation, Tambaram, Avadi, and emerging peripheral industrial and tech corridors including OMR, GST Road, and Sriperumbudur.</p>
-        </div>
-
-        <div class="pillar-card">
-          <div class="pillar-icon-box">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a14 14 0 0 0 0 18 14 14 0 0 0 0-18"/><path d="M3 12h18"/></svg>
-          </div>
-          <h3>Google Places Ground Truth</h3>
-          <p>Live queries to Google Places API (New) pull competitor pins, user ratings, and reviews to confirm site viability before making lease commitments.</p>
-        </div>
-
-        <div class="pillar-card">
-          <div class="pillar-icon-box">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-          </div>
-          <h3>Multi-Factor Scoring</h3>
-          <p>Balances estimated commercial rent, footfall traffic, transit connectivity, and competitor density into a normalized 0–100 suitability index.</p>
-        </div>
-
-        <div class="pillar-card">
-          <div class="pillar-icon-box">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
-          </div>
-          <h3>Hybrid Persistence</h3>
-          <p>Fast local SQLite caching paired with Google Cloud Firestore serverless synchronization for user searches, saved preferences, and favorites.</p>
-        </div>
-      </div>
     </section>
 
     <section class="section-block" id="hedonic-model">
-      <h2>How the 4-Step Analysis Works</h2>
-      <div class="pipeline-steps">
-        <div class="pipeline-item">
-          <div class="pipeline-num">01</div>
-          <div class="pipeline-text">
-            <h3>Spatial Filtering</h3>
-            <p>Uses the Haversine formula to compute geodesic distances across all 4,345 localities, isolating candidates within a user-selected 1 km to 15 km radius of the anchor point.</p>
-          </div>
-        </div>
-
-        <div class="pipeline-item">
-          <div class="pipeline-num">02</div>
-          <div class="pipeline-text">
-            <h3>Weighted Normalization</h3>
-            <p>Applies customizable weights (Rent, Footfall, Transit Access, Competition) summing to 100%, or selects from retail presets tuned for clinics, restaurants, IT services, and auto workshops.</p>
-          </div>
-        </div>
-
-        <div class="pipeline-item">
-          <div class="pipeline-num">03</div>
-          <div class="pipeline-text">
-            <h3>Unsupervised K-Means Clustering</h3>
-            <p>Groups localities into 5 distinct economic archetypes using scikit-learn: Commercial Hub, Residential Zone, Transit Corridor, Emerging Area, and Premium District.</p>
-          </div>
-        </div>
-
-        <div class="pipeline-item">
-          <div class="pipeline-num">04</div>
-          <div class="pipeline-text">
-            <h3>Ground Truth Verification</h3>
-            <p>Displays ranked candidates on an interactive map alongside competitor establishments, estimated rent bands, and side-by-side trade-off metrics.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section-block" id="data-sources">
-      <h2>Technology Stack &amp; Data Sources</h2>
+      <h2>How Locus works</h2>
       <p>
-        The platform operates on a Python FastAPI backend with ML and spatial pipelines built on scikit-learn Extra Trees (90.1% R&sup2; holdout rent estimation on blended rent), Overture Maps POI signals (143,473 verified places, 71,885 retail shops), K-Means economic clustering, and live Google Maps Platform telemetry.
+        We divide Chennai into 4,345 equal-area hexagonal zones (using the H3 spatial grid) so every neighborhood is measured on the same scale, from dense high streets to outer growth corridors.
       </p>
-      <div class="tech-tags">
-        <span class="tech-tag">Python 3.11+</span>
-        <span class="tech-tag">FastAPI</span>
-        <span class="tech-tag">Extra Trees Hedonic ML</span>
-        <span class="tech-tag">scikit-learn K-Means</span>
-        <span class="tech-tag">Overture Maps POIs</span>
-        <span class="tech-tag">H3 Hex Grid (4,345 Zones)</span>
-        <span class="tech-tag">Google Maps JS API</span>
-        <span class="tech-tag">Google Places API (New)</span>
-        <span class="tech-tag">Google Cloud Firestore</span>
-        <span class="tech-tag">Inter Typography</span>
-      </div>
-    </section>
 
-    <section class="section-block">
-      <h2>Built By</h2>
-      <div class="author-card">
-        <div class="author-avatar">VC</div>
-        <div class="author-info">
-          <h3>Vikas Chintada</h3>
-          <div class="role">Creator & Developer</div>
-          <p style="margin-bottom: 1rem; font-size: var(--text-sm);">
-            Built as a spatial intelligence portfolio project exploring location analytics for retail expansion in South India.
-          </p>
-          <div class="author-links">
-            <a href="https://www.linkedin.com/in/vikas-chintada-4a262029b/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
-              LinkedIn Profile &rarr;
-            </a>
-            <a href="https://github.com/Vikas17187/Locus_Copilot" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
-              GitHub Repository &rarr;
-            </a>
-            <a href="mailto:vikasoo474@gmail.com" class="btn btn-secondary btn-sm">
-              vikasoo474@gmail.com
-            </a>
-          </div>
-        </div>
+      <div class="pillars-grid">
+        <article class="pillar-card">
+          <svg class="locus-plain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>
+          <h3>Site scoring</h3>
+          <p>Set how much rent, footfall, local competition, and transit matter for your business. Every zone inside your search radius gets a clear 0–100 fit score.</p>
+        </article>
+
+        <article class="pillar-card">
+          <svg class="locus-plain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <h3>Rent model</h3>
+          <p>Our rent estimator learns how local shop density, transit links, and neighborhood traits relate to rent, flagging zones that look undervalued or overpriced.</p>
+        </article>
+
+        <article class="pillar-card">
+          <svg class="locus-plain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <h3>Market clusters</h3>
+          <p>Zones are grouped into five types—commercial hubs, residential zones, transit corridors, emerging areas, and premium districts—so you can spot areas that fit your format.</p>
+        </article>
+
+        <article class="pillar-card" id="data-sources">
+          <svg class="locus-plain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <h3>Places and checks</h3>
+          <p>Baseline shop and amenity counts come from open map data, paired with live nearby competitor checks and practical lease risks before you commit.</p>
+        </article>
       </div>
     </section>
   </main>
@@ -384,12 +186,12 @@
   <footer data-shell="footer"></footer>
   <nav data-shell="mobile" data-active="about"></nav>
 
-  <script src="js/dom.js?v=8.0"></script>
-  <script src="js/displacement-utils.js?v=8.0"></script>
-  <script src="js/glass-element.js?v=8.0"></script>
-  <script src="js/theme.js?v=8.0"></script>
-  <script src="js/api.js?v=8.0"></script>
-  <script src="js/shell.js?v=8.0"></script>
-  <script src="js/auth.js?v=8.0"></script>
+  <script src="js/dom.js?v=9.0"></script>
+  <script src="js/displacement-utils.js?v=9.0"></script>
+  <script src="js/glass-element.js?v=9.0"></script>
+  <script src="js/theme.js?v=9.0"></script>
+  <script src="js/api.js?v=9.0"></script>
+  <script src="js/shell.js?v=9.0"></script>
+  <script src="js/auth.js?v=9.0"></script>
 </body>
 </html>

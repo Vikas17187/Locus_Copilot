@@ -28,16 +28,16 @@ except ImportError:
 
 # Cluster profile labels (assigned after analyzing centroids)
 CLUSTER_PROFILES = {
-    0: {"name": "Commercial Hub", "icon": "commercial", "color": "#0072B2",
+    0: {"name": "Commercial hub", "icon": "commercial", "color": "#2DD4BF",
         "description": "High foot traffic, dense retail footprint, established customer catchment"},
-    1: {"name": "Residential Zone", "icon": "residential", "color": "#E69F00",
+    1: {"name": "Residential zone", "icon": "residential", "color": "#60A5FA",
         "description": "Lower commercial density, affordable rent, high neighborhood loyalty"},
-    2: {"name": "Transit Corridor", "icon": "transit", "color": "#009E73",
-        "description": "Multimodal CMRL and bus connectivity, high commuter velocity"},
-    3: {"name": "Emerging Area", "icon": "emerging", "color": "#CC79A7",
-        "description": "Rapid residential growth, expanding retail demand, low competition"},
-    4: {"name": "Premium District", "icon": "premium", "color": "#56B4E9",
-        "description": "High purchasing power, premier high-street retail, steep rental brackets"},
+    2: {"name": "Transit corridor", "icon": "transit", "color": "#A78BFA",
+        "description": "Multimodal metro and bus connectivity, high commuter velocity"},
+    3: {"name": "Emerging area", "icon": "emerging", "color": "#F5B544",
+        "description": "Rapid residential growth, expanding retail demand, lower competition"},
+    4: {"name": "Premium district", "icon": "premium", "color": "#F472B6",
+        "description": "High purchasing power, premier high-street retail, higher rental brackets"},
 }
 
 
@@ -142,13 +142,13 @@ class LocationClusterer:
 
         # Assign profiles based on dominant trait
         used_profiles = set()
-        profile_keys = ["Commercial Hub", "Residential Zone", "Transit Corridor", "Emerging Area", "Premium District"]
+        profile_keys = ["Commercial hub", "Residential zone", "Transit corridor", "Emerging area", "Premium district"]
         profile_map = {
-            "Commercial Hub": "commercial",
-            "Transit Corridor": "transit",
-            "Residential Zone": "affordable",
-            "Emerging Area": "crowd",
-            "Premium District": "premium",
+            "Commercial hub": "commercial",
+            "Transit corridor": "transit",
+            "Residential zone": "affordable",
+            "Emerging area": "crowd",
+            "Premium district": "premium",
         }
 
         # Sort clusters by their highest-scoring trait

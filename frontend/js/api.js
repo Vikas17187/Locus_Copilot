@@ -60,10 +60,12 @@
       if (response.status === 401 && token) {
         safeRemoveStorage('token');
         safeRemoveStorage('email');
+        safeRemoveStorage('full_name');
         safeRemoveStorage('is_admin');
         if (typeof window.Auth !== 'undefined' && typeof window.Auth.renderNavAuth === 'function') {
           window.Auth.renderNavAuth();
         }
+        window.dispatchEvent(new CustomEvent('locus:session-expired'));
       }
 
       const data = await response.json().catch(() => ({}));

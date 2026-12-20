@@ -1,60 +1,42 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark-theme" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Contact the LOCUS developer regarding datasets, scoring weights, or coverage.">
-  <title>LOCUS — Contact</title>
+  <meta name="description" content="Get in touch with Locus about Chennai zones, rent estimates, or feedback.">
+  <title>Contact — Locus</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
   <script>
     (function () {
-      var savedTheme = null, savedGlass = null;
-      try {
-        savedTheme = localStorage.getItem('theme');
-        savedGlass = localStorage.getItem('liquidGlass');
-      } catch (e) {}
-      var isDark = savedTheme !== 'light';
-      document.documentElement.classList.toggle('dark-theme', isDark);
-      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-
+      var savedGlass = null;
+      try { savedGlass = localStorage.getItem('liquidGlass'); } catch (e) {}
+      document.documentElement.classList.add('dark-theme');
+      document.documentElement.setAttribute('data-theme', 'dark');
       var isGlass = savedGlass !== 'off';
       document.documentElement.classList.toggle('liquid-glass', isGlass);
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
-  <link rel="stylesheet" href="css/tokens.css?v=8.0">
-  <link rel="stylesheet" href="css/base.css?v=8.0">
-  <link rel="stylesheet" href="css/layout.css?v=8.0">
-  <link rel="stylesheet" href="css/components.css?v=8.0">
+  <link rel="stylesheet" href="css/tokens.css?v=9.0">
+  <link rel="stylesheet" href="css/base.css?v=9.0">
+  <link rel="stylesheet" href="css/layout.css?v=9.0">
+  <link rel="stylesheet" href="css/components.css?v=9.0">
   <style>
-    .page-container {
-      width: 100%;
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 48px 24px 64px;
-    }
     .contact-hero {
-      margin-bottom: 32px;
-    }
-    .contact-hero h1 {
-      font-size: var(--text-xl);
-      font-weight: 500;
-      margin-bottom: 8px;
-      color: var(--color-ink);
+      margin-bottom: 48px;
     }
     .contact-hero p {
-      font-size: var(--text-base);
-      color: var(--color-text-secondary);
-      max-width: 600px;
-      line-height: 1.6;
+      max-width: var(--measure-body);
+      margin-top: 12px;
     }
     .contact-layout {
       display: grid;
-      grid-template-columns: 1.35fr 1fr;
+      grid-template-columns: 1.4fr 1fr;
       gap: 24px;
+      align-items: start;
     }
     .info-card {
       display: flex;
@@ -66,15 +48,13 @@
       flex-direction: column;
       gap: 4px;
     }
-    .info-item h3 {
-      font-size: var(--text-sm);
+    .info-item-label {
+      font-size: var(--text-label);
       font-weight: 500;
-      color: var(--color-ink);
+      color: var(--color-text-secondary);
     }
     .info-item p {
       font-size: var(--text-sm);
-      color: var(--color-text-secondary);
-      line-height: 1.5;
       margin: 0;
     }
     .status-alert {
@@ -86,31 +66,35 @@
     }
     .status-alert.success {
       background: var(--color-success-bg);
-      border: 1px solid var(--color-success);
+      border: 1px solid rgba(45, 212, 191, 0.35);
       color: var(--color-success);
       display: block;
     }
     .status-alert.error {
       background: var(--color-error-bg);
-      border: 1px solid var(--color-error);
+      border: 1px solid rgba(248, 113, 113, 0.35);
       color: var(--color-error);
       display: block;
     }
-    @media (max-width: 768px) {
+    @media (max-width: 767px) {
       .contact-layout {
         grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .contact-hero {
+        margin-bottom: 32px;
       }
     }
   </style>
 </head>
 <body>
-  <header data-shell="header" data-active="contact"></header>
+  <header data-shell="header" data-active=""></header>
 
   <main class="page-container">
     <section class="contact-hero">
-      <h1>Contact the Developer</h1>
+      <h1>Get in touch</h1>
       <p>
-        Have feedback about the dataset, questions regarding the scoring weights, or suggestions for expanding coverage? Send a direct message below.
+        Have a question about a Chennai zone, rent estimate, or feature idea? Send a note below.
       </p>
     </section>
 
@@ -139,7 +123,7 @@
               id="senderEmail"
               name="email"
               class="form-control"
-              placeholder="name@company.com"
+              placeholder="you@example.com"
               required
               autocomplete="email"
             >
@@ -152,19 +136,19 @@
               id="senderSubject"
               name="subject"
               class="form-control"
-              placeholder="Dataset query or UI note"
+              placeholder="Question about a zone"
               required
             >
           </div>
 
-          <div class="form-group">
+          <div class="form-group" style="margin-bottom:24px;">
             <label class="form-label" for="senderMessage">Message</label>
             <textarea
               id="senderMessage"
               name="message"
               class="form-control"
               rows="5"
-              placeholder="Details or locality name"
+              placeholder="Share details or the zone name"
               required
               style="resize:vertical;"
             ></textarea>
@@ -178,36 +162,23 @@
 
       <aside class="info-card">
         <div class="info-item">
-          <h3>Direct Email</h3>
+          <div class="info-item-label">Email</div>
           <p>
-            <a href="mailto:vikasoo474@gmail.com" class="inline-link">
-              vikasoo474@gmail.com
-            </a>
+            <a href="mailto:vikasoo474@gmail.com" class="inline-link">vikasoo474@gmail.com</a>
           </p>
         </div>
 
         <div class="info-item">
-          <h3>Professional Profile</h3>
+          <div class="info-item-label">LinkedIn</div>
           <p>
-            <a href="https://www.linkedin.com/in/vikas-chintada-4a262029b/" target="_blank" rel="noopener noreferrer" class="inline-link">
-              Connect on LinkedIn &rarr;
-            </a>
+            <a href="https://www.linkedin.com/in/vikas-chintada-4a262029b/" target="_blank" rel="noopener noreferrer" class="inline-link">Vikas Chintada &rarr;</a>
           </p>
         </div>
 
         <div class="info-item">
-          <h3>Open Source Codebase</h3>
+          <div class="info-item-label">Source code</div>
           <p>
-            <a href="https://github.com/Vikas17187/Locus_Copilot" target="_blank" rel="noopener noreferrer" class="inline-link">
-              GitHub Repository &rarr;
-            </a>
-          </p>
-        </div>
-
-        <div class="info-item">
-          <h3>Message Handling Policy</h3>
-          <p>
-            Submissions are transmitted directly to the FastAPI backend. If the service is temporarily unreachable, an error banner is shown instead of a false confirmation.
+            <a href="https://github.com/Vikas17187/Locus_Copilot" target="_blank" rel="noopener noreferrer" class="inline-link">GitHub &rarr;</a>
           </p>
         </div>
       </aside>
@@ -215,15 +186,15 @@
   </main>
 
   <footer data-shell="footer"></footer>
-  <nav data-shell="mobile" data-active="contact"></nav>
+  <nav data-shell="mobile" data-active=""></nav>
 
-  <script src="js/dom.js?v=8.0"></script>
-  <script src="js/displacement-utils.js?v=8.0"></script>
-  <script src="js/glass-element.js?v=8.0"></script>
-  <script src="js/theme.js?v=8.0"></script>
-  <script src="js/api.js?v=8.0"></script>
-  <script src="js/shell.js?v=8.0"></script>
-  <script src="js/auth.js?v=8.0"></script>
+  <script src="js/dom.js?v=9.0"></script>
+  <script src="js/displacement-utils.js?v=9.0"></script>
+  <script src="js/glass-element.js?v=9.0"></script>
+  <script src="js/theme.js?v=9.0"></script>
+  <script src="js/api.js?v=9.0"></script>
+  <script src="js/shell.js?v=9.0"></script>
+  <script src="js/auth.js?v=9.0"></script>
   <script>
     function showAlert(message, type) {
       const el = document.getElementById('statusAlert');
@@ -248,12 +219,12 @@
       const btn = document.getElementById('submitBtn');
 
       if (!name || !email || !message) {
-        showAlert('Please fill in your name, email, and message.', 'error');
+        showAlert('Please enter your name, email, and message.', 'error');
         return;
       }
 
       btn.disabled = true;
-      btn.textContent = 'Sending message...';
+      btn.textContent = 'Sending';
 
       try {
         const data = await API.fetch('/contact', {
@@ -262,13 +233,13 @@
         });
 
         if (data && data.success) {
-          showAlert(`Message received, ${name}. We will reply via email.`, 'success');
+          showAlert(`Message received, ${name}. We will reply by email.`, 'success');
           document.getElementById('contactForm').reset();
         } else {
-          showAlert(data.detail || 'Message could not be processed. Please email vikasoo474@gmail.com directly.', 'error');
+          showAlert(data.detail || 'Could not send message. Please email vikasoo474@gmail.com directly.', 'error');
         }
       } catch (err) {
-        showAlert(`Failed to send message: ${err.message}. Please email vikasoo474@gmail.com directly.`, 'error');
+        showAlert(`Could not send message: ${err.message}. Please email vikasoo474@gmail.com directly.`, 'error');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Send message';

@@ -1,69 +1,48 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark-theme" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Create a LOCUS account to save Chennai localities, search history, and priority weights.">
-  <title>LOCUS — Create Account</title>
+  <meta name="description" content="Create a Locus account to save Chennai zones and presets.">
+  <title>Sign up — Locus</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
   <script>
     (function () {
-      var savedTheme = null, savedGlass = null;
-      try {
-        savedTheme = localStorage.getItem('theme');
-        savedGlass = localStorage.getItem('liquidGlass');
-      } catch (e) {}
-      var isDark = savedTheme !== 'light';
-      document.documentElement.classList.toggle('dark-theme', isDark);
-      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-
+      var savedGlass = null;
+      try { savedGlass = localStorage.getItem('liquidGlass'); } catch (e) {}
+      document.documentElement.classList.add('dark-theme');
+      document.documentElement.setAttribute('data-theme', 'dark');
       var isGlass = savedGlass !== 'off';
       document.documentElement.classList.toggle('liquid-glass', isGlass);
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
-  <link rel="stylesheet" href="css/tokens.css?v=8.0">
-  <link rel="stylesheet" href="css/base.css?v=8.0">
-  <link rel="stylesheet" href="css/layout.css?v=8.0">
-  <link rel="stylesheet" href="css/components.css?v=8.0">
+  <link rel="stylesheet" href="css/tokens.css?v=9.0">
+  <link rel="stylesheet" href="css/base.css?v=9.0">
+  <link rel="stylesheet" href="css/layout.css?v=9.0">
+  <link rel="stylesheet" href="css/components.css?v=9.0">
   <style>
-    body {
-      min-height: 100vh;
+    .auth-main {
+      flex: 1;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 88px 24px 32px;
+      padding: 96px 16px 48px;
     }
     .auth-container {
       width: 100%;
       max-width: 440px;
-      position: relative;
-      z-index: 2;
-    }
-    .auth-header-bar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 40;
-      padding: 16px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .auth-card {
-      position: relative;
     }
     .auth-title {
-      font-size: var(--text-lg);
+      font-family: var(--font-family-display);
+      font-size: var(--text-section);
+      line-height: var(--line-height-section);
       font-weight: 500;
       color: var(--color-ink);
-      margin-bottom: 4px;
+      margin-bottom: 8px;
     }
     .auth-sub {
       font-size: var(--text-sm);
@@ -79,13 +58,13 @@
     }
     .auth-status.error {
       background: var(--color-error-bg);
-      border: 1px solid var(--color-error);
+      border: 1px solid rgba(248, 113, 113, 0.35);
       color: var(--color-error);
       display: block;
     }
     .auth-status.success {
       background: var(--color-success-bg);
-      border: 1px solid var(--color-success);
+      border: 1px solid rgba(45, 212, 191, 0.35);
       color: var(--color-success);
       display: block;
     }
@@ -94,114 +73,119 @@
 <body>
   <div data-shell="auth-header"></div>
 
-  <main class="auth-container">
-    <div class="auth-card">
-      <h1 class="auth-title">Create account</h1>
-      <p class="auth-sub">Save criteria weights, favorite spots, and notes.</p>
+  <main class="auth-main">
+    <div class="auth-container">
+      <div class="auth-card">
+        <h1 class="auth-title">Create account</h1>
+        <p class="auth-sub">Save your favorite zones, presets, and searches.</p>
 
-      <div id="statusMsg" class="auth-status" role="alert" aria-live="polite"></div>
+        <div id="statusMsg" class="auth-status" role="alert" aria-live="polite"></div>
 
-      <form id="registerForm" onsubmit="handleRegister(event)" novalidate>
-        <div class="form-group">
-          <label class="form-label" for="fullNameInput">Full name</label>
-          <input
-            type="text"
-            id="fullNameInput"
-            name="full_name"
-            class="form-control"
-            placeholder="Ramesh Kumar"
-            required
-            autocomplete="name"
-          >
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="emailInput">Email address</label>
-          <input
-            type="email"
-            id="emailInput"
-            name="email"
-            class="form-control"
-            placeholder="you@company.com"
-            required
-            autocomplete="email"
-          >
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="passwordInput">Password (6–72 characters)</label>
-          <div class="password-field-wrapper">
+        <form id="registerForm" onsubmit="handleRegister(event)" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="fullNameInput">Full name</label>
             <input
-              type="password"
-              id="passwordInput"
-              name="password"
+              type="text"
+              id="fullNameInput"
+              name="full_name"
               class="form-control"
-              placeholder="Create a password"
+              placeholder="Ramesh Kumar"
               required
-              minlength="6"
-              maxlength="72"
-              autocomplete="new-password"
+              autocomplete="name"
             >
-            <button
-              type="button"
-              class="password-toggle-btn"
-              onclick="togglePasswordVisibility('passwordInput', this)"
-              aria-label="Show password"
-              title="Show password"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
           </div>
-        </div>
 
-        <div class="form-group">
-          <label class="form-label" for="confirmPasswordInput">Confirm password</label>
-          <div class="password-field-wrapper">
+          <div class="form-group">
+            <label class="form-label" for="emailInput">Email address</label>
             <input
-              type="password"
-              id="confirmPasswordInput"
-              name="confirmPassword"
+              type="email"
+              id="emailInput"
+              name="email"
               class="form-control"
-              placeholder="Repeat your password"
+              placeholder="you@example.com"
               required
-              minlength="6"
-              maxlength="72"
-              autocomplete="new-password"
+              autocomplete="email"
             >
-            <button
-              type="button"
-              class="password-toggle-btn"
-              onclick="togglePasswordVisibility('confirmPasswordInput', this)"
-              aria-label="Show password"
-              title="Show password"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
           </div>
-        </div>
 
-        <button type="submit" class="btn btn-primary btn-block" id="submitBtn" style="margin-top:12px;">
-          Create account
-        </button>
-      </form>
+          <div class="form-group">
+            <label class="form-label" for="passwordInput">Password (6–72 characters)</label>
+            <div class="password-field-wrapper">
+              <input
+                type="password"
+                id="passwordInput"
+                name="password"
+                class="form-control"
+                placeholder="Create a password"
+                required
+                minlength="6"
+                maxlength="72"
+                autocomplete="new-password"
+              >
+              <button
+                type="button"
+                class="password-toggle-btn"
+                onclick="togglePasswordVisibility('passwordInput', this)"
+                aria-label="Show password"
+                title="Show password"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
 
-      <p style="font-size:var(--text-sm);color:var(--color-text-secondary);text-align:center;margin-top:24px;">
-        Already have an account? <a href="login.html" class="inline-link">Sign in</a>
-      </p>
+          <div class="form-group" style="margin-bottom:24px;">
+            <label class="form-label" for="confirmPasswordInput">Confirm password</label>
+            <div class="password-field-wrapper">
+              <input
+                type="password"
+                id="confirmPasswordInput"
+                name="confirmPassword"
+                class="form-control"
+                placeholder="Repeat your password"
+                required
+                minlength="6"
+                maxlength="72"
+                autocomplete="new-password"
+              >
+              <button
+                type="button"
+                class="password-toggle-btn"
+                onclick="togglePasswordVisibility('confirmPasswordInput', this)"
+                aria-label="Show password"
+                title="Show password"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="submitBtn">
+            Create account
+          </button>
+        </form>
+
+        <p style="font-size:var(--text-sm);color:var(--color-text-secondary);text-align:center;margin-top:24px;">
+          Already have an account? <a href="login.html" class="inline-link">Sign in</a>
+        </p>
+      </div>
     </div>
   </main>
 
-  <script src="js/dom.js?v=8.0"></script>
-  <script src="js/displacement-utils.js?v=8.0"></script>
-  <script src="js/glass-element.js?v=8.0"></script>
-  <script src="js/theme.js?v=8.0"></script>
-  <script src="js/api.js?v=8.0"></script>
-  <script src="js/shell.js?v=8.0"></script>
-  <script src="js/auth.js?v=8.0"></script>
+  <footer data-shell="footer"></footer>
+
+  <script src="js/dom.js?v=9.0"></script>
+  <script src="js/displacement-utils.js?v=9.0"></script>
+  <script src="js/glass-element.js?v=9.0"></script>
+  <script src="js/theme.js?v=9.0"></script>
+  <script src="js/api.js?v=9.0"></script>
+  <script src="js/shell.js?v=9.0"></script>
+  <script src="js/auth.js?v=9.0"></script>
   <script>
     if (Auth.getToken()) {
       window.location.href = 'dashboard.html';
     }
+
     function togglePasswordVisibility(inputId, btn) {
       const input = document.getElementById(inputId);
       if (!input) return;
@@ -210,8 +194,8 @@
       btn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
       btn.title = isPassword ? 'Hide password' : 'Show password';
       btn.innerHTML = isPassword
-        ? '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
-        : '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
     }
 
     function showStatus(message, type = 'error') {
@@ -240,47 +224,38 @@
         showStatus('Please enter your full name.', 'error');
         return;
       }
-
       if (!email || !email.includes('@')) {
         showStatus('Please enter a valid email address.', 'error');
         return;
       }
-
       if (password.length < 6 || password.length > 72) {
         showStatus('Password must be between 6 and 72 characters.', 'error');
         return;
       }
-
       if (password !== confirm) {
         showStatus('Passwords do not match.', 'error');
         return;
       }
 
       btn.disabled = true;
-      btn.textContent = 'Creating account...';
+      btn.textContent = 'Creating account';
 
       try {
         const data = await API.fetch('/auth/register', {
           method: 'POST',
-          body: {
-            email: email,
-            password: password,
-            full_name: fullName
-          }
+          body: { email, password, full_name: fullName }
         });
 
         if (data && data.success) {
-          showStatus('Account created. Redirecting to sign in.', 'success');
-          setTimeout(() => {
-            window.location.href = 'login.html';
-          }, 900);
+          showStatus('Account created. Taking you to sign in.', 'success');
+          setTimeout(() => { window.location.href = 'login.html'; }, 700);
         } else {
-          showStatus(data.detail || 'Registration failed. Please try a different email.', 'error');
+          showStatus(data.detail || 'Could not create account. Try another email.', 'error');
           btn.disabled = false;
           btn.textContent = 'Create account';
         }
       } catch (err) {
-        showStatus(err.message || 'Registration failed.', 'error');
+        showStatus(err.message || 'Could not create account.', 'error');
         btn.disabled = false;
         btn.textContent = 'Create account';
       }

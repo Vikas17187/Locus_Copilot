@@ -1,19 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark-theme" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="LOCUS system administration console for operational metrics and user accounts.">
-  <title>LOCUS — Admin Console</title>
+  <meta name="description" content="Locus admin console for account management and usage totals.">
+  <title>Admin — Locus</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
   <script>
     (function () {
-      var savedTheme = null, savedGlass = null, token = null, isAdmin = false;
+      var savedGlass = null, token = null, isAdmin = false;
       try {
-        savedTheme = localStorage.getItem('theme');
         savedGlass = localStorage.getItem('liquidGlass');
         token = localStorage.getItem('token');
         isAdmin = localStorage.getItem('is_admin') === 'true';
@@ -26,60 +25,53 @@
         window.location.replace('dashboard.html');
         return;
       }
-      var isDark = savedTheme !== 'light';
-      document.documentElement.classList.toggle('dark-theme', isDark);
-      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-
+      document.documentElement.classList.add('dark-theme');
+      document.documentElement.setAttribute('data-theme', 'dark');
       var isGlass = savedGlass !== 'off';
       document.documentElement.classList.toggle('liquid-glass', isGlass);
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
-  <link rel="stylesheet" href="css/tokens.css?v=8.0">
-  <link rel="stylesheet" href="css/base.css?v=8.0">
-  <link rel="stylesheet" href="css/layout.css?v=8.0">
-  <link rel="stylesheet" href="css/components.css?v=8.0">
+  <link rel="stylesheet" href="css/tokens.css?v=9.0">
+  <link rel="stylesheet" href="css/base.css?v=9.0">
+  <link rel="stylesheet" href="css/layout.css?v=9.0">
+  <link rel="stylesheet" href="css/components.css?v=9.0">
   <style>
-    .admin-container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 32px 24px 64px;
-    }
     .admin-header-row {
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
-      margin-bottom: 24px;
+      margin-bottom: 32px;
       flex-wrap: wrap;
       gap: 16px;
-    }
-    .admin-header-row h1 {
-      font-size: var(--text-xl);
-      font-weight: 500;
-      color: var(--color-ink);
     }
     .admin-header-row p {
       font-size: var(--text-sm);
       color: var(--color-text-secondary);
-      margin: 0;
+      margin-top: 8px;
     }
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 32px;
+    }
+    @media (max-width: 840px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
     .stat-label {
-      font-size: var(--text-xs);
+      font-size: var(--text-label);
       font-weight: 500;
-      color: var(--color-text-tertiary);
+      color: var(--color-text-secondary);
       margin-bottom: 8px;
     }
     .stat-val {
       font-family: var(--font-family-mono);
       font-size: 28px;
       font-weight: 500;
-      line-height: 1;
+      line-height: 1.2;
       color: var(--color-ink);
       font-variant-numeric: tabular-nums;
     }
@@ -97,15 +89,14 @@
       max-width: 360px;
     }
     .search-input-wrapper input {
-      padding-left: 36px;
-      font-size: 16px;
+      padding-left: 40px;
     }
     .search-input-wrapper svg {
       position: absolute;
       left: 12px;
       top: 50%;
       transform: translateY(-50%);
-      color: var(--color-text-tertiary);
+      color: var(--color-text-hint);
       pointer-events: none;
     }
     .table-wrapper {
@@ -133,111 +124,78 @@
     tr:last-child td {
       border-bottom: none;
     }
-    .badge-admin {
-      background: var(--color-primary-subtle);
-      color: var(--color-brand-mark);
-    }
     .badge-user {
-      background: var(--color-surface-raised);
+      background: var(--color-surface-2);
       color: var(--color-text-secondary);
       border: 1px solid var(--color-border);
-    }
-    .badge-active {
-      background: var(--color-success-bg);
-      color: var(--color-success);
-    }
-    .badge-inactive {
-      background: var(--color-error-bg);
-      color: var(--color-error);
     }
   </style>
 </head>
 <body>
-  <header data-shell="header" data-active="admin"></header>
+  <header data-shell="header" data-active=""></header>
 
   <main class="admin-container">
     <div class="admin-header-row">
       <div>
-        <h1>System Administration</h1>
-        <p>Operational metrics and user account management.</p>
+        <h1>Administration</h1>
+        <p>Usage totals and account status.</p>
       </div>
-      <div>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="refreshAdminData()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-          Refresh all
-        </button>
-      </div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="refreshAdminData()">Refresh</button>
     </div>
 
-    <!-- Stats Overview -->
     <div class="stats-grid">
       <div class="stat-card">
-        <div class="stat-label">Total Registered Accounts</div>
+        <div class="stat-label">Accounts</div>
         <div class="stat-val" id="statUsers">-</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Total Analyses Run</div>
+        <div class="stat-label">Searches</div>
         <div class="stat-val" id="statSearches">-</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Bookmarked Localities</div>
+        <div class="stat-label">Saved zones</div>
         <div class="stat-val" id="statFavorites">-</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Active Users Today</div>
+        <div class="stat-label">Active today</div>
         <div class="stat-val" id="statActive">-</div>
       </div>
     </div>
 
-    <!-- User Management Table -->
     <section class="table-card">
       <div class="table-toolbar">
         <div class="search-input-wrapper">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-          <input
-            type="search"
-            id="userSearchInput"
-            class="form-control"
-            placeholder="Filter by name or email..."
-            oninput="handleSearchFilter(this.value)"
-            aria-label="Filter users by name or email"
-          >
+          <input type="search" id="userSearchInput" class="form-control" placeholder="Filter by name or email" oninput="handleSearchFilter(this.value)" aria-label="Filter users by name or email">
         </div>
-        <div style="font-size:var(--text-xs);color:var(--color-text-secondary);" id="userCountSummary">
-          Showing 0 users
-        </div>
+        <div style="font-size:13px;color:var(--color-text-secondary);" id="userCountSummary">Showing 0 users</div>
       </div>
 
       <div class="table-wrapper">
         <table>
           <thead>
             <tr>
-              <th scope="col">User Email</th>
-              <th scope="col">Full Name</th>
+              <th scope="col">Email</th>
+              <th scope="col">Name</th>
               <th scope="col">Role</th>
-              <th scope="col">Account Status</th>
-              <th scope="col">Registered</th>
-              <th scope="col">Last Login</th>
-              <th scope="col" style="text-align:right;">Actions</th>
+              <th scope="col">Status</th>
+              <th scope="col">Joined</th>
+              <th scope="col">Last sign in</th>
+              <th scope="col" style="text-align:right;">Action</th>
             </tr>
           </thead>
           <tbody id="usersTableBody">
-            <tr>
-              <td colspan="7" style="text-align:center;padding:2.5rem;color:var(--color-text-secondary);">
-                Loading user directory...
-              </td>
-            </tr>
+            <tr><td colspan="7" style="text-align:center;padding:32px;color:var(--color-text-secondary);">Loading accounts</td></tr>
           </tbody>
         </table>
       </div>
     </section>
   </main>
 
-  <!-- Accessible Confirmation Modal -->
   <div id="adminActionModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
       <div class="modal-header">
-        <h3 id="actionModalTitle" class="modal-title">Confirm status change</h3>
+        <h3 id="actionModalTitle" class="modal-title">Confirm change</h3>
         <button type="button" class="modal-close-btn" onclick="DOM.closeModal('adminActionModal')" aria-label="Close dialog">&times;</button>
       </div>
       <p id="actionModalMessage" style="font-size:var(--text-sm);color:var(--color-text-secondary);margin-bottom:24px;"></p>
@@ -249,21 +207,24 @@
   </div>
 
   <footer data-shell="footer"></footer>
-  <nav data-shell="mobile" data-active="admin"></nav>
+  <nav data-shell="mobile" data-active=""></nav>
 
-  <script src="js/dom.js?v=8.0"></script>
-  <script src="js/displacement-utils.js?v=8.0"></script>
-  <script src="js/glass-element.js?v=8.0"></script>
-  <script src="js/theme.js?v=8.0"></script>
-  <script src="js/api.js?v=8.0"></script>
-  <script src="js/shell.js?v=8.0"></script>
-  <script src="js/auth.js?v=8.0"></script>
+  <script src="js/dom.js?v=9.0"></script>
+  <script src="js/displacement-utils.js?v=9.0"></script>
+  <script src="js/glass-element.js?v=9.0"></script>
+  <script src="js/theme.js?v=9.0"></script>
+  <script src="js/api.js?v=9.0"></script>
+  <script src="js/shell.js?v=9.0"></script>
+  <script src="js/auth.js?v=9.0"></script>
   <script>
-    // Enforce admin authorization
+    window.addEventListener('locus:session-expired', () => {
+      window.location.replace('login.html?reason=expired&returnTo=admin.html');
+    });
+
     if (!Auth.getToken()) {
-      window.location.href = 'login.html';
+      window.location.replace('login.html?returnTo=admin.html');
     } else if (!Auth.isAdmin()) {
-      window.location.href = 'dashboard.html';
+      window.location.replace('dashboard.html');
     }
 
     let allUsers = [];
@@ -278,7 +239,8 @@
         document.getElementById('statFavorites').textContent = s.total_favorites ?? 0;
         document.getElementById('statActive').textContent = s.active_today ?? 0;
       } catch (err) {
-        DOM.showToast('Could not load admin stats: ' + (err.message || 'Unknown error'), 'error');
+        if (err && err.status === 401) return;
+        DOM.showToast('Could not load stats.', 'error');
       }
     }
 
@@ -288,12 +250,9 @@
         allUsers = (data && data.users) || [];
         renderUsersTable();
       } catch (err) {
+        if (err && err.status === 401) return;
         document.getElementById('usersTableBody').innerHTML = `
-          <tr>
-            <td colspan="7" style="text-align:center;padding:2.5rem;color:var(--color-error);">
-              Failed to load users: ${DOM.escapeHtml(err.message)}
-            </td>
-          </tr>
+          <tr><td colspan="7" style="text-align:center;padding:32px;color:var(--color-error);">Could not load accounts.</td></tr>
         `;
       }
     }
@@ -307,21 +266,12 @@
       const tbody = document.getElementById('usersTableBody');
       const filtered = allUsers.filter(u => {
         if (!currentFilter) return true;
-        const email = (u.email || '').toLowerCase();
-        const name = (u.full_name || '').toLowerCase();
-        return email.includes(currentFilter) || name.includes(currentFilter);
+        return (u.email || '').toLowerCase().includes(currentFilter) || (u.full_name || '').toLowerCase().includes(currentFilter);
       });
-
       document.getElementById('userCountSummary').textContent = `Showing ${filtered.length} of ${allUsers.length} users`;
 
       if (!filtered.length) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="7" style="text-align:center;padding:2.5rem;color:var(--color-text-secondary);">
-              No users matching "${DOM.escapeHtml(currentFilter)}"
-            </td>
-          </tr>
-        `;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--color-text-secondary);">No matching users.</td></tr>`;
         return;
       }
 
@@ -336,43 +286,19 @@
 
         let actionHtml = '—';
         if (!isAdmin) {
-          if (isActive) {
-            actionHtml = `
-              <button
-                type="button"
-                class="btn btn-ghost btn-sm admin-status-btn"
-                style="color:var(--color-error);"
-                data-user-id="${safeId}"
-                data-user-email="${email}"
-                data-action="deactivate"
-              >
-                Deactivate
-              </button>
-            `;
-          } else {
-            actionHtml = `
-              <button
-                type="button"
-                class="btn btn-ghost btn-sm admin-status-btn"
-                style="color:var(--color-success);"
-                data-user-id="${safeId}"
-                data-user-email="${email}"
-                data-action="activate"
-              >
-                Reactivate
-              </button>
-            `;
-          }
+          actionHtml = isActive
+            ? `<button type="button" class="btn btn-ghost btn-sm admin-status-btn" style="color:var(--color-error);" data-user-id="${safeId}" data-user-email="${email}" data-action="deactivate">Deactivate</button>`
+            : `<button type="button" class="btn btn-ghost btn-sm admin-status-btn" style="color:var(--color-accent);" data-user-id="${safeId}" data-user-email="${email}" data-action="activate">Reactivate</button>`;
         }
 
         return `
           <tr>
-            <td style="font-weight:600;">${email}</td>
+            <td style="font-weight:500;">${email}</td>
             <td>${name}</td>
-            <td><span class="badge ${isAdmin ? 'badge-admin' : 'badge-user'}">${isAdmin ? 'Admin' : 'User'}</span></td>
-            <td><span class="badge ${isActive ? 'badge-active' : 'badge-inactive'}">${isActive ? 'Active' : 'Inactive'}</span></td>
-            <td style="color:var(--color-text-tertiary);">${joined}</td>
-            <td style="color:var(--color-text-tertiary);">${lastLogin}</td>
+            <td><span class="badge ${isAdmin ? 'badge-primary' : 'badge-user'}">${isAdmin ? 'Admin' : 'User'}</span></td>
+            <td><span class="badge ${isActive ? 'badge-success' : 'badge-error'}">${isActive ? 'Active' : 'Inactive'}</span></td>
+            <td style="color:var(--color-text-hint);">${joined}</td>
+            <td style="color:var(--color-text-hint);">${lastLogin}</td>
             <td style="text-align:right;">${actionHtml}</td>
           </tr>
         `;
@@ -384,16 +310,14 @@
     function promptUserStatusChange(userId, email, action) {
       pendingTarget = { userId, email, action };
       const isDeactivate = action === 'deactivate';
-      document.getElementById('actionModalTitle').textContent = isDeactivate ? 'Deactivate Account' : 'Reactivate Account';
+      document.getElementById('actionModalTitle').textContent = isDeactivate ? 'Deactivate account' : 'Reactivate account';
       document.getElementById('actionModalMessage').textContent = isDeactivate
-        ? `Are you sure you want to deactivate ${email}? The user will not be able to log in.`
-        : `Are you sure you want to reactivate ${email}?`;
-
+        ? `Deactivate ${email}? They will not be able to sign in.`
+        : `Reactivate ${email}?`;
       const confirmBtn = document.getElementById('actionModalConfirmBtn');
       confirmBtn.className = isDeactivate ? 'btn btn-danger btn-sm' : 'btn btn-primary btn-sm';
-      confirmBtn.textContent = isDeactivate ? 'Deactivate User' : 'Reactivate User';
+      confirmBtn.textContent = isDeactivate ? 'Deactivate' : 'Reactivate';
       confirmBtn.onclick = executeUserStatusChange;
-
       DOM.openModal('adminActionModal');
     }
 
@@ -401,13 +325,9 @@
       if (!pendingTarget) return;
       const { userId, action } = pendingTarget;
       DOM.closeModal('adminActionModal');
-
       try {
-        const endpoint = `/admin/users/${userId}/${action}`;
-        await API.fetch(endpoint, { method: 'POST' });
-        // Refresh silently without losing scroll or search state
-        await loadUsers();
-        await loadStats();
+        await API.fetch(`/admin/users/${userId}/${action}`, { method: 'POST' });
+        await refreshAdminData();
       } catch (err) {
         DOM.showToast('Action failed: ' + err.message, 'error');
       } finally {
@@ -422,17 +342,11 @@
     document.addEventListener('click', (e) => {
       const btn = e.target.closest('.admin-status-btn');
       if (btn) {
-        promptUserStatusChange(
-          btn.getAttribute('data-user-id'),
-          btn.getAttribute('data-user-email'),
-          btn.getAttribute('data-action')
-        );
+        promptUserStatusChange(btn.getAttribute('data-user-id'), btn.getAttribute('data-user-email'), btn.getAttribute('data-action'));
       }
     });
 
-    document.addEventListener('DOMContentLoaded', () => {
-      refreshAdminData();
-    });
+    document.addEventListener('DOMContentLoaded', refreshAdminData);
   </script>
 </body>
 </html>

@@ -1,92 +1,51 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark-theme" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="LOCUS — Spatial commercial intelligence and retail site selection for Chennai.">
+  <meta name="description" content="Locus helps shop owners compare Chennai zones by rent, footfall, competition, and transit access.">
   <title>LOCUS</title>
 
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
 
-  <!-- Blocking Dark + Liquid Glass Bootstrapper -->
   <script>
     (function () {
-      var savedTheme = null, savedGlass = null;
-      try {
-        savedTheme = localStorage.getItem('theme');
-        savedGlass = localStorage.getItem('liquidGlass');
-      } catch (e) {}
-      var isDark = savedTheme !== 'light';
-      document.documentElement.classList.toggle('dark-theme', isDark);
-      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-
+      var savedGlass = null;
+      try { savedGlass = localStorage.getItem('liquidGlass'); } catch (e) {}
+      document.documentElement.classList.add('dark-theme');
+      document.documentElement.setAttribute('data-theme', 'dark');
       var isGlass = savedGlass !== 'off';
       document.documentElement.classList.toggle('liquid-glass', isGlass);
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
 
-  <link rel="stylesheet" href="css/tokens.css?v=8.0">
-  <link rel="stylesheet" href="css/base.css?v=8.0">
-  <link rel="stylesheet" href="css/layout.css?v=8.0">
-  <link rel="stylesheet" href="css/components.css?v=8.0">
+  <link rel="stylesheet" href="css/tokens.css?v=9.0">
+  <link rel="stylesheet" href="css/base.css?v=9.0">
+  <link rel="stylesheet" href="css/layout.css?v=9.0">
+  <link rel="stylesheet" href="css/components.css?v=9.0">
 
   <style>
-    .locus-landing-header {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: var(--z-header);
-      width: 100%;
-      height: 56px;
-      padding: 0 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      background: transparent;
-      transition: background-color 0.2s var(--ease-locus), border-color 0.2s var(--ease-locus);
-    }
-
-    html.liquid-glass .locus-landing-header {
-      background: var(--glass-surface-chrome-bg);
-      border-bottom: 1px solid var(--glass-surface-border);
-      backdrop-filter: var(--glass-chrome-blur);
-      -webkit-backdrop-filter: var(--glass-chrome-blur);
-    }
-
-    html:not(.liquid-glass) .locus-landing-header {
-      background: var(--color-surface);
-      border-bottom: 1px solid var(--color-border);
-    }
-
-    .locus-whisper-controls {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* Full-horizon hero composed so capability cards peek smoothly above the fold */
     .locus-hero-stage {
       position: relative;
       z-index: 2;
-      min-height: 76vh;
+      min-height: calc(74vh - var(--header-height));
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 112px 24px 48px;
+      padding: 96px 32px 48px;
       text-align: center;
     }
 
+    /* Wide tracking reserved exclusively for the LOCUS wordmark */
     .locus-wordmark {
       margin: 0;
-      font-family: var(--font-family-base);
-      font-size: clamp(3rem, 7.6vw, 5rem);
+      font-family: var(--font-family-display);
+      font-size: clamp(3.25rem, 8vw, 5.5rem);
       font-weight: 500;
       line-height: 1;
       letter-spacing: 0.24em;
@@ -98,10 +57,9 @@
     .locus-launch-wrap {
       margin-top: 32px;
       display: inline-block;
-      border-radius: 9999px;
+      border-radius: var(--radius-pill);
       text-decoration: none;
     }
-
     .locus-launch-wrap:hover {
       text-decoration: none;
     }
@@ -112,155 +70,63 @@
       justify-content: center;
       gap: 8px;
       height: 48px;
-      padding: 0 28px;
-      border-radius: 9999px;
-      font-size: 14px;
+      padding: 0 32px;
+      border-radius: var(--radius-pill);
+      font-size: var(--text-sm);
       font-weight: 500;
-      text-decoration: none;
       background: var(--color-primary);
       color: var(--color-primary-text);
-      transition: background-color 0.16s var(--ease-locus), color 0.16s var(--ease-locus), transform 0.16s var(--ease-locus);
+      transition: background-color 0.16s var(--ease-locus), transform 0.16s var(--ease-locus);
     }
-
     .locus-launch-wrap:hover .locus-launch-pill {
       background: var(--color-primary-hover);
     }
-
     .locus-launch-wrap:active .locus-launch-pill {
       transform: scale(0.98);
     }
-
     .locus-launch-pill .locus-arrow {
       display: inline-block;
       transition: transform 0.16s var(--ease-locus);
     }
-
     .locus-launch-wrap:hover .locus-arrow {
-      transform: translateX(3px);
+      transform: translateX(4px);
     }
 
     .locus-cta-lens {
-      border-radius: 9999px;
+      border-radius: var(--radius-pill);
     }
-
     html.liquid-glass .locus-launch-pill {
       background: transparent;
       color: var(--color-ink);
-    }
-
-    html.dark-theme.liquid-glass .locus-launch-pill {
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     }
-
     html.liquid-glass .locus-launch-wrap:hover .locus-launch-pill {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(241, 245, 249, 0.06);
     }
 
-    html:not(.dark-theme).liquid-glass .locus-launch-wrap:hover .locus-launch-pill {
-      background: rgba(255, 255, 255, 0.22);
-    }
-
-    /* Core capability grid */
     .locus-below-fold {
       position: relative;
       z-index: 2;
       width: 100%;
-      max-width: 1024px;
+      max-width: var(--container-max);
       margin: 0 auto;
-      padding: 16px 24px 80px;
+      padding: 32px var(--container-gutter) 96px;
     }
 
     @media (max-width: 767px) {
-      .locus-landing-header {
-        padding: 0 12px;
-        gap: 8px;
-      }
-
-      .locus-whisper-controls {
-        gap: 4px;
-      }
-
       .locus-hero-stage {
-        min-height: 70vh;
-        padding: 96px 20px 32px;
+        min-height: calc(68vh - var(--header-height));
+        padding: 64px 16px 32px;
       }
-
       .locus-below-fold {
-        padding: 12px 16px 64px;
+        padding: 16px 16px 64px;
       }
     }
   </style>
 </head>
 <body>
 
-  <header class="locus-landing-header" role="banner">
-    <a href="index.html" class="brand-logo" aria-label="LOCUS">
-      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M8 3.5H5A1.5 1.5 0 0 0 3.5 5v3"></path>
-        <path d="M16 3.5h3A1.5 1.5 0 0 1 20.5 5v3"></path>
-        <path d="M20.5 16v3a1.5 1.5 0 0 1-1.5 1.5h-3"></path>
-        <path d="M3.5 16v3A1.5 1.5 0 0 0 5 20.5h3"></path>
-        <circle cx="12" cy="12" r="4"></circle>
-        <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"></circle>
-      </svg>
-      <span>LOCUS</span>
-    </a>
-
-    <div class="locus-whisper-controls">
-      <div class="locus-switch-group">
-        <button
-          type="button"
-          class="locus-switch-btn is-on"
-          id="darkModeSwitch"
-          data-dark-switch
-          role="switch"
-          aria-checked="true"
-          aria-label="Toggle dark mode"
-          title="Dark mode"
-          onclick="Theme.toggleTheme()"
-        >
-          <svg class="locus-switch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-          <span class="locus-switch-label">Dark</span>
-          <span class="locus-switch-track" aria-hidden="true">
-            <span class="locus-switch-thumb"></span>
-          </span>
-        </button>
-
-        <button
-          type="button"
-          class="locus-switch-btn is-on"
-          id="liquidGlassSwitch"
-          data-glass-switch
-          role="switch"
-          aria-checked="true"
-          aria-label="Toggle liquid glass surface"
-          title="Liquid Glass optics"
-          onclick="Theme.toggleLiquidGlass()"
-        >
-          <svg class="locus-switch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-            <polyline points="2 17 12 22 22 17"></polyline>
-            <polyline points="2 12 12 17 22 12"></polyline>
-          </svg>
-          <span class="locus-switch-label">Liquid Glass</span>
-          <span class="locus-switch-track" aria-hidden="true">
-            <span class="locus-switch-thumb"></span>
-          </span>
-        </button>
-      </div>
-
-      <span class="locus-nav-divider" aria-hidden="true"></span>
-
-      <div id="navAuthContainer" data-auth-mode="minimal">
-        <div class="nav-auth-pair">
-          <a href="login.html" class="nav-auth-link">Sign in</a>
-          <a href="register.html" class="btn btn-primary btn-sm nav-signup-btn">Sign up</a>
-        </div>
-      </div>
-    </div>
-  </header>
+  <header data-shell="header" data-active=""></header>
 
   <main>
     <section class="locus-hero-stage" aria-label="LOCUS">
@@ -275,7 +141,7 @@
           blur="0.4"
           strength="56"
           chromatic-aberration="2.2"
-          specular="0.62"
+          specular="0.58"
           style="--glass-padding: 0;"
         >
           <span class="locus-launch-pill">
@@ -286,90 +152,83 @@
       </a>
     </section>
 
-    <section class="locus-below-fold" aria-label="Core Features">
+    <section class="locus-below-fold" aria-label="Key tools">
       <div class="locus-feature-grid">
         <a href="app.html" class="locus-feature-card">
           <div class="locus-feature-head">
-            <div class="locus-feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9"></circle>
-                <path d="M12 7v5l3 2"></path>
-              </svg>
-            </div>
+            <svg class="locus-plain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <circle cx="12" cy="12" r="5"></circle>
+              <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"></circle>
+            </svg>
             <svg class="locus-feature-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="5" y1="12" x2="19" y2="12"></line>
               <polyline points="12 5 19 12 12 19"></polyline>
             </svg>
           </div>
-          <h3 class="locus-feature-title">Site Scoring</h3>
-          <p class="locus-feature-meta">Multi-criteria weighted ranking across Chennai hexagons by commercial rent, footfall, competition, and transit access.</p>
+          <h3 class="locus-feature-title">Site scoring</h3>
+          <p class="locus-feature-meta">Rank Chennai zones by rent, footfall, competition, and transit access based on what your shop needs most.</p>
           <div class="locus-feature-metric">
             <span class="locus-feature-dot" aria-hidden="true"></span>
-            <span>4,345 H3 hexagons</span>
+            <span>4,345 Chennai zones</span>
           </div>
         </a>
 
         <a href="about.html#hedonic-model" class="locus-feature-card">
           <div class="locus-feature-head">
-            <div class="locus-feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="18" y1="20" x2="18" y2="10"></line>
-                <line x1="12" y1="20" x2="12" y2="4"></line>
-                <line x1="6" y1="20" x2="6" y2="14"></line>
-              </svg>
-            </div>
+            <svg class="locus-plain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
             <svg class="locus-feature-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="5" y1="12" x2="19" y2="12"></line>
               <polyline points="12 5 19 12 12 19"></polyline>
             </svg>
           </div>
-          <h3 class="locus-feature-title">Hedonic Rent Model</h3>
-          <p class="locus-feature-meta">Supervised Extra Trees rent estimator trained across 28 spatial, retail density, and transit proximity predictors.</p>
+          <h3 class="locus-feature-title">Rent model</h3>
+          <p class="locus-feature-meta">Check whether a zone's asking rent is fair, undervalued, or overpriced compared with similar neighborhoods.</p>
           <div class="locus-feature-metric">
             <span class="locus-feature-dot" aria-hidden="true"></span>
-            <span>90.1% R&sup2; holdout</span>
+            <span>90.1% R&sup2; accuracy</span>
           </div>
         </a>
 
         <a href="app.html?mode=clusters" class="locus-feature-card">
           <div class="locus-feature-head">
-            <div class="locus-feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                <polyline points="2 17 12 22 22 17"></polyline>
-                <polyline points="2 12 12 17 22 12"></polyline>
-              </svg>
-            </div>
+            <svg class="locus-plain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
             <svg class="locus-feature-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="5" y1="12" x2="19" y2="12"></line>
               <polyline points="12 5 19 12 12 19"></polyline>
             </svg>
           </div>
-          <h3 class="locus-feature-title">Economic Clusters</h3>
-          <p class="locus-feature-meta">Unsupervised K-Means segmentation across Commercial Hubs, Residential Zones, Transit Corridors, Emerging Areas, and Premium Districts.</p>
+          <h3 class="locus-feature-title">Market clusters</h3>
+          <p class="locus-feature-meta">Explore how Chennai breaks into commercial hubs, residential zones, transit corridors, emerging areas, and premium districts.</p>
           <div class="locus-feature-metric">
             <span class="locus-feature-dot" aria-hidden="true"></span>
-            <span>5 spatial archetypes</span>
+            <span>5 zone types</span>
           </div>
         </a>
 
         <a href="about.html#data-sources" class="locus-feature-card">
           <div class="locus-feature-head">
-            <div class="locus-feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              </svg>
-            </div>
+            <svg class="locus-plain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
             <svg class="locus-feature-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="5" y1="12" x2="19" y2="12"></line>
               <polyline points="12 5 19 12 12 19"></polyline>
             </svg>
           </div>
-          <h3 class="locus-feature-title">Places &amp; Feasibility</h3>
-          <p class="locus-feature-meta">Overture Maps commercial telemetry paired with live Google Places competitor verification and underwriting memos.</p>
+          <h3 class="locus-feature-title">Places and feasibility</h3>
+          <p class="locus-feature-meta">Review nearby shop counts, customer ratings, and practical lease checklists before committing to a space.</p>
           <div class="locus-feature-metric">
             <span class="locus-feature-dot" aria-hidden="true"></span>
-            <span>143,473 verified POIs</span>
+            <span>143,473 places indexed</span>
           </div>
         </a>
       </div>
@@ -377,13 +236,14 @@
   </main>
 
   <footer data-shell="footer"></footer>
+  <nav data-shell="mobile" data-active=""></nav>
 
-  <script src="js/dom.js?v=8.0"></script>
-  <script src="js/displacement-utils.js?v=8.0"></script>
-  <script src="js/glass-element.js?v=8.0"></script>
-  <script src="js/theme.js?v=8.0"></script>
-  <script src="js/api.js?v=8.0"></script>
-  <script src="js/shell.js?v=8.0"></script>
-  <script src="js/auth.js?v=8.0"></script>
+  <script src="js/dom.js?v=9.0"></script>
+  <script src="js/displacement-utils.js?v=9.0"></script>
+  <script src="js/glass-element.js?v=9.0"></script>
+  <script src="js/theme.js?v=9.0"></script>
+  <script src="js/api.js?v=9.0"></script>
+  <script src="js/shell.js?v=9.0"></script>
+  <script src="js/auth.js?v=9.0"></script>
 </body>
 </html>

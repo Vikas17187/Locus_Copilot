@@ -1,79 +1,36 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark-theme" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="LOCUS privacy policy covering account storage, Google Maps Platform, and local storage usage.">
-  <title>LOCUS — Privacy Policy</title>
+  <meta name="description" content="How Locus handles account data, saved zones, and third-party map services.">
+  <title>Privacy — Locus</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
   <script>
     (function () {
-      var savedTheme = null, savedGlass = null;
-      try {
-        savedTheme = localStorage.getItem('theme');
-        savedGlass = localStorage.getItem('liquidGlass');
-      } catch (e) {}
-      var isDark = savedTheme !== 'light';
-      document.documentElement.classList.toggle('dark-theme', isDark);
-      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-
+      var savedGlass = null;
+      try { savedGlass = localStorage.getItem('liquidGlass'); } catch (e) {}
+      document.documentElement.classList.add('dark-theme');
+      document.documentElement.setAttribute('data-theme', 'dark');
       var isGlass = savedGlass !== 'off';
       document.documentElement.classList.toggle('liquid-glass', isGlass);
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
-  <link rel="stylesheet" href="css/tokens.css?v=8.0">
-  <link rel="stylesheet" href="css/base.css?v=8.0">
-  <link rel="stylesheet" href="css/layout.css?v=8.0">
-  <link rel="stylesheet" href="css/components.css?v=8.0">
+  <link rel="stylesheet" href="css/tokens.css?v=9.0">
+  <link rel="stylesheet" href="css/base.css?v=9.0">
+  <link rel="stylesheet" href="css/layout.css?v=9.0">
+  <link rel="stylesheet" href="css/components.css?v=9.0">
   <style>
-    .page-container {
-      width: 100%;
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 48px 24px 64px;
-    }
-    .policy-header {
-      margin-bottom: 32px;
-    }
-    .policy-header h1 {
-      font-size: var(--text-xl);
-      font-weight: 500;
-      color: var(--color-ink);
-      margin-bottom: 8px;
-    }
-    .policy-header p {
-      font-size: var(--text-sm);
-      color: var(--color-text-secondary);
-    }
-    .policy-section {
-      margin-bottom: 16px;
-    }
-    .policy-section h2 {
-      font-size: var(--text-md);
-      font-weight: 500;
-      color: var(--color-ink);
-      margin-bottom: 8px;
-    }
-    .policy-section p {
-      font-size: var(--text-sm);
-      color: var(--color-text-secondary);
-      line-height: 1.65;
-      margin-bottom: 12px;
-    }
-    .policy-section p:last-child {
-      margin-bottom: 0;
-    }
-    .policy-section ul {
-      margin-left: 20px;
-      margin-bottom: 12px;
-      font-size: var(--text-sm);
-      color: var(--color-text-secondary);
-      line-height: 1.6;
-    }
+    .policy-header { margin-bottom: 48px; }
+    .policy-header p { margin-top: 8px; max-width: var(--measure-body); font-size: var(--text-sm); color: var(--color-text-hint); }
+    .policy-stack { display: flex; flex-direction: column; gap: 24px; max-width: 760px; }
+    .policy-section h2 { font-family: var(--font-family-base); font-size: var(--text-card); line-height: var(--line-height-card); margin-bottom: 12px; }
+    .policy-section p, .policy-section li { font-size: var(--text-sm); color: var(--color-text-secondary); line-height: 1.6; }
+    .policy-section ul { margin: 12px 0 0 20px; display: flex; flex-direction: column; gap: 8px; }
   </style>
 </head>
 <body>
@@ -81,69 +38,42 @@
 
   <main class="page-container">
     <div class="policy-header">
-      <h1>Privacy Policy</h1>
-      <p>Last updated: October 2026 · Transparent disclosure of data practices</p>
+      <h1>Privacy policy</h1>
+      <p>Updated December 2026</p>
     </div>
 
-    <section class="policy-section">
-      <h2>Information We Collect</h2>
-      <p>When you create an account or interact with LOCUS, we process:</p>
-      <ul>
-        <li><strong>Account Credentials:</strong> Full name, email address, and a salted bcrypt-hashed password.</li>
-        <li><strong>User Preferences:</strong> Custom multi-criteria scoring weights (Rent, Footfall, Transit, Competition).</li>
-        <li><strong>Activity Records:</strong> Search queries (chosen anchor locality, business category, search radius) and bookmarked favorite locations.</li>
-        <li><strong>Contact Inquiries:</strong> Name, email address, subject line, and message content submitted through the contact form.</li>
-      </ul>
-    </section>
+    <div class="policy-stack">
+      <section class="policy-section">
+        <h2>What we store</h2>
+        <p>When you create an account or send a message on Locus, we store:</p>
+        <ul>
+          <li>Your name, email address, and a securely hashed password.</li>
+          <li>Saved priority presets, recent searches, and bookmarked Chennai zones.</li>
+          <li>Messages submitted through the contact page so we can reply.</li>
+        </ul>
+      </section>
 
-    <section class="policy-section">
-      <h2>Third-Party Services</h2>
-      <p>LOCUS integrates external platforms necessary to provide map visualization, typography, and live venue verification:</p>
-      <ul>
-        <li><strong>Google Maps Platform:</strong> Loads vector map tiles, geocoding, and renders interactive map pins. Governed by Google's Privacy Policy.</li>
-        <li><strong>Google Places API (New):</strong> Performs live queries for competitor density and place ratings in Chennai micro-localities.</li>
-        <li><strong>Google Fonts:</strong> Delivers typography assets (Inter and JetBrains Mono) via Google's global CDN.</li>
-        <li><strong>Google Cloud Firestore:</strong> Synchronizes user accounts, saved searches, criteria weights, and favorites across serverless instances.</li>
-      </ul>
-      <p>We do not sell personal information or deploy commercial advertising trackers.</p>
-    </section>
+      <section class="policy-section">
+        <h2>Map and font services</h2>
+        <p>Locus uses Google Maps to draw the interactive map, Google Places to check nearby shops, and Google Fonts to load display and interface typefaces. We do not sell personal data or run ad trackers.</p>
+      </section>
 
-    <section class="policy-section">
-      <h2>Data Storage &amp; Retention</h2>
-      <p>
-        Account data and user configurations are persisted in Google Cloud Firestore with a local SQLite fallback database during offline or testing runs. You may delete saved favorites or remove your preferences at any time from your account dashboard.
-      </p>
-    </section>
-
-    <section class="policy-section">
-      <h2>Local Storage Usage</h2>
-      <p>
-        We use browser <code>localStorage</code> solely for operational preferences:
-      </p>
-      <ul>
-        <li><code>theme</code>: Records your chosen interface mode (dark or light) when explicitly toggled.</li>
-        <li><code>liquidGlass</code>: Stores your surface finish setting (Liquid Glass or Matte).</li>
-        <li><code>token</code>, <code>email</code>, <code>is_admin</code>: Maintains your authenticated session state across navigation.</li>
-      </ul>
-    </section>
-
-    <section class="policy-section">
-      <h2>Contact for Privacy Inquiries</h2>
-      <p>
-        For questions regarding your data or to request account deletion, reach out directly at <a href="mailto:vikasoo474@gmail.com" class="inline-link">vikasoo474@gmail.com</a>.
-      </p>
-    </section>
+      <section class="policy-section">
+        <h2>Browser storage</h2>
+        <p>Locus saves your sign-in session and appearance preference locally in your browser so you stay signed in across pages. You can remove saved zones or sign out anytime.</p>
+      </section>
+    </div>
   </main>
 
   <footer data-shell="footer"></footer>
   <nav data-shell="mobile" data-active=""></nav>
 
-  <script src="js/dom.js?v=8.0"></script>
-  <script src="js/displacement-utils.js?v=8.0"></script>
-  <script src="js/glass-element.js?v=8.0"></script>
-  <script src="js/theme.js?v=8.0"></script>
-  <script src="js/api.js?v=8.0"></script>
-  <script src="js/shell.js?v=8.0"></script>
-  <script src="js/auth.js?v=8.0"></script>
+  <script src="js/dom.js?v=9.0"></script>
+  <script src="js/displacement-utils.js?v=9.0"></script>
+  <script src="js/glass-element.js?v=9.0"></script>
+  <script src="js/theme.js?v=9.0"></script>
+  <script src="js/api.js?v=9.0"></script>
+  <script src="js/shell.js?v=9.0"></script>
+  <script src="js/auth.js?v=9.0"></script>
 </body>
 </html>

@@ -1,72 +1,35 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark-theme" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="LOCUS terms of service, data accuracy disclosures, and acceptable use policy.">
-  <title>LOCUS — Terms of Service</title>
+  <meta name="description" content="Terms of use and rent-estimate disclaimers for Locus.">
+  <title>Terms — Locus</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
   <script>
     (function () {
-      var savedTheme = null, savedGlass = null;
-      try {
-        savedTheme = localStorage.getItem('theme');
-        savedGlass = localStorage.getItem('liquidGlass');
-      } catch (e) {}
-      var isDark = savedTheme !== 'light';
-      document.documentElement.classList.toggle('dark-theme', isDark);
-      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-
+      var savedGlass = null;
+      try { savedGlass = localStorage.getItem('liquidGlass'); } catch (e) {}
+      document.documentElement.classList.add('dark-theme');
+      document.documentElement.setAttribute('data-theme', 'dark');
       var isGlass = savedGlass !== 'off';
       document.documentElement.classList.toggle('liquid-glass', isGlass);
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
-  <link rel="stylesheet" href="css/tokens.css?v=8.0">
-  <link rel="stylesheet" href="css/base.css?v=8.0">
-  <link rel="stylesheet" href="css/layout.css?v=8.0">
-  <link rel="stylesheet" href="css/components.css?v=8.0">
+  <link rel="stylesheet" href="css/tokens.css?v=9.0">
+  <link rel="stylesheet" href="css/base.css?v=9.0">
+  <link rel="stylesheet" href="css/layout.css?v=9.0">
+  <link rel="stylesheet" href="css/components.css?v=9.0">
   <style>
-    .page-container {
-      width: 100%;
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 48px 24px 64px;
-    }
-    .terms-header {
-      margin-bottom: 32px;
-    }
-    .terms-header h1 {
-      font-size: var(--text-xl);
-      font-weight: 500;
-      color: var(--color-ink);
-      margin-bottom: 8px;
-    }
-    .terms-header p {
-      font-size: var(--text-sm);
-      color: var(--color-text-secondary);
-    }
-    .terms-section {
-      margin-bottom: 16px;
-    }
-    .terms-section h2 {
-      font-size: var(--text-md);
-      font-weight: 500;
-      color: var(--color-ink);
-      margin-bottom: 8px;
-    }
-    .terms-section p {
-      font-size: var(--text-sm);
-      color: var(--color-text-secondary);
-      line-height: 1.65;
-      margin-bottom: 12px;
-    }
-    .terms-section p:last-child {
-      margin-bottom: 0;
-    }
+    .terms-header { margin-bottom: 48px; }
+    .terms-header p { margin-top: 8px; max-width: var(--measure-body); font-size: var(--text-sm); color: var(--color-text-hint); }
+    .terms-stack { display: flex; flex-direction: column; gap: 24px; max-width: 760px; }
+    .terms-section h2 { font-family: var(--font-family-base); font-size: var(--text-card); line-height: var(--line-height-card); margin-bottom: 12px; }
+    .terms-section p { font-size: var(--text-sm); color: var(--color-text-secondary); line-height: 1.6; }
   </style>
 </head>
 <body>
@@ -74,55 +37,37 @@
 
   <main class="page-container">
     <div class="terms-header">
-      <h1>Terms of Service</h1>
-      <p>Last updated: October 2026 · Usage guidelines and advisory disclosures</p>
+      <h1>Terms of use</h1>
+      <p>Updated December 2026</p>
     </div>
 
-    <section class="terms-section">
-      <h2>1. Purpose of the Platform</h2>
-      <p>
-        LOCUS provides commercial spatial analytics and location suitability ranking across Chennai. Scores, cluster assignments, and candidate rankings are algorithmic recommendations intended for preliminary screening and exploratory planning. They do not constitute formal real estate, legal, or financial guarantees.
-      </p>
-    </section>
+    <div class="terms-stack">
+      <section class="terms-section">
+        <h2>Estimates, not guarantees</h2>
+        <p>Locus scores, market clusters, and rent figures are estimates meant to help you shortlist Chennai zones faster. Real lease rates change block by block, so always visit in person and confirm asking rent before signing an agreement.</p>
+      </section>
 
-    <section class="terms-section">
-      <h2>2. Data Sources &amp; Accuracy</h2>
-      <p>
-        Locality coordinates, commercial rent estimates, and transit connectivity indices are derived from public geospatial datasets and synthesized heuristics. Competitor counts and reviews are verified via live queries to the Google Places API. Because market conditions and commercial lease values fluctuate dynamically, users must conduct physical site visits and verify current rental agreements with local brokers before signing leases or deploying capital.
-      </p>
-    </section>
+      <section class="terms-section">
+        <h2>Data sources</h2>
+        <p>Place counts and zone traits come from open map data paired with live Google Places checks when available.</p>
+      </section>
 
-    <section class="terms-section">
-      <h2>3. Acceptable Use Policy</h2>
-      <p>
-        You agree to use LOCUS solely for lawful commercial or research activities. You may not attempt to overwhelm the API infrastructure with automated request bursts, probe for unpublished endpoints, inject malicious payloads, or scrape proprietary datasets without explicit permission.
-      </p>
-    </section>
-
-    <section class="terms-section">
-      <h2>4. Limitation of Liability</h2>
-      <p>
-        The platform and its analytical algorithms are provided on an "as is" and "as available" basis. To the maximum extent permitted by applicable law, the creator and maintainers of LOCUS shall not be held liable for commercial decisions, sunk investments, lease disputes, or revenue outcomes resulting from reliance on the tool's suggestions.
-      </p>
-    </section>
-
-    <section class="terms-section">
-      <h2>5. Inquiries &amp; Modifications</h2>
-      <p>
-        These terms may be updated as new features or geographic regions are introduced. If you have questions regarding these terms, contact <a href="mailto:vikasoo474@gmail.com" class="inline-link">vikasoo474@gmail.com</a>.
-      </p>
-    </section>
+      <section class="terms-section">
+        <h2>Questions</h2>
+        <p>For questions about these terms or a zone estimate, email <a href="mailto:vikasoo474@gmail.com" class="inline-link">vikasoo474@gmail.com</a>.</p>
+      </section>
+    </div>
   </main>
 
   <footer data-shell="footer"></footer>
   <nav data-shell="mobile" data-active=""></nav>
 
-  <script src="js/dom.js?v=8.0"></script>
-  <script src="js/displacement-utils.js?v=8.0"></script>
-  <script src="js/glass-element.js?v=8.0"></script>
-  <script src="js/theme.js?v=8.0"></script>
-  <script src="js/api.js?v=8.0"></script>
-  <script src="js/shell.js?v=8.0"></script>
-  <script src="js/auth.js?v=8.0"></script>
+  <script src="js/dom.js?v=9.0"></script>
+  <script src="js/displacement-utils.js?v=9.0"></script>
+  <script src="js/glass-element.js?v=9.0"></script>
+  <script src="js/theme.js?v=9.0"></script>
+  <script src="js/api.js?v=9.0"></script>
+  <script src="js/shell.js?v=9.0"></script>
+  <script src="js/auth.js?v=9.0"></script>
 </body>
 </html>

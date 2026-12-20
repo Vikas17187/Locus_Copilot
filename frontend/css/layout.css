@@ -1,6 +1,7 @@
 /**
- * LOCUS — Layout Styles
- * Header | Switch Controls | Account Menu | Footer | Mobile Dock | App Workbench
+ * Locus — Unified Layout Styles
+ * 1200px container / 32px gutters, 3-link header, borderless footer,
+ * mobile tab dock, and full-width map workbench with sliding 360px results drawer.
  */
 
 /* ==================== TOP NAVIGATION HEADER ==================== */
@@ -8,31 +9,30 @@
   position: sticky;
   top: 0;
   z-index: var(--z-header);
-  height: 56px;
-  background: var(--color-surface);
+  height: var(--header-height);
+  background: rgba(5, 7, 13, 0.92);
   border-bottom: 1px solid var(--color-border);
   display: flex;
   align-items: center;
-  transition: background-color 0.22s var(--ease-locus), border-color 0.22s var(--ease-locus);
+  transition: background-color 0.2s var(--ease-locus), border-color 0.2s var(--ease-locus);
 }
 
 html.liquid-glass .site-header {
   background: var(--glass-surface-chrome-bg);
-  border-bottom-color: var(--glass-surface-border);
-  box-shadow: var(--glass-inset-glint);
+  border-bottom-color: rgba(30, 41, 59, 0.80);
   backdrop-filter: var(--glass-chrome-blur);
   -webkit-backdrop-filter: var(--glass-chrome-blur);
 }
 
 .site-header .nav-container {
   width: 100%;
-  max-width: 1360px;
+  max-width: var(--container-max);
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 var(--container-gutter);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 24px;
 }
 
 .brand-logo {
@@ -40,10 +40,11 @@ html.liquid-glass .site-header {
   align-items: center;
   gap: 8px;
   text-decoration: none;
+  font-family: var(--font-family-display);
   font-weight: 500;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--color-ink);
-  letter-spacing: 0.14em;
+  letter-spacing: 0.20em;
   flex-shrink: 0;
   transition: opacity 0.14s var(--ease-locus);
 }
@@ -56,19 +57,17 @@ html.liquid-glass .site-header {
 .brand-logo .brand-icon {
   width: 20px;
   height: 20px;
-  color: var(--color-brand-mark);
+  color: var(--color-accent);
   flex-shrink: 0;
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 16px;
+  gap: 24px;
   list-style: none;
   margin: 0;
   padding: 0;
-  flex: 1;
 }
 
 .nav-links li {
@@ -79,15 +78,15 @@ html.liquid-glass .site-header {
 .nav-links a {
   display: inline-flex;
   align-items: center;
-  height: 32px;
-  font-size: 14px;
+  height: 36px;
+  font-size: var(--text-sm);
   font-weight: 400;
   color: var(--color-text-secondary);
   text-decoration: none;
   padding: 0 4px;
-  transition: color 0.14s var(--ease-locus);
   white-space: nowrap;
   position: relative;
+  transition: color 0.14s var(--ease-locus);
 }
 
 .nav-links a:hover {
@@ -96,7 +95,7 @@ html.liquid-glass .site-header {
 }
 
 .nav-links a.active {
-  color: var(--color-ink);
+  color: var(--color-accent);
   font-weight: 500;
 }
 
@@ -108,208 +107,131 @@ html.liquid-glass .site-header {
   right: 4px;
   height: 1.5px;
   border-radius: 1px;
-  background-color: var(--color-brand-mark);
+  background-color: var(--color-accent);
 }
 
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   flex-shrink: 0;
-}
-
-/* ==================== UNIFIED MODE & OPTICS SWITCHES ==================== */
-.locus-switch-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.locus-switch-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 8px 0 10px;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  user-select: none;
-  white-space: nowrap;
-  transition: background-color 0.16s var(--ease-locus), border-color 0.16s var(--ease-locus), color 0.16s var(--ease-locus);
-}
-
-html.liquid-glass .locus-switch-btn {
-  background: var(--glass-surface-bg);
-  border-color: var(--glass-surface-border);
-}
-
-.locus-switch-btn:hover {
-  color: var(--color-ink);
-  border-color: var(--color-border-hover);
-}
-
-.locus-switch-icon {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-  opacity: 0.85;
-}
-
-.locus-switch-label {
-  line-height: 1;
-}
-
-.locus-switch-track {
-  position: relative;
-  display: inline-block;
-  width: 24px;
-  height: 14px;
-  border-radius: 7px;
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-border);
-  transition: background-color 0.18s var(--ease-locus), border-color 0.18s var(--ease-locus);
-  flex-shrink: 0;
-}
-
-.locus-switch-btn.is-on .locus-switch-track,
-.locus-switch-btn[aria-checked="true"] .locus-switch-track {
-  background: var(--color-brand-mark);
-  border-color: var(--color-brand-mark);
-}
-
-.locus-switch-thumb {
-  position: absolute;
-  top: 1px;
-  left: 1px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--color-ink);
-  opacity: 0.72;
-  transition: transform 0.18s var(--ease-locus), background-color 0.18s var(--ease-locus), opacity 0.18s var(--ease-locus);
-}
-
-.locus-switch-btn.is-on .locus-switch-thumb,
-.locus-switch-btn[aria-checked="true"] .locus-switch-thumb {
-  transform: translateX(10px);
-  background: var(--color-primary-text);
-  opacity: 1;
-}
-
-html.dark-theme .locus-switch-btn.is-on .locus-switch-thumb,
-html.dark-theme .locus-switch-btn[aria-checked="true"] .locus-switch-thumb {
-  background: #05070B;
-}
-
-.locus-nav-divider {
-  width: 1px;
-  height: 16px;
-  background: var(--color-border);
 }
 
 .nav-auth-pair {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 16px;
 }
 
 .nav-auth-link {
   display: inline-flex;
   align-items: center;
-  height: 32px;
-  font-size: 13px;
+  height: 36px;
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--color-text-secondary);
   text-decoration: none;
-  padding: 0 8px;
-  border-radius: var(--radius-control);
-  transition: color 0.14s var(--ease-locus), background-color 0.14s var(--ease-locus);
+  padding: 0 4px;
   white-space: nowrap;
+  transition: color 0.14s var(--ease-locus);
 }
 
 .nav-auth-link:hover {
   color: var(--color-ink);
-  background: var(--color-surface-hover);
   text-decoration: none;
 }
 
 .nav-signup-btn {
-  height: 32px;
-  padding: 0 12px;
-  border-radius: var(--radius-control);
-  font-size: 13px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
   font-weight: 500;
 }
 
-/* Keep switch labels visible on standard laptops (1024px+); compact below 960px */
-@media (max-width: 960px) {
-  .locus-switch-label,
-  .locus-nav-divider {
-    display: none;
-  }
+/* ==================== APPEARANCE SWITCH (INSIDE ACCOUNT MENU) ==================== */
+.locus-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 36px;
+  padding: 0 12px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition: background-color 0.14s var(--ease-locus);
+}
+
+.locus-switch-row:hover {
+  background: var(--color-surface-2);
+}
+
+.locus-switch-row-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.locus-switch-row-label svg {
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+}
+
+.locus-switch-track {
+  position: relative;
+  display: inline-block;
+  width: 28px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border-strong);
+  transition: background-color 0.18s var(--ease-locus), border-color 0.18s var(--ease-locus);
+  flex-shrink: 0;
+}
+
+.locus-switch-row.is-on .locus-switch-track,
+.locus-switch-row[aria-checked="true"] .locus-switch-track {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.locus-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-text-secondary);
+  transition: transform 0.18s var(--ease-locus), background-color 0.18s var(--ease-locus);
+}
+
+.locus-switch-row.is-on .locus-switch-thumb,
+.locus-switch-row[aria-checked="true"] .locus-switch-thumb {
+  transform: translateX(12px);
+  background: #05070D;
+}
+
+@media (max-width: 767px) {
   .site-header .nav-container {
     padding: 0 16px;
     gap: 12px;
   }
   .nav-links {
-    gap: 12px;
-  }
-  .nav-links a {
-    font-size: 13px;
-  }
-}
-
-/* Switch to mobile bottom dock on tablets portrait (< 900px) so header never clips Sign up */
-@media (max-width: 899px) {
-  .nav-links {
     display: none;
   }
-}
-
-@media (max-width: 767px) {
-  .site-header .nav-container {
-    padding: 0 12px;
-    gap: 8px;
-  }
-  .brand-logo {
-    font-size: 13px;
-    letter-spacing: 0.1em;
-    gap: 6px;
-  }
-  .brand-logo .brand-icon {
-    width: 18px;
-    height: 18px;
-  }
-  .nav-actions {
-    gap: 4px;
-  }
-  .locus-switch-group {
-    gap: 4px;
-  }
-  .locus-switch-btn {
-    min-height: 36px;
-    min-width: 44px;
-    padding: 0 8px;
-    gap: 4px;
-    justify-content: center;
-  }
   .nav-auth-pair {
-    gap: 4px;
-  }
-  .nav-auth-link {
-    min-height: 36px;
-    padding: 0 6px;
-    font-size: 12px;
+    gap: 12px;
   }
   .nav-signup-btn {
-    min-height: 36px;
-    padding: 0 10px;
-    font-size: 12px;
+    padding: 0 12px;
   }
 }
 
@@ -323,42 +245,40 @@ html.dark-theme .locus-switch-btn[aria-checked="true"] .locus-switch-thumb {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 32px;
-  padding: 0 10px 0 6px;
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
+  height: 36px;
+  padding: 0 12px 0 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-1);
   border: 1px solid var(--color-border);
   color: var(--color-ink);
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 500;
   cursor: pointer;
   transition: background-color 0.14s var(--ease-locus), border-color 0.14s var(--ease-locus);
 }
 
 .account-pill-btn:hover {
-  border-color: var(--color-border-hover);
-  background: var(--color-surface-hover);
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-2);
 }
 
 .account-avatar-circle {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background: var(--color-brand-mark);
-  color: var(--color-primary-text);
-  font-size: 11px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-accent);
+  font-size: 12px;
   font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-html.dark-theme .account-avatar-circle {
-  color: #05070B;
+  flex-shrink: 0;
 }
 
 .account-chevron {
-  color: var(--color-text-tertiary);
+  color: var(--color-text-hint);
   transition: transform 0.16s var(--ease-locus);
 }
 
@@ -371,8 +291,8 @@ html.dark-theme .account-avatar-circle {
   top: calc(100% + 8px);
   right: 0;
   width: 240px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-lg);
   padding: 8px;
@@ -384,8 +304,6 @@ html.dark-theme .account-avatar-circle {
 
 html.liquid-glass .account-dropdown-panel {
   background: var(--glass-surface-dense-bg);
-  border-color: var(--glass-surface-border);
-  box-shadow: var(--shadow-lg), var(--glass-inset-glint);
   backdrop-filter: var(--glass-chrome-blur);
   -webkit-backdrop-filter: var(--glass-chrome-blur);
 }
@@ -405,18 +323,25 @@ html.liquid-glass .account-dropdown-panel {
 }
 
 .dropdown-user-name {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: 500;
   color: var(--color-ink);
 }
 
 .dropdown-user-email {
-  font-size: 12px;
-  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  color: var(--color-text-hint);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin-top: 2px;
+  margin-top: 4px;
+}
+
+.dropdown-section-label {
+  padding: 8px 12px 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-hint);
 }
 
 .dropdown-divider {
@@ -431,7 +356,7 @@ html.liquid-glass .account-dropdown-panel {
   gap: 8px;
   height: 36px;
   padding: 0 12px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-ink);
   text-decoration: none;
   border-radius: var(--radius-control);
@@ -444,7 +369,7 @@ html.liquid-glass .account-dropdown-panel {
 }
 
 .dropdown-item:hover {
-  background: var(--color-surface-hover);
+  background: var(--color-surface-2);
   text-decoration: none;
 }
 
@@ -467,31 +392,37 @@ html.liquid-glass .account-dropdown-panel {
   background: var(--color-error-bg);
 }
 
-/* ==================== SHARED PAGE CONTAINER ==================== */
-.page-container {
+/* ==================== SHARED PAGE CONTAINER (1200px / 32px gutters) ==================== */
+.page-container,
+.dashboard-container,
+.admin-container {
   width: 100%;
+  max-width: var(--container-max);
   margin: 0 auto;
-  padding: 48px 24px 64px;
+  padding: 64px var(--container-gutter) 96px;
 }
 
-/* ==================== GLOBAL FOOTER ==================== */
+@media (max-width: 767px) {
+  .page-container,
+  .dashboard-container,
+  .admin-container {
+    padding: 32px 16px 64px;
+  }
+}
+
+/* ==================== GLOBAL FOOTER (NO TOP BORDER, SEAMLESS OVER GLOW) ==================== */
 .site-footer {
-  background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
-  padding: 20px 24px;
+  background: transparent;
+  border-top: none;
+  padding: 32px 0;
   margin-top: auto;
 }
 
-html.liquid-glass .site-footer {
-  background: var(--glass-surface-chrome-bg);
-  border-top-color: var(--glass-surface-border);
-  backdrop-filter: var(--glass-chrome-blur);
-  -webkit-backdrop-filter: var(--glass-chrome-blur);
-}
-
 .footer-container {
-  max-width: 1360px;
+  width: 100%;
+  max-width: var(--container-max);
   margin: 0 auto;
+  padding: 0 var(--container-gutter);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -500,14 +431,14 @@ html.liquid-glass .site-footer {
 }
 
 .footer-copy {
-  font-size: 13px;
-  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+  color: var(--color-text-hint);
 }
 
 .footer-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 24px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -516,45 +447,55 @@ html.liquid-glass .site-footer {
 .footer-nav a {
   display: inline-flex;
   align-items: center;
-  min-height: 28px;
-  font-size: 13px;
+  min-height: 32px;
+  font-size: var(--text-sm);
   color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color 0.14s var(--ease-locus);
 }
 
 .footer-nav a:hover {
   color: var(--color-ink);
+  text-decoration: none;
 }
 
-/* Hide footer on desktop full-viewport app workbench to prevent 71px stray scroll */
+@media (max-width: 767px) {
+  .footer-container {
+    padding: 0 16px;
+  }
+  .footer-nav {
+    gap: 16px;
+  }
+}
+
+/* Hide footer on desktop full-viewport app workbench so map stays edge-to-edge */
 @media (min-width: 1025px) {
   body.app-workbench .site-footer {
     display: none;
   }
 }
 
-/* ==================== PHONE BOTTOM TAB BAR ==================== */
+/* ==================== MOBILE BOTTOM TAB BAR (< 768px) ==================== */
 .phone-tab-bar {
   display: none;
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
-  height: 60px;
+  height: 64px;
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: var(--color-surface);
+  background: var(--color-surface-1);
   border-top: 1px solid var(--color-border);
   z-index: var(--z-dock);
 }
 
 html.liquid-glass .phone-tab-bar {
   background: var(--glass-surface-chrome-bg);
-  border-top-color: var(--glass-surface-border);
-  box-shadow: var(--glass-inset-glint);
   backdrop-filter: var(--glass-chrome-blur);
   -webkit-backdrop-filter: var(--glass-chrome-blur);
 }
 
-@media (max-width: 899px) {
+@media (max-width: 767px) {
   .phone-tab-bar {
     display: flex;
     align-items: center;
@@ -573,8 +514,8 @@ html.liquid-glass .phone-tab-bar {
   justify-content: center;
   flex: 1;
   height: 100%;
-  min-height: 44px;
-  color: var(--color-text-tertiary);
+  min-height: 48px;
+  color: var(--color-text-hint);
   text-decoration: none;
   font-size: 12px;
   font-weight: 500;
@@ -583,67 +524,113 @@ html.liquid-glass .phone-tab-bar {
 }
 
 .phone-tab-item svg {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
 }
 
 .phone-tab-item.active,
 .phone-tab-item:hover {
-  color: var(--color-brand-mark);
+  color: var(--color-accent);
   text-decoration: none;
 }
 
-/* ==================== APP WORKBENCH (3-COLUMN) ==================== */
+/* ==================== APP WORKBENCH (FULL-WIDTH MAP + SLIDING 360px DRAWER) ==================== */
 .app-shell {
   display: flex;
-  height: calc(100vh - 56px);
+  height: calc(100vh - var(--header-height));
   overflow: hidden;
   position: relative;
 }
 
+/* Left Panel: scrollable body + sticky action footer */
 .brief-panel {
   width: 320px;
   flex-shrink: 0;
   height: 100%;
-  overflow-y: auto;
-  background: var(--color-surface);
+  background: var(--color-surface-1);
   border-right: 1px solid var(--color-border);
-  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 15;
+}
+
+.brief-panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.brief-panel > *,
-.results-panel > * {
+.brief-panel-body > * {
   flex-shrink: 0;
+}
+
+.brief-panel-footer {
+  flex-shrink: 0;
+  padding: 16px 24px 24px;
+  background: var(--color-surface-1);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .map-panel {
   flex: 1;
+  min-width: 0;
   height: 100%;
   position: relative;
-  background: #e5e7eb;
+  background: #0B1220;
 }
 
-html.dark-theme .map-panel {
-  background: #09101a;
-}
-
+/* Right Results Drawer: hidden until results exist, then slides smoothly in at 360px */
 .results-panel {
-  width: 380px;
-  flex-shrink: 0;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 360px;
   height: 100%;
   overflow-y: auto;
-  background: var(--color-surface);
+  background: var(--color-surface-1);
   border-left: 1px solid var(--color-border);
-  padding: 20px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  z-index: 30;
+  transform: translateX(100%);
+  visibility: hidden;
+  pointer-events: none;
+  box-shadow: var(--shadow-lg);
+  transition: transform 0.28s var(--ease-locus), visibility 0.28s var(--ease-locus);
+}
+
+.app-shell.has-results .results-panel {
+  transform: translateX(0);
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Push map right controls clear of the open 360px drawer on desktop */
+@media (min-width: 1025px) {
+  .app-shell.has-results .map-panel {
+    margin-right: 360px;
+  }
+  .map-panel {
+    transition: margin-right 0.28s var(--ease-locus);
+  }
+}
+
+.results-panel > * {
+  flex-shrink: 0;
 }
 
 html.liquid-glass .brief-panel,
+html.liquid-glass .brief-panel-footer,
 html.liquid-glass .results-panel {
   background: var(--glass-surface-dense-bg);
   backdrop-filter: var(--glass-chrome-blur);
@@ -657,29 +644,82 @@ html.liquid-glass .results-panel {
     overflow: visible;
     width: 100%;
   }
-  .brief-panel,
-  .results-panel {
+  .brief-panel {
     width: 100%;
-    min-width: 0;
     height: auto;
-    border: none;
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
     overflow: visible;
   }
-  .brief-panel {
-    border-bottom: 1px solid var(--color-border);
+  .brief-panel-body {
+    overflow: visible;
+    padding: 24px 16px;
+  }
+  .brief-panel-footer {
+    position: sticky;
+    bottom: 0;
+    padding: 12px 16px 16px;
+    z-index: 25;
   }
   .map-panel {
     flex: none;
     min-height: 400px;
-    height: 420px;
+    height: 440px;
     width: 100%;
     overflow: hidden;
+  }
+  .results-panel {
+    position: static;
+    width: 100%;
+    height: auto;
+    border-left: none;
+    transform: none;
+    visibility: visible;
+    pointer-events: auto;
+    box-shadow: none;
+    display: none;
+    padding: 24px 16px;
+  }
+  .app-shell.has-results .results-panel {
+    display: flex;
   }
 }
 
 @media (max-width: 640px) {
+  .brief-panel-footer {
+    bottom: 64px;
+  }
   .map-panel {
     min-height: 360px;
     height: 360px;
+  }
+}
+
+/* Auth minimal header */
+.auth-header-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-header);
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+}
+
+.auth-header-inner {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+@media (max-width: 767px) {
+  .auth-header-inner {
+    padding: 0 16px;
   }
 }

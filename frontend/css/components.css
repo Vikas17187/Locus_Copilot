@@ -237,7 +237,26 @@ html.dark-theme .form-control {
   border-color: var(--color-border-hover);
 }
 
-/* Liquid Glass Optical Materials (Chromium feDisplacementMap attaches via LocusGlass + clean fallback blur) */
+/* Liquid Glass Optical Materials (Snell's Law SVG refraction + directional Fresnel rims + mouse glint) */
+html.liquid-glass .locus-glass-optics {
+  background-color: var(--glass-surface-bg);
+  border-color: var(--glass-surface-border);
+  box-shadow: var(--shadow-md), var(--glass-inset-glint);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+html.liquid-glass .modal-dialog,
+html.liquid-glass .account-dropdown-panel,
+html.liquid-glass .auth-card,
+html.liquid-glass .table-card {
+  background-color: var(--glass-surface-dense-bg);
+  border-color: var(--glass-surface-border);
+  box-shadow: var(--shadow-lg), var(--glass-inset-glint);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
 html.liquid-glass .panel,
 html.liquid-glass .card,
 html.liquid-glass .pillar-card,
@@ -247,22 +266,114 @@ html.liquid-glass .form-card,
 html.liquid-glass .info-card,
 html.liquid-glass .section-card,
 html.liquid-glass .stat-card,
-html.liquid-glass .table-card,
 html.liquid-glass .policy-section,
 html.liquid-glass .terms-section,
-html.liquid-glass .auth-card,
 html.liquid-glass .profile-banner,
 html.liquid-glass .google-intel-card,
 html.liquid-glass .locus-feature-card,
-html.liquid-glass .modal-dialog,
 html.liquid-glass .compare-tray,
 html.liquid-glass .map-mode-bar,
-html.liquid-glass .cluster-legend-pill-bar {
+html.liquid-glass .cluster-legend-pill-bar,
+html.liquid-glass .map-status-overlay {
   background-color: var(--glass-surface-bg);
   border-color: var(--glass-surface-border);
   box-shadow: var(--shadow-md), var(--glass-inset-glint);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
+}
+
+/* Asymmetric Fresnel Rim & Interactive Cursor Specular Sheen */
+html.liquid-glass .locus-feature-card,
+html.liquid-glass .pillar-card,
+html.liquid-glass .pipeline-item,
+html.liquid-glass .author-card,
+html.liquid-glass .stat-card,
+html.liquid-glass .profile-banner,
+html.liquid-glass .google-intel-card,
+html.liquid-glass .form-card,
+html.liquid-glass .info-card,
+html.liquid-glass .section-card,
+html.liquid-glass .policy-section,
+html.liquid-glass .terms-section,
+html.liquid-glass .auth-card {
+  position: relative;
+  overflow: hidden;
+}
+
+html.liquid-glass .locus-feature-card > *,
+html.liquid-glass .pillar-card > *,
+html.liquid-glass .pipeline-item > *,
+html.liquid-glass .author-card > *,
+html.liquid-glass .stat-card > *,
+html.liquid-glass .profile-banner > *,
+html.liquid-glass .google-intel-card > *,
+html.liquid-glass .form-card > *,
+html.liquid-glass .info-card > *,
+html.liquid-glass .section-card > *,
+html.liquid-glass .policy-section > *,
+html.liquid-glass .terms-section > *,
+html.liquid-glass .auth-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+html.liquid-glass .locus-feature-card::before,
+html.liquid-glass .pillar-card::before,
+html.liquid-glass .pipeline-item::before,
+html.liquid-glass .author-card::before,
+html.liquid-glass .stat-card::before,
+html.liquid-glass .profile-banner::before,
+html.liquid-glass .google-intel-card::before,
+html.liquid-glass .auth-card::before,
+html.liquid-glass .map-mode-bar::before,
+html.liquid-glass .cluster-legend-pill-bar::before,
+html.liquid-glass .compare-tray::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(95% 85% at var(--lg-x, 24%) var(--lg-y, 16%), rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 38%, transparent 66%);
+  mix-blend-mode: screen;
+}
+
+html:not(.dark-theme).liquid-glass .locus-feature-card::before,
+html:not(.dark-theme).liquid-glass .pillar-card::before,
+html:not(.dark-theme).liquid-glass .auth-card::before,
+html:not(.dark-theme).liquid-glass .map-mode-bar::before {
+  background: radial-gradient(95% 85% at var(--lg-x, 24%) var(--lg-y, 16%), rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.14) 40%, transparent 68%);
+}
+
+html.liquid-glass .locus-feature-card::after,
+html.liquid-glass .pillar-card::after,
+html.liquid-glass .pipeline-item::after,
+html.liquid-glass .author-card::after,
+html.liquid-glass .stat-card::after,
+html.liquid-glass .profile-banner::after,
+html.liquid-glass .google-intel-card::after,
+html.liquid-glass .auth-card::after,
+html.liquid-glass .map-mode-bar::after,
+html.liquid-glass .cluster-legend-pill-bar::after,
+html.liquid-glass .compare-tray::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.08) 44%, rgba(45, 212, 191, 0.28) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+html:not(.dark-theme).liquid-glass .locus-feature-card::after,
+html:not(.dark-theme).liquid-glass .pillar-card::after,
+html:not(.dark-theme).liquid-glass .auth-card::after,
+html:not(.dark-theme).liquid-glass .map-mode-bar::after {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.35) 45%, rgba(14, 116, 144, 0.22) 100%);
 }
 
 html.liquid-glass .list-item-card {
@@ -536,8 +647,7 @@ html.liquid-glass .priority-control {
   z-index: 20;
   display: inline-flex;
   max-width: calc(100% - 16px);
-  overflow-x: auto;
-  scrollbar-width: none;
+  overflow: hidden;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-panel);
@@ -551,6 +661,8 @@ html.liquid-glass .priority-control {
 }
 
 .map-mode-btn {
+  position: relative;
+  z-index: 2;
   background: transparent;
   border: none;
   height: 32px;
@@ -583,6 +695,40 @@ html.liquid-glass .priority-control {
 .map-mode-btn.active {
   background: var(--color-primary);
   color: var(--color-primary-text);
+}
+
+html.liquid-glass .map-mode-bar {
+  background-color: rgba(12, 16, 24, 0.34);
+}
+
+html:not(.dark-theme).liquid-glass .map-mode-bar {
+  background-color: rgba(255, 255, 255, 0.56);
+}
+
+html.liquid-glass .map-mode-btn {
+  color: var(--color-ink);
+}
+
+html.dark-theme.liquid-glass .map-mode-btn {
+  color: rgba(238, 240, 245, 0.88);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+
+html:not(.dark-theme).liquid-glass .map-mode-btn {
+  color: #0A1628;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.72);
+}
+
+html.dark-theme.liquid-glass .map-mode-btn.active {
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+html:not(.dark-theme).liquid-glass .map-mode-btn.active {
+  background: rgba(255, 255, 255, 0.78);
+  color: #0A1628;
+  box-shadow: 0 1px 4px rgba(17, 24, 39, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96);
 }
 
 .cluster-legend-pill-bar {

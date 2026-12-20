@@ -56,11 +56,12 @@
   --shadow-md: 0 4px 16px rgba(17, 24, 39, 0.06);
   --shadow-lg: 0 12px 32px rgba(17, 24, 39, 0.08);
 
-  /* Glass Material Surface Tokens (used by GlassElement & CSS glass layers) */
-  --glass-surface-bg: rgba(255, 255, 255, 0.68);
-  --glass-surface-border: rgba(255, 255, 255, 0.78);
-  --glass-inset-glint: inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  --glass-blur: blur(18px) saturate(155%);
+  /* Glass Material Surface Tokens (crystal clear transmission so Snell edge bending stays vivid) */
+  --glass-surface-bg: rgba(255, 255, 255, 0.24);
+  --glass-surface-dense-bg: rgba(255, 255, 255, 0.56);
+  --glass-surface-border: rgba(255, 255, 255, 0.76);
+  --glass-inset-glint: inset 0 1px 1px rgba(255, 255, 255, 0.92), inset 0 -1px 2px rgba(14, 116, 144, 0.14);
+  --glass-blur: blur(8px) saturate(145%);
 
   /* Scrollbar */
   --scrollbar-track: rgba(17, 24, 39, 0.04);
@@ -155,11 +156,12 @@ body.dark-theme {
   --cluster-4: #F472B6;
   --cluster-5: #38BDF8;
 
-  /* Glass Material Tokens (Dark Translucent Tint + Quiet Specular Hairline) */
-  --glass-surface-bg: rgba(16, 20, 28, 0.64);
-  --glass-surface-border: rgba(238, 240, 245, 0.11);
-  --glass-inset-glint: inset 0 1px 0 rgba(238, 240, 245, 0.10);
-  --glass-blur: blur(22px) saturate(165%);
+  /* Glass Material Tokens (Crystal dark lens tint + top white & bottom teal Fresnel bounce) */
+  --glass-surface-bg: rgba(16, 22, 32, 0.18);
+  --glass-surface-dense-bg: rgba(14, 18, 26, 0.52);
+  --glass-surface-border: rgba(255, 255, 255, 0.16);
+  --glass-inset-glint: inset 0 1px 1px rgba(255, 255, 255, 0.26), inset 0 -1px 2px rgba(45, 212, 191, 0.16);
+  --glass-blur: blur(8px) saturate(145%);
 
   /* Dark Elevation Comes From Surface Steps & Hairlines, Neutral Shadow Only for Overlays */
   --shadow-sm: none;

@@ -1,31 +1,33 @@
 /**
- * LOCUS — Liquid Glass Web Component & Optical Surface Engine
- * Uses Chromium SVG feDisplacementMap backdrop refraction via DisplacementUtils,
- * automatically synced with Light/Dark theme and Liquid Glass matte toggles,
- * with clean backdrop-blur fallback for Safari and Firefox.
+ * LOCUS — Optical Liquid Glass Web Component & Layer Orchestrator
+ * Combines inline GPU-accelerated Chromium SVG Snell's Law feDisplacementMap +
+ * RGB chromatic dispersion + Fresnel specular rim mapping with multi-layer CSS rims
+ * and automatic backdrop-blur fallback for Safari and Firefox.
  */
 
 (function (window, document) {
   'use strict';
 
+  let idCounter = 0;
+
   function detectSVGFilterSupport() {
-    const testElement = document.createElement('div');
-    testElement.style.backdropFilter = 'blur(1px)';
-    if (!testElement.style.backdropFilter) {
+    const testEl = document.createElement('div');
+    testEl.style.backdropFilter = 'blur(1px)';
+    if (!testEl.style.backdropFilter) {
       return false;
     }
 
     const ua = navigator.userAgent.toLowerCase();
-    const isChrome = /chrome|chromium|crios|edg/.test(ua) && !/firefox|fxios/.test(ua);
+    const isChromium = /chrome|chromium|crios|edg/.test(ua) && !/firefox|fxios/.test(ua);
     const isFirefox = /firefox|fxios/.test(ua);
     const isSafari = /safari/.test(ua) && !/chrome|chromium|crios|edg/.test(ua);
 
-    if (isChrome) return true;
+    if (isChromium) return true;
     if (isFirefox || isSafari) return false;
 
     try {
-      testElement.style.backdropFilter = 'url(#test)';
-      return testElement.style.backdropFilter.includes('url');
+      testEl.style.backdropFilter = 'url(#test)';
+      return testEl.style.backdropFilter.includes('url');
     } catch (e) {
       return false;
     }
@@ -43,6 +45,7 @@
     constructor() {
       super();
       this.clicked = false;
+      this._filterId = `locus_ge_${++idCounter}`;
       this.attachShadow({ mode: 'open' });
     }
 
@@ -68,7 +71,8 @@
         'min-width',
         'min-height',
         'block',
-        'interactive'
+        'interactive',
+        'specular'
       ];
     }
 
@@ -157,11 +161,21 @@
 
     get width() { return parseInt(this.getAttribute('width'), 10) || 200; }
     get height() { return parseInt(this.getAttribute('height'), 10) || 200; }
-    get radius() { return parseInt(this.getAttribute('radius'), 10) || 12; }
-    get baseDepth() { return parseInt(this.getAttribute('depth'), 10) || 7; }
-    get blur() { return parseInt(this.getAttribute('blur'), 10) || 6; }
-    get strength() { return parseInt(this.getAttribute('strength'), 10) || 36; }
-    get chromaticAberration() { return parseInt(this.getAttribute('chromatic-aberration'), 10) || 0; }
+    get radius() { return parseInt(this.getAttribute('radius'), 10) || 22; }
+    get baseDepth() { return parseInt(this.getAttribute('depth'), 10) || 14; }
+    get blur() {
+      const val = parseFloat(this.getAttribute('blur'));
+      return Number.isFinite(val) ? val : 0.7;
+    }
+    get strength() { return parseInt(this.getAttribute('strength'), 10) || 58; }
+    get chromaticAberration() {
+      const val = parseFloat(this.getAttribute('chromatic-aberration'));
+      return Number.isFinite(val) ? val : 2.5;
+    }
+    get specularOpacity() {
+      const val = parseFloat(this.getAttribute('specular'));
+      return Number.isFinite(val) ? val : 0.82;
+    }
     get debug() { return this.getAttribute('debug') === 'true'; }
     get backgroundColor() { return this.getAttribute('background-color'); }
     get autoSize() { return this.hasAttribute('auto-size'); }
@@ -171,24 +185,38 @@
     get minHeight() { return parseInt(this.getAttribute('min-height'), 10) || 0; }
 
     get depth() {
-      return this.baseDepth / (this.clicked ? 0.72 : 1);
+      return this.clicked ? Math.min(28, Math.round(this.baseDepth * 1.25)) : this.baseDepth;
     }
 
     setupEventListeners() {
       const glassBox = this.shadowRoot.querySelector('.glass-box');
       if (!glassBox || !this.isInteractive) return;
 
-      glassBox.addEventListener('mousedown', () => {
+      glassBox.addEventListener('pointermove', (e) => {
+        if (!isGlassEnabled()) return;
+        const rect = glassBox.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const px = (((e.clientX - rect.left) / rect.width) * 100).toFixed(1) + '%';
+        const py = (((e.clientY - rect.top) / rect.height) * 100).toFixed(1) + '%';
+        glassBox.style.setProperty('--lg-x', px);
+        glassBox.style.setProperty('--lg-y', py);
+      });
+
+      glassBox.addEventListener('pointerdown', () => {
         this.clicked = true;
         this.updateStyles();
       });
 
-      glassBox.addEventListener('mouseup', () => {
-        this.clicked = false;
-        this.updateStyles();
+      glassBox.addEventListener('pointerup', () => {
+        if (this.clicked) {
+          this.clicked = false;
+          this.updateStyles();
+        }
       });
 
-      glassBox.addEventListener('mouseleave', () => {
+      glassBox.addEventListener('pointerleave', () => {
+        glassBox.style.setProperty('--lg-x', '28%');
+        glassBox.style.setProperty('--lg-y', '18%');
         if (this.clicked) {
           this.clicked = false;
           this.updateStyles();
@@ -239,10 +267,6 @@
         element.style.width = `${actualWidth}px`;
       }
 
-      const defaultGlassBg = dark ? 'rgba(16, 20, 28, 0.66)' : 'rgba(255, 255, 255, 0.72)';
-      const defaultMatteBg = dark ? '#0F131A' : '#FFFFFF';
-      const activeBg = this.backgroundColor || (glassOn ? defaultGlassBg : defaultMatteBg);
-
       if (this.debug) {
         const mapUrl = utils.getDisplacementMap({
           height: actualHeight,
@@ -258,40 +282,54 @@
         return;
       }
 
+      element.classList.toggle('is-liquid-active', glassOn);
+      element.classList.toggle('is-dark-mode', dark);
+
       if (!glassOn) {
-        // Matte surface state when Liquid Glass switch is turned OFF
         element.style.backdropFilter = 'none';
         element.style.webkitBackdropFilter = 'none';
-        element.style.background = this.backgroundColor || defaultMatteBg;
-        element.style.border = '1px solid var(--color-border)';
-        element.style.boxShadow = 'var(--shadow-sm)';
+        element.style.background = '';
+        element.style.border = '';
+        element.style.boxShadow = '';
         return;
       }
 
-      element.style.background = activeBg;
-      element.style.border = `1px solid ${dark ? 'rgba(238, 240, 245, 0.12)' : 'rgba(255, 255, 255, 0.78)'}`;
+      // Ultra-clear translucent optical glass body so underlying light passes & refracts vividly
+      const glassBg = this.backgroundColor || (dark
+        ? 'rgba(255, 255, 255, 0.055)'
+        : 'rgba(255, 255, 255, 0.24)');
+
+      element.style.background = glassBg;
+      element.style.border = dark
+        ? '1px solid rgba(255, 255, 255, 0.16)'
+        : '1px solid rgba(255, 255, 255, 0.72)';
       element.style.boxShadow = dark
-        ? '0 8px 24px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(238, 240, 245, 0.10)'
-        : '0 6px 20px rgba(17, 24, 39, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85)';
+        ? '0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.34), inset 0 -1px 2px rgba(45, 212, 191, 0.18)'
+        : '0 10px 28px rgba(17, 24, 39, 0.10), inset 0 1px 1px rgba(255, 255, 255, 0.90), inset 0 -1px 2px rgba(14, 116, 144, 0.14)';
 
       if (!this.hasSVGFilterSupport) {
-        const fallbackBlur = `blur(${Math.max(8, this.blur * 2)}px) saturate(150%)`;
-        element.style.backdropFilter = fallbackBlur;
-        element.style.webkitBackdropFilter = fallbackBlur;
+        const fallback = `blur(16px) saturate(165%)`;
+        element.style.backdropFilter = fallback;
+        element.style.webkitBackdropFilter = fallback;
       } else {
         const wSnap = Math.max(40, Math.round(actualWidth / 4) * 4);
         const hSnap = Math.max(28, Math.round(actualHeight / 4) * 4);
         const cappedR = Math.min(this.radius, Math.floor(Math.min(wSnap, hSnap) / 2));
-        const filterUrl = utils.getDisplacementFilter({
+
+        const filterRef = utils.ensureInlineFilter(this.shadowRoot, this._filterId, {
           height: hSnap,
           width: wSnap,
           radius: cappedR,
           depth: this.depth,
           strength: this.strength,
-          chromaticAberration: this.chromaticAberration
+          chromaticAberration: this.chromaticAberration,
+          blur: this.blur,
+          specularOpacity: this.specularOpacity,
+          brightness: dark ? 1.08 : 1.04,
+          saturate: 1.48
         });
-        const bright = dark ? 'brightness(1.03)' : 'brightness(1.04)';
-        const filterChain = `blur(${Math.max(1, Math.round(this.blur / 2))}px) url('${filterUrl}') blur(${this.blur}px) ${bright} saturate(1.25)`;
+
+        const filterChain = `url('${filterRef}')`;
         element.style.backdropFilter = filterChain;
         element.style.webkitBackdropFilter = filterChain;
       }
@@ -301,7 +339,7 @@
       const hostDisplay = this.isBlock ? 'block' : (this.autoSize ? 'inline-block' : 'block');
       const boxDisplay = this.isBlock ? 'block; width: 100%;' : (this.autoSize ? 'inline-block; width: fit-content;' : 'block;');
       const pressRule = this.isInteractive
-        ? `.glass-box { cursor: pointer; } .glass-box:active { transform: scale(0.98); }`
+        ? `.glass-box { cursor: pointer; } .glass-box:active { transform: scale(0.975); }`
         : `.glass-box { cursor: inherit; }`;
 
       this.shadowRoot.innerHTML = `
@@ -310,14 +348,42 @@
             display: ${hostDisplay};
           }
           .glass-box {
+            --lg-x: 28%;
+            --lg-y: 18%;
             display: ${boxDisplay}
             ${this.minWidth ? `min-width: ${this.minWidth}px;` : ''}
             ${this.minHeight ? `min-height: ${this.minHeight}px;` : ''}
             position: relative;
-            transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease, border-color 0.22s ease;
+            overflow: hidden;
+            transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+          }
+          .glass-box.is-liquid-active::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            background: radial-gradient(120% 90% at var(--lg-x) var(--lg-y), rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 34%, transparent 65%);
+            mix-blend-mode: screen;
+            z-index: 1;
+          }
+          .glass-box.is-liquid-active::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1.5px;
+            pointer-events: none;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.10) 42%, rgba(45, 212, 191, 0.32) 100%);
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            z-index: 2;
           }
           ${pressRule}
           .content {
+            position: relative;
+            z-index: 3;
             ${(this.autoSize || this.isBlock) ? 'width: 100%;' : 'width: 100%; height: 100%;'}
             display: var(--glass-content-display, flex);
             align-items: var(--glass-content-align, center);
@@ -347,7 +413,6 @@
     }
   }
 
-  // Detect SVG backdrop-filter capability eagerly so LocusGlass works even without <glass-element> in initial DOM
   GlassElement._svgFilterSupport = detectSVGFilterSupport();
 
   if (!customElements.get('glass-element')) {
@@ -355,58 +420,94 @@
   }
 
   /**
-   * Automatic Optical Surface Controller (LocusGlass)
-   * Binds dynamic SVG feDisplacementMap edge refraction in Chromium onto floating map docks,
-   * dialogs, auth surfaces, switches, and workspace cards whenever Liquid Glass is enabled.
+   * Automatic Multi-Layer Optical Surface Orchestrator (LocusGlass)
+   * Binds inline Snell's Law SVG filters + directional specular cursor glare onto
+   * floating map capsules, cards, dialogs, dropdowns, and sticky navigation chrome.
    */
   const SURFACE_CONFIGS = [
-    { selector: '.map-mode-bar', radius: 16, depth: 7, blur: 6, strength: 36, ca: 1 },
-    { selector: '.cluster-legend-pill-bar', radius: 12, depth: 6, blur: 6, strength: 30, ca: 1 },
-    { selector: '.compare-tray', radius: 16, depth: 7, blur: 8, strength: 32, ca: 1 },
-    { selector: '.map-status-overlay', radius: 8, depth: 5, blur: 6, strength: 24, ca: 0 },
-    { selector: '.account-dropdown-panel', radius: 12, depth: 6, blur: 8, strength: 26, ca: 1 },
-    { selector: '.modal-dialog', radius: 16, depth: 7, blur: 10, strength: 24, ca: 0 },
-    { selector: '.locus-feature-card', radius: 16, depth: 7, blur: 8, strength: 26, ca: 1 },
-    { selector: '.auth-card, .form-card, .info-card, .section-card, .profile-banner, .pillar-card, .pipeline-item, .author-card, .stat-card, .table-card, .policy-section, .terms-section, .google-intel-card', radius: 14, depth: 6, blur: 8, strength: 22, ca: 0 }
+    { selector: '.site-header, .locus-landing-header', radius: 0, depth: 10, blur: 1.0, strength: 44, ca: 2.0, spec: 0.55 },
+    { selector: '.phone-tab-bar', radius: 0, depth: 10, blur: 1.0, strength: 44, ca: 2.0, spec: 0.55 },
+    { selector: '.map-mode-bar', radius: 16, depth: 14, blur: 0.25, strength: 68, ca: 3.5, spec: 0.95 },
+    { selector: '.cluster-legend-pill-bar', radius: 12, depth: 12, blur: 0.25, strength: 56, ca: 3.0, spec: 0.90 },
+    { selector: '.compare-tray', radius: 16, depth: 14, blur: 0.5, strength: 60, ca: 3.0, spec: 0.90 },
+    { selector: '.map-status-overlay', radius: 8, depth: 10, blur: 0.25, strength: 48, ca: 2.5, spec: 0.85 },
+    { selector: '.account-dropdown-panel', radius: 12, depth: 12, blur: 0.8, strength: 52, ca: 2.5, spec: 0.85 },
+    { selector: '.modal-dialog', radius: 16, depth: 18, blur: 1.0, strength: 54, ca: 2.5, spec: 0.82 },
+    { selector: '.locus-feature-card', radius: 16, depth: 20, blur: 0.4, strength: 64, ca: 3.0, spec: 0.92 },
+    { selector: '.auth-card, .form-card, .info-card, .section-card, .profile-banner, .pillar-card, .pipeline-item, .author-card, .stat-card, .table-card, .policy-section, .terms-section, .google-intel-card', radius: 14, depth: 16, blur: 0.6, strength: 52, ca: 2.5, spec: 0.82 }
   ];
 
   const trackedElements = new Map();
   let observer = null;
 
-  function applySurfaceFilter(el, cfg) {
-    if (!GlassElement._svgFilterSupport || !window.DisplacementUtils) return;
+  function assignFilterId(el) {
+    if (!el.dataset.locusGlassId) {
+      el.dataset.locusGlassId = `locus_opt_${++idCounter}`;
+    }
+    return el.dataset.locusGlassId;
+  }
 
-    if (!isGlassEnabled()) {
+  function applySurfaceFilter(el, cfg) {
+    const glassOn = isGlassEnabled();
+    el.classList.toggle('locus-glass-optics', glassOn);
+
+    if (!glassOn) {
       el.style.backdropFilter = '';
       el.style.webkitBackdropFilter = '';
+      return;
+    }
+
+    if (!GlassElement._svgFilterSupport || !window.DisplacementUtils) {
       return;
     }
 
     const rect = el.getBoundingClientRect();
     if (rect.width < 28 || rect.height < 22) return;
 
-    // Snap dimensions to 4px grid to prevent redundant SVG rebuilds
     const w = Math.max(40, Math.round(rect.width / 4) * 4);
     const h = Math.max(24, Math.round(rect.height / 4) * 4);
-
-    const computedRadius = parseFloat(window.getComputedStyle(el).borderTopLeftRadius);
+    const computedRadius = cfg.radius === 0 ? 0 : parseFloat(window.getComputedStyle(el).borderTopLeftRadius);
     const radius = Number.isFinite(computedRadius) ? Math.round(computedRadius) : cfg.radius;
 
-    const filterUrl = window.DisplacementUtils.getDisplacementFilter({
+    const filterId = assignFilterId(el);
+    const dark = isDarkTheme();
+
+    const filterRef = window.DisplacementUtils.ensureInlineFilter(document.body, filterId, {
       height: h,
       width: w,
       radius: radius,
       depth: cfg.depth,
       strength: cfg.strength,
-      chromaticAberration: cfg.ca
+      chromaticAberration: cfg.ca,
+      blur: cfg.blur,
+      specularOpacity: cfg.spec,
+      brightness: dark ? 1.08 : 1.04,
+      saturate: 1.45
     });
 
-    const dark = isDarkTheme();
-    const bright = dark ? 'brightness(1.03)' : 'brightness(1.04)';
-    const chain = `blur(${Math.max(1, Math.round(cfg.blur / 2))}px) url('${filterUrl}') blur(${cfg.blur}px) ${bright} saturate(1.22)`;
+    if (filterRef) {
+      const chain = `url('${filterRef}')`;
+      el.style.backdropFilter = chain;
+      el.style.webkitBackdropFilter = chain;
+    }
+  }
 
-    el.style.backdropFilter = chain;
-    el.style.webkitBackdropFilter = chain;
+  function attachSpecularTracking(el) {
+    if (el.dataset.locusSpecBound) return;
+    el.dataset.locusSpecBound = '1';
+
+    el.addEventListener('pointermove', (e) => {
+      if (!isGlassEnabled()) return;
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      el.style.setProperty('--lg-x', (((e.clientX - rect.left) / rect.width) * 100).toFixed(1) + '%');
+      el.style.setProperty('--lg-y', (((e.clientY - rect.top) / rect.height) * 100).toFixed(1) + '%');
+    });
+
+    el.addEventListener('pointerleave', () => {
+      el.style.setProperty('--lg-x', '24%');
+      el.style.setProperty('--lg-y', '16%');
+    });
   }
 
   function refreshAllSurfaces() {
@@ -434,6 +535,7 @@
       document.querySelectorAll(cfg.selector).forEach((el) => {
         if (!trackedElements.has(el)) {
           trackedElements.set(el, cfg);
+          attachSpecularTracking(el);
           if (observer) observer.observe(el);
         }
         applySurfaceFilter(el, cfg);

@@ -26,22 +26,36 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="css/tokens.css?v=6.0">
-  <link rel="stylesheet" href="css/base.css?v=6.0">
-  <link rel="stylesheet" href="css/layout.css?v=6.0">
-  <link rel="stylesheet" href="css/components.css?v=6.0">
+  <link rel="stylesheet" href="css/tokens.css?v=7.0">
+  <link rel="stylesheet" href="css/base.css?v=7.0">
+  <link rel="stylesheet" href="css/layout.css?v=7.0">
+  <link rel="stylesheet" href="css/components.css?v=7.0">
 
   <style>
     .locus-landing-header {
-      position: relative;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
       z-index: 40;
       width: 100%;
-      padding: 20px 32px;
+      padding: 16px 32px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
       background: transparent;
+      transition: background-color 0.2s var(--ease-locus), backdrop-filter 0.2s var(--ease-locus);
+    }
+
+    html.liquid-glass .locus-landing-header {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(8px) saturate(140%);
+      -webkit-backdrop-filter: blur(8px) saturate(140%);
+    }
+
+    html:not(.dark-theme).liquid-glass .locus-landing-header {
+      border-bottom: 1px solid rgba(17, 24, 39, 0.06);
     }
 
     .locus-mark-link {
@@ -68,7 +82,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      opacity: 0.82;
+      opacity: 0.88;
       transition: opacity 0.18s var(--ease-locus);
     }
 
@@ -81,12 +95,12 @@
     .locus-hero-stage {
       position: relative;
       z-index: 2;
-      min-height: calc(100vh - 72px);
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 32px 24px 64px;
+      padding: 88px 24px 64px;
       text-align: center;
     }
 
@@ -118,15 +132,15 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      height: 44px;
-      padding: 0 24px;
+      height: 48px;
+      padding: 0 28px;
       border-radius: 9999px;
       font-size: 14px;
       font-weight: 500;
       text-decoration: none;
       background: var(--color-primary);
       color: var(--color-primary-text);
-      transition: background-color 0.16s var(--ease-locus), transform 0.16s var(--ease-locus);
+      transition: background-color 0.16s var(--ease-locus), color 0.16s var(--ease-locus), transform 0.16s var(--ease-locus);
     }
 
     .locus-launch-wrap:hover .locus-launch-pill {
@@ -146,19 +160,26 @@
       transform: translateX(3px);
     }
 
-    /* Glass accent frame around primary launch button when Liquid Glass is active */
+    /* When Liquid Glass is ON: clear refractive optical crown-glass pill letting horizon light & contours bend cleanly */
     .locus-cta-lens {
       border-radius: 9999px;
     }
 
-    html.dark-theme.liquid-glass .locus-launch-pill {
-      background: rgba(238, 240, 245, 0.90);
-      color: #05070B;
+    html.liquid-glass .locus-launch-pill {
+      background: transparent;
+      color: var(--color-ink);
     }
 
-    html:not(.dark-theme).liquid-glass .locus-launch-pill {
-      background: rgba(14, 116, 144, 0.92);
-      color: #FFFFFF;
+    html.dark-theme.liquid-glass .locus-launch-pill {
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+
+    html.liquid-glass .locus-launch-wrap:hover .locus-launch-pill {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    html:not(.dark-theme).liquid-glass .locus-launch-wrap:hover .locus-launch-pill {
+      background: rgba(255, 255, 255, 0.18);
     }
 
     /* Calm scroll-reveal capability overview below the fold */
@@ -173,7 +194,7 @@
 
     @media (max-width: 720px) {
       .locus-landing-header {
-        padding: 16px 20px;
+        padding: 12px 16px;
       }
 
       .locus-whisper-controls {
@@ -182,7 +203,7 @@
       }
 
       .locus-hero-stage {
-        min-height: calc(100vh - 64px);
+        min-height: 100vh;
         padding-bottom: 48px;
       }
 
@@ -272,11 +293,12 @@
           class="locus-cta-lens"
           auto-size
           interactive
-          radius="22"
-          depth="7"
-          blur="5"
-          strength="36"
-          chromatic-aberration="1"
+          radius="24"
+          depth="14"
+          blur="0.35"
+          strength="68"
+          chromatic-aberration="3"
+          specular="0.95"
           style="--glass-padding: 0;"
         >
           <span class="locus-launch-pill">
@@ -380,12 +402,12 @@
 
   <footer data-shell="footer"></footer>
 
-  <script src="js/dom.js?v=6.0"></script>
-  <script src="js/displacement-utils.js?v=6.0"></script>
-  <script src="js/glass-element.js?v=6.0"></script>
-  <script src="js/theme.js?v=6.0"></script>
-  <script src="js/api.js?v=6.0"></script>
-  <script src="js/shell.js?v=6.0"></script>
-  <script src="js/auth.js?v=6.0"></script>
+  <script src="js/dom.js?v=7.0"></script>
+  <script src="js/displacement-utils.js?v=7.0"></script>
+  <script src="js/glass-element.js?v=7.0"></script>
+  <script src="js/theme.js?v=7.0"></script>
+  <script src="js/api.js?v=7.0"></script>
+  <script src="js/shell.js?v=7.0"></script>
+  <script src="js/auth.js?v=7.0"></script>
 </body>
 </html>

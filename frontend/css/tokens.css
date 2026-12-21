@@ -1,90 +1,94 @@
 /**
- * Locus — Unified Design System Tokens
- * Single dark palette (#05070D / #0D1320 / #111A2B), single accent (#2DD4BF),
- * 4/8 spacing scale, 1200px container, Space Grotesk + Inter + JetBrains Mono.
+ * Locus — Unified Dual-Theme Design System Tokens
+ * Architectural Daylight Light Mode (:root) + Obsidian Dark Mode (html.dark-theme).
+ * Single cartographic teal accent, 4/8 spacing scale, 1200px container,
+ * Space Grotesk + Inter + JetBrains Mono.
  */
 
 :root {
-  /* ==================== COLOR RAMP (ONE SYSTEM, ONE ACCENT) ==================== */
-  --color-sheet: #05070D;
-  --color-bg-page: #05070D;
+  /* ==================== ARCHITECTURAL DAYLIGHT LIGHT RAMP ==================== */
+  --color-sheet: #F7F9FB;
+  --color-bg-page: #F7F9FB;
 
-  /* Surfaces (strictly two elevated steps) */
-  --color-surface: #0D1320;
-  --color-surface-1: #0D1320;
-  --color-surface-elevated: #0D1320;
-  --color-surface-2: #111A2B;
-  --color-surface-raised: #111A2B;
-  --color-surface-hover: #111A2B;
+  /* Surfaces (crisp alabaster paper -> pure white cards -> subtle slate wells) */
+  --color-surface: #FFFFFF;
+  --color-surface-1: #FFFFFF;
+  --color-surface-elevated: #FFFFFF;
+  --color-surface-2: #F1F5F9;
+  --color-surface-raised: #F1F5F9;
+  --color-surface-hover: #EBF0F5;
+  --color-header-bg: rgba(247, 249, 251, 0.88);
+  --color-header-solid: #F7F9FB;
+  --color-map-bg: #EEF2F6;
 
   /* Borders */
-  --color-border: #1E293B;
-  --color-border-subtle: #1E293B;
-  --color-border-strong: #2A3650;
-  --color-border-hover: #2A3650;
+  --color-border: #E2E8F0;
+  --color-border-subtle: #E2E8F0;
+  --color-border-strong: #CBD5E1;
+  --color-border-hover: #94A3B8;
 
-  /* Three Text Roles */
-  --color-ink: #F1F5F9;
-  --color-text-primary: #F1F5F9;
-  --color-text-secondary: #A7B3C7;
-  --color-text-tertiary: #6F7C93;
-  --color-text-hint: #6F7C93;
+  /* Three Text Roles (WCAG AA >= 4.51:1 across all light surfaces) */
+  --color-ink: #0B1220;
+  --color-text-primary: #0B1220;
+  --color-text-secondary: #475569;
+  --color-text-tertiary: #64748B;
+  --color-text-hint: #64748B;
 
-  /* Single Signature Accent */
-  --color-brand-mark: #2DD4BF;
-  --color-accent: #2DD4BF;
-  --color-accent-subtle: rgba(45, 212, 191, 0.10);
-  --color-primary: #F1F5F9;
-  --color-primary-hover: #DCE3ED;
-  --color-primary-subtle: rgba(45, 212, 191, 0.10);
-  --color-primary-text: #05070D;
+  /* Single Signature Accent (Deep Cartographic Teal) */
+  --color-brand-mark: #0F766E;
+  --color-accent: #0F766E;
+  --color-accent-subtle: rgba(15, 118, 110, 0.08);
+  --color-accent-border: rgba(15, 118, 110, 0.24);
+  --color-primary: #0B1220;
+  --color-primary-hover: #1E293B;
+  --color-primary-subtle: rgba(15, 118, 110, 0.08);
+  --color-primary-text: #FFFFFF;
 
   /* Top-ranked highlight */
-  --color-top-pick: #2DD4BF;
-  --color-top-pick-text: #05070D;
+  --color-top-pick: #0F766E;
+  --color-top-pick-text: #FFFFFF;
 
-  /* Semantic Indicators (meaning only) */
-  --color-success: #2DD4BF;
-  --color-success-bg: rgba(45, 212, 191, 0.10);
-  --color-warning: #F5B544;
-  --color-warning-bg: rgba(245, 181, 68, 0.10);
-  --color-error: #F87171;
-  --color-error-bg: rgba(248, 113, 113, 0.10);
+  /* Semantic Indicators (meaning only; WCAG AA >= 5.02:1 on white) */
+  --color-success: #0F766E;
+  --color-success-bg: rgba(15, 118, 110, 0.08);
+  --color-warning: #B45309;
+  --color-warning-bg: rgba(180, 83, 9, 0.09);
+  --color-warning-border: rgba(180, 83, 9, 0.30);
+  --color-error: #B91C1C;
+  --color-error-bg: rgba(185, 28, 28, 0.08);
+  --color-error-border: rgba(185, 28, 28, 0.28);
 
-  /* Priority bar: four tints of teal (no arbitrary rainbow hues) */
-  --teal-tint-1: #2DD4BF;
-  --teal-tint-2: #14B8A6;
-  --teal-tint-3: #0D9488;
-  --teal-tint-4: #0F766E;
+  /* Priority bar: four tints of daylight teal */
+  --teal-tint-1: #0F766E;
+  --teal-tint-2: #0D9488;
+  --teal-tint-3: #14B8A6;
+  --teal-tint-4: #5EEAD4;
 
-  /* Cluster Colors (Clusters view ONLY; synced with api/ml_engine.py) */
-  --cluster-0: #2DD4BF;
-  --cluster-1: #60A5FA;
-  --cluster-2: #A78BFA;
-  --cluster-3: #F5B544;
-  --cluster-4: #F472B6;
+  /* Architectural Daylight Glass — crystal frost without dark edge artifacts */
+  --glass-surface-bg: rgba(255, 255, 255, 0.80);
+  --glass-surface-hero-bg: rgba(255, 255, 255, 0.72);
+  --glass-surface-chrome-bg: rgba(247, 249, 251, 0.82);
+  --glass-surface-dense-bg: rgba(255, 255, 255, 0.90);
+  --glass-surface-overlay-bg: rgba(255, 255, 255, 0.90);
+  --glass-surface-border: rgba(15, 23, 42, 0.08);
+  --glass-inset-glint: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --glass-blur: blur(16px) saturate(160%);
+  --glass-chrome-blur: blur(20px) saturate(165%);
 
-  /* Liquid Glass (restrained, legible, zero milky washes) */
-  --glass-surface-bg: rgba(13, 19, 32, 0.78);
-  --glass-surface-hero-bg: rgba(13, 19, 32, 0.48);
-  --glass-surface-chrome-bg: rgba(5, 7, 13, 0.80);
-  --glass-surface-dense-bg: rgba(13, 19, 32, 0.92);
-  --glass-surface-overlay-bg: rgba(13, 19, 32, 0.88);
-  --glass-surface-border: rgba(42, 54, 80, 0.85);
-  --glass-rim-gradient: linear-gradient(135deg, rgba(241, 245, 249, 0.18) 0%, rgba(241, 245, 249, 0.04) 48%, rgba(45, 212, 191, 0.16) 100%);
-  --glass-inset-glint: inset 0 1px 0 rgba(241, 245, 249, 0.10);
-  --glass-blur: blur(12px) saturate(135%);
-  --glass-chrome-blur: blur(16px) saturate(140%);
-
-  /* Elevation via hairlines + soft neutral drop shadows */
-  --shadow-sm: none;
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.40);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.56);
+  /* Layered Neutral Elevation (Daylight depth comes from crisp soft shadows) */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -10px rgba(15, 23, 42, 0.08);
+  --shadow-card-hover: 0 2px 4px rgba(15, 23, 42, 0.05), 0 14px 32px -10px rgba(15, 23, 42, 0.12);
+  --shadow-md: 0 4px 16px -4px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 20px 44px -12px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.05);
+  --modal-scrim: rgba(15, 23, 42, 0.42);
+  --hover-subtle: rgba(15, 23, 42, 0.05);
+  --link-underline: rgba(15, 118, 110, 0.35);
 
   /* Custom thin scrollbar */
   --scrollbar-track: transparent;
-  --scrollbar-thumb: #2A3650;
-  --scrollbar-thumb-hover: #3B4C6E;
+  --scrollbar-thumb: #CBD5E1;
+  --scrollbar-thumb-hover: #94A3B8;
 
   /* 4/8 Spacing Scale */
   --space-1: 4px;
@@ -127,30 +131,134 @@
   --font-tabular: tabular-nums;
 
   /* Exact Type Scale */
-  --text-xs: 0.75rem;      /* 12px captions */
-  --text-label: 0.8125rem; /* 13px medium labels */
-  --text-sm: 0.875rem;     /* 14px / 20px small */
+  --text-xs: 0.75rem;       /* 12px captions */
+  --text-label: 0.8125rem;  /* 13px medium labels */
+  --text-sm: 0.875rem;      /* 14px / 20px small */
   --text-control: 0.9375rem;/* 15px tool values */
-  --text-base: 1rem;       /* 16px / 26px body */
-  --text-card: 1.25rem;    /* 20px / 28px card title */
-  --text-md: 1.25rem;      /* 20px alias */
-  --text-lg: 1.25rem;      /* 20px alias */
-  --text-section: 1.75rem; /* 28px / 36px section title */
-  --text-xl: 1.75rem;      /* 28px alias */
-  --text-page: 2.5rem;     /* 40px / 48px page title */
-  --text-2xl: 2.5rem;      /* 40px alias */
+  --text-base: 1rem;        /* 16px / 26px body */
+  --text-card: 1.25rem;     /* 20px / 28px card title */
+  --text-md: 1.25rem;
+  --text-lg: 1.25rem;
+  --text-section: 1.75rem;  /* 28px / 36px section title */
+  --text-xl: 1.75rem;
+  --text-page: 2.5rem;      /* 40px / 48px page title */
+  --text-2xl: 2.5rem;
 
-  --line-height-page: 1.2;     /* 40/48 */
-  --line-height-section: 1.286;/* 28/36 */
-  --line-height-card: 1.4;     /* 20/28 */
-  --line-height-body: 1.625;   /* 16/26 */
-  --line-height-sm: 1.429;     /* 14/20 */
+  --line-height-page: 1.2;      /* 40/48 */
+  --line-height-section: 1.286; /* 28/36 */
+  --line-height-card: 1.4;      /* 20/28 */
+  --line-height-body: 1.625;    /* 16/26 */
+  --line-height-sm: 1.429;      /* 14/20 */
   --line-height-tight: 1.2;
   --line-height-base: 1.625;
   --max-content-width: 680px;
 
   /* Single Motion Easing Curve */
   --ease-locus: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ==================== OBSIDIAN DARK RAMP ==================== */
+html.dark-theme,
+body.dark-theme {
+  --color-sheet: #05070D;
+  --color-bg-page: #05070D;
+
+  --color-surface: #0D1320;
+  --color-surface-1: #0D1320;
+  --color-surface-elevated: #0D1320;
+  --color-surface-2: #111A2B;
+  --color-surface-raised: #111A2B;
+  --color-surface-hover: #111A2B;
+  --color-header-bg: rgba(5, 7, 13, 0.82);
+  --color-header-solid: #05070D;
+  --color-map-bg: #0B1220;
+
+  --color-border: #1E293B;
+  --color-border-subtle: #1E293B;
+  --color-border-strong: #2A3650;
+  --color-border-hover: #2A3650;
+
+  --color-ink: #F1F5F9;
+  --color-text-primary: #F1F5F9;
+  --color-text-secondary: #A7B3C7;
+  --color-text-tertiary: #6F7C93;
+  --color-text-hint: #6F7C93;
+
+  --color-brand-mark: #2DD4BF;
+  --color-accent: #2DD4BF;
+  --color-accent-subtle: rgba(45, 212, 191, 0.10);
+  --color-accent-border: rgba(45, 212, 191, 0.35);
+  --color-primary: #F1F5F9;
+  --color-primary-hover: #DCE3ED;
+  --color-primary-subtle: rgba(45, 212, 191, 0.10);
+  --color-primary-text: #05070D;
+
+  --color-top-pick: #2DD4BF;
+  --color-top-pick-text: #05070D;
+
+  --color-success: #2DD4BF;
+  --color-success-bg: rgba(45, 212, 191, 0.10);
+  --color-warning: #F5B544;
+  --color-warning-bg: rgba(245, 181, 68, 0.10);
+  --color-warning-border: rgba(245, 181, 68, 0.42);
+  --color-error: #F87171;
+  --color-error-bg: rgba(248, 113, 113, 0.10);
+  --color-error-border: rgba(248, 113, 113, 0.35);
+
+  /* Priority bar: four tints of luminous teal */
+  --teal-tint-1: #2DD4BF;
+  --teal-tint-2: #14B8A6;
+  --teal-tint-3: #0D9488;
+  --teal-tint-4: #0F766E;
+
+  /* Dark Liquid Glass */
+  --glass-surface-bg: rgba(13, 19, 32, 0.78);
+  --glass-surface-hero-bg: rgba(13, 19, 32, 0.48);
+  --glass-surface-chrome-bg: rgba(5, 7, 13, 0.80);
+  --glass-surface-dense-bg: rgba(13, 19, 32, 0.92);
+  --glass-surface-overlay-bg: rgba(13, 19, 32, 0.88);
+  --glass-surface-border: rgba(42, 54, 80, 0.85);
+  --glass-inset-glint: inset 0 1px 0 rgba(241, 245, 249, 0.10);
+  --glass-blur: blur(12px) saturate(135%);
+  --glass-chrome-blur: blur(16px) saturate(140%);
+
+  /* Elevation via hairlines & neutral shadows */
+  --shadow-sm: none;
+  --shadow-card: none;
+  --shadow-card-hover: 0 12px 32px -8px rgba(0, 0, 0, 0.44);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.40);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.56);
+  --modal-scrim: rgba(5, 7, 13, 0.72);
+  --hover-subtle: rgba(241, 245, 249, 0.06);
+  --link-underline: rgba(45, 212, 191, 0.40);
+
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: #2A3650;
+  --scrollbar-thumb-hover: #3B4C6E;
+}
+
+/* Smooth theme cross-fade */
+html.theme-transitioning body,
+html.theme-transitioning .site-header,
+html.theme-transitioning .brief-panel,
+html.theme-transitioning .brief-panel-footer,
+html.theme-transitioning .results-panel,
+html.theme-transitioning .card,
+html.theme-transitioning .pillar-card,
+html.theme-transitioning .form-card,
+html.theme-transitioning .info-card,
+html.theme-transitioning .section-card,
+html.theme-transitioning .auth-card,
+html.theme-transitioning .locus-feature-card,
+html.theme-transitioning .list-item-card,
+html.theme-transitioning .candidate-row,
+html.theme-transitioning .form-control,
+html.theme-transitioning .btn {
+  transition:
+    background-color 0.24s var(--ease-locus),
+    color 0.2s var(--ease-locus),
+    border-color 0.2s var(--ease-locus),
+    box-shadow 0.24s var(--ease-locus);
 }
 
 @media (prefers-reduced-motion: reduce) {

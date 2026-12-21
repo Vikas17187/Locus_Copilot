@@ -11,19 +11,23 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
   <script>
     (function () {
-      var savedGlass = null;
-      try { savedGlass = localStorage.getItem('liquidGlass'); } catch (e) {}
-      document.documentElement.classList.add('dark-theme');
-      document.documentElement.setAttribute('data-theme', 'dark');
+      var savedTheme = null, savedGlass = null;
+      try {
+        savedTheme = localStorage.getItem('theme');
+        savedGlass = localStorage.getItem('liquidGlass');
+      } catch (e) {}
+      var isDark = savedTheme !== 'light';
+      document.documentElement.classList.toggle('dark-theme', isDark);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
       var isGlass = savedGlass !== 'off';
       document.documentElement.classList.toggle('liquid-glass', isGlass);
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
-  <link rel="stylesheet" href="css/tokens.css?v=9.0">
-  <link rel="stylesheet" href="css/base.css?v=9.0">
-  <link rel="stylesheet" href="css/layout.css?v=9.0">
-  <link rel="stylesheet" href="css/components.css?v=9.0">
+  <link rel="stylesheet" href="css/tokens.css?v=10.0">
+  <link rel="stylesheet" href="css/base.css?v=10.0">
+  <link rel="stylesheet" href="css/layout.css?v=10.0">
+  <link rel="stylesheet" href="css/components.css?v=10.0">
   <style>
     .terms-header { margin-bottom: 48px; }
     .terms-header p { margin-top: 8px; max-width: var(--measure-body); font-size: var(--text-sm); color: var(--color-text-hint); }
@@ -44,7 +48,7 @@
     <div class="terms-stack">
       <section class="terms-section">
         <h2>Estimates, not guarantees</h2>
-        <p>Locus scores, market clusters, and rent figures are estimates meant to help you shortlist Chennai zones faster. Real lease rates change block by block, so always visit in person and confirm asking rent before signing an agreement.</p>
+        <p>Locus scores and rent figures are estimates meant to help you shortlist Chennai zones faster. Real lease rates change block by block, so always visit in person and confirm asking rent before signing an agreement.</p>
       </section>
 
       <section class="terms-section">
@@ -62,12 +66,12 @@
   <footer data-shell="footer"></footer>
   <nav data-shell="mobile" data-active=""></nav>
 
-  <script src="js/dom.js?v=9.0"></script>
-  <script src="js/displacement-utils.js?v=9.0"></script>
-  <script src="js/glass-element.js?v=9.0"></script>
-  <script src="js/theme.js?v=9.0"></script>
-  <script src="js/api.js?v=9.0"></script>
-  <script src="js/shell.js?v=9.0"></script>
-  <script src="js/auth.js?v=9.0"></script>
+  <script src="js/dom.js?v=10.0"></script>
+  <script src="js/displacement-utils.js?v=10.0"></script>
+  <script src="js/glass-element.js?v=10.0"></script>
+  <script src="js/theme.js?v=10.0"></script>
+  <script src="js/api.js?v=10.0"></script>
+  <script src="js/shell.js?v=10.0"></script>
+  <script src="js/auth.js?v=10.0"></script>
 </body>
 </html>

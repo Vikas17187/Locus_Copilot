@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark-theme" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,20 +13,24 @@
 
   <script>
     (function () {
-      var savedGlass = null;
-      try { savedGlass = localStorage.getItem('liquidGlass'); } catch (e) {}
-      document.documentElement.classList.add('dark-theme');
-      document.documentElement.setAttribute('data-theme', 'dark');
+      var savedTheme = null, savedGlass = null;
+      try {
+        savedTheme = localStorage.getItem('theme');
+        savedGlass = localStorage.getItem('liquidGlass');
+      } catch (e) {}
+      var isDark = savedTheme !== 'light';
+      document.documentElement.classList.toggle('dark-theme', isDark);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
       var isGlass = savedGlass !== 'off';
       document.documentElement.classList.toggle('liquid-glass', isGlass);
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
 
-  <link rel="stylesheet" href="css/tokens.css?v=9.0">
-  <link rel="stylesheet" href="css/base.css?v=9.0">
-  <link rel="stylesheet" href="css/layout.css?v=9.0">
-  <link rel="stylesheet" href="css/components.css?v=9.0">
+  <link rel="stylesheet" href="css/tokens.css?v=10.0">
+  <link rel="stylesheet" href="css/base.css?v=10.0">
+  <link rel="stylesheet" href="css/layout.css?v=10.0">
+  <link rel="stylesheet" href="css/components.css?v=10.0">
 
   <style>
     .locus-hero-stage {
@@ -41,7 +45,6 @@
       text-align: center;
     }
 
-    /* Wide tracking reserved exclusively for the LOCUS wordmark */
     .locus-wordmark {
       margin: 0;
       font-family: var(--font-family-display);
@@ -95,13 +98,20 @@
     .locus-cta-lens {
       border-radius: var(--radius-pill);
     }
-    html.liquid-glass .locus-launch-pill {
+    html.dark-theme.liquid-glass .locus-launch-pill {
       background: transparent;
       color: var(--color-ink);
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     }
-    html.liquid-glass .locus-launch-wrap:hover .locus-launch-pill {
+    html.dark-theme.liquid-glass .locus-launch-wrap:hover .locus-launch-pill {
       background: rgba(241, 245, 249, 0.06);
+    }
+    html:not(.dark-theme).liquid-glass .locus-launch-pill {
+      background: transparent;
+      color: var(--color-ink);
+    }
+    html:not(.dark-theme).liquid-glass .locus-launch-wrap:hover .locus-launch-pill {
+      background: rgba(15, 23, 42, 0.04);
     }
 
     .locus-below-fold {
@@ -194,26 +204,6 @@
           </div>
         </a>
 
-        <a href="app.html?mode=clusters" class="locus-feature-card">
-          <div class="locus-feature-head">
-            <svg class="locus-plain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-              <polyline points="2 17 12 22 22 17"></polyline>
-              <polyline points="2 12 12 17 22 12"></polyline>
-            </svg>
-            <svg class="locus-feature-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
-          </div>
-          <h3 class="locus-feature-title">Market clusters</h3>
-          <p class="locus-feature-meta">Explore how Chennai breaks into commercial hubs, residential zones, transit corridors, emerging areas, and premium districts.</p>
-          <div class="locus-feature-metric">
-            <span class="locus-feature-dot" aria-hidden="true"></span>
-            <span>5 zone types</span>
-          </div>
-        </a>
-
         <a href="about.html#data-sources" class="locus-feature-card">
           <div class="locus-feature-head">
             <svg class="locus-plain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -238,12 +228,12 @@
   <footer data-shell="footer"></footer>
   <nav data-shell="mobile" data-active=""></nav>
 
-  <script src="js/dom.js?v=9.0"></script>
-  <script src="js/displacement-utils.js?v=9.0"></script>
-  <script src="js/glass-element.js?v=9.0"></script>
-  <script src="js/theme.js?v=9.0"></script>
-  <script src="js/api.js?v=9.0"></script>
-  <script src="js/shell.js?v=9.0"></script>
-  <script src="js/auth.js?v=9.0"></script>
+  <script src="js/dom.js?v=10.0"></script>
+  <script src="js/displacement-utils.js?v=10.0"></script>
+  <script src="js/glass-element.js?v=10.0"></script>
+  <script src="js/theme.js?v=10.0"></script>
+  <script src="js/api.js?v=10.0"></script>
+  <script src="js/shell.js?v=10.0"></script>
+  <script src="js/auth.js?v=10.0"></script>
 </body>
 </html>

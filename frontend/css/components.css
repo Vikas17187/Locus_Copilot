@@ -1,7 +1,7 @@
 /**
  * Locus — Component Styles
  * Unified 16px cards, 10px inputs, pill buttons, plain 20px icons,
- * teal-only priority sliders, 4-tint teal bar, and quiet dark surfaces.
+ * crisp Daylight shadows + Obsidian hairlines, teal-only priority sliders.
  */
 
 /* ==================== GLASS ELEMENT WEB COMPONENT HOST ==================== */
@@ -35,6 +35,7 @@ glass-element[block] {
     background-color 0.14s var(--ease-locus),
     border-color 0.14s var(--ease-locus),
     color 0.14s var(--ease-locus),
+    box-shadow 0.14s var(--ease-locus),
     transform 0.12s var(--ease-locus);
 }
 
@@ -61,13 +62,19 @@ glass-element[block] {
 }
 
 .btn-secondary {
-  background-color: var(--color-surface-2);
+  background-color: var(--color-surface-1);
   color: var(--color-ink);
   border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+html.dark-theme .btn-secondary {
+  background-color: var(--color-surface-2);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  border-color: var(--color-text-hint);
+  background-color: var(--color-surface-hover);
+  border-color: var(--color-border-hover);
   text-decoration: none;
 }
 
@@ -86,11 +93,11 @@ glass-element[block] {
 .btn-danger {
   background-color: var(--color-error-bg);
   color: var(--color-error);
-  border-color: rgba(248, 113, 113, 0.32);
+  border-color: var(--color-error-border);
 }
 
 .btn-danger:hover:not(:disabled) {
-  background-color: rgba(248, 113, 113, 0.18);
+  opacity: 0.9;
   text-decoration: none;
 }
 
@@ -134,7 +141,10 @@ glass-element[block] {
   color: var(--color-ink);
   font-size: var(--text-control);
   line-height: 1.4;
-  transition: border-color 0.14s var(--ease-locus), background-color 0.14s var(--ease-locus);
+  transition:
+    border-color 0.14s var(--ease-locus),
+    background-color 0.14s var(--ease-locus),
+    box-shadow 0.14s var(--ease-locus);
 }
 
 .form-control::placeholder {
@@ -147,7 +157,13 @@ glass-element[block] {
 
 .form-control:focus {
   border-color: var(--color-accent);
+  background-color: var(--color-surface-1);
+  box-shadow: 0 0 0 3px var(--color-accent-subtle);
   outline: none;
+}
+
+html.dark-theme .form-control:focus {
+  background-color: var(--color-surface-2);
 }
 
 .password-field-wrapper {
@@ -183,7 +199,7 @@ glass-element[block] {
 
 .password-toggle-btn:hover {
   color: var(--color-ink);
-  background: rgba(241, 245, 249, 0.06);
+  background: var(--hover-subtle);
 }
 
 /* ==================== SURFACES & CARDS (16px RADIUS, 32px CONTENT / 24px APP) ==================== */
@@ -208,12 +224,13 @@ glass-element[block] {
   background-color: var(--color-surface-1);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   transition:
     border-color 0.18s var(--ease-locus),
-    background-color 0.18s var(--ease-locus);
+    background-color 0.18s var(--ease-locus),
+    box-shadow 0.2s var(--ease-locus);
 }
 
-/* Content page padding: 32px */
 .panel,
 .pillar-card,
 .pipeline-item,
@@ -230,7 +247,6 @@ glass-element[block] {
   padding: 32px;
 }
 
-/* App / nested card padding: 24px */
 .card,
 .stat-card,
 .memo-section-card {
@@ -241,12 +257,14 @@ glass-element[block] {
   background-color: var(--color-surface-2);
   padding: 16px 24px;
   border-radius: var(--radius-control);
+  box-shadow: none;
 }
 
 .card:hover,
 .list-item-card:hover,
 .locus-feature-card:hover {
   border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-card-hover);
   text-decoration: none;
 }
 
@@ -268,7 +286,7 @@ glass-element[block] {
   }
 }
 
-/* Liquid Glass Material Layer */
+/* Liquid Glass Material Layer (crystal frost in Light, refractive glass in Dark) */
 html.liquid-glass .modal-dialog,
 html.liquid-glass .auth-card,
 html.liquid-glass .table-card {
@@ -295,7 +313,7 @@ html.liquid-glass .google-intel-card,
 html.liquid-glass .map-status-overlay {
   background-color: var(--glass-surface-bg);
   border-color: var(--glass-surface-border);
-  box-shadow: var(--shadow-md), var(--glass-inset-glint);
+  box-shadow: var(--shadow-card), var(--glass-inset-glint);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
 }
@@ -303,13 +321,16 @@ html.liquid-glass .map-status-overlay {
 html.liquid-glass .locus-feature-card {
   background-color: var(--glass-surface-hero-bg);
   border-color: var(--glass-surface-border);
-  box-shadow: var(--shadow-md), var(--glass-inset-glint);
+  box-shadow: var(--shadow-card), var(--glass-inset-glint);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
 }
 
-html.liquid-glass .map-mode-bar,
-html.liquid-glass .cluster-legend-pill-bar,
+html.liquid-glass .locus-feature-card:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-card-hover), var(--glass-inset-glint);
+}
+
 html.liquid-glass .compare-tray {
   background-color: var(--glass-surface-overlay-bg);
   border-color: var(--glass-surface-border);
@@ -372,7 +393,6 @@ html.liquid-glass .compare-tray {
   transition: width 0.16s var(--ease-locus);
 }
 
-/* Four tints of teal — no arbitrary blue/yellow/green rainbow */
 .seg-rent { background-color: var(--teal-tint-1); }
 .seg-crowd { background-color: var(--teal-tint-2); }
 .seg-comp { background-color: var(--teal-tint-3); }
@@ -418,6 +438,10 @@ html.liquid-glass .compare-tray {
 /* ==================== CHECKBOX STYLING ==================== */
 input[type="checkbox"] {
   accent-color: var(--color-accent);
+  color-scheme: light;
+}
+
+html.dark-theme input[type="checkbox"] {
   color-scheme: dark;
 }
 
@@ -432,16 +456,22 @@ input[type="checkbox"] {
   flex-direction: column;
   gap: 12px;
   position: relative;
-  transition: border-color 0.16s var(--ease-locus), background-color 0.16s var(--ease-locus);
+  transition: border-color 0.16s var(--ease-locus), background-color 0.16s var(--ease-locus), box-shadow 0.16s var(--ease-locus);
 }
 
 .candidate-row:hover,
 .candidate-row.highlighted {
   border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-sm);
 }
 
 .candidate-row.selected {
   border-color: var(--color-accent);
+  background: var(--color-surface-1);
+}
+
+html.dark-theme .candidate-row.selected {
+  background: var(--color-surface-2);
 }
 
 .candidate-top {
@@ -470,6 +500,10 @@ input[type="checkbox"] {
   height: 4px;
   border-radius: 2px;
   overflow: hidden;
+  background: var(--color-border);
+}
+
+html.dark-theme .why-rank-bar {
   background: var(--color-sheet);
 }
 
@@ -573,7 +607,7 @@ input[type="checkbox"] {
 
 .compare-pill-remove:hover {
   color: var(--color-ink);
-  background: rgba(241, 245, 249, 0.08);
+  background: var(--hover-subtle);
 }
 
 @media (max-width: 767px) {
@@ -598,7 +632,7 @@ input[type="checkbox"] {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(5, 7, 13, 0.72);
+  background: var(--modal-scrim);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   z-index: var(--z-modal);
@@ -680,112 +714,6 @@ html.liquid-glass .modal-header-sticky {
   background: var(--color-surface-2);
 }
 
-/* ==================== FLOATING MAP CONTROLS & CLUSTERS ==================== */
-.map-mode-bar {
-  position: absolute;
-  top: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 20;
-  display: inline-flex;
-  max-width: calc(100% - 32px);
-  overflow: hidden;
-  background: var(--color-surface-1);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-pill);
-  padding: 4px;
-  box-shadow: var(--shadow-md);
-  gap: 4px;
-}
-
-.map-mode-btn {
-  position: relative;
-  z-index: 2;
-  background: transparent;
-  border: none;
-  height: 36px;
-  padding: 0 16px;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-label);
-  font-weight: 500;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-  transition: background-color 0.14s var(--ease-locus), color 0.14s var(--ease-locus);
-}
-
-.map-mode-btn:hover {
-  color: var(--color-ink);
-}
-
-.map-mode-btn.active {
-  background: var(--color-primary);
-  color: var(--color-primary-text);
-}
-
-.cluster-legend-pill-bar {
-  position: absolute;
-  top: 68px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 19;
-  display: flex;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 8px;
-  max-width: calc(100% - 32px);
-  padding: 8px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-1);
-  border: 1px solid var(--color-border-strong);
-  box-shadow: var(--shadow-md);
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.cluster-legend-pill-bar::-webkit-scrollbar {
-  display: none;
-}
-
-.cluster-pill-filter {
-  font-size: 12px;
-  font-weight: 500;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: border-color 0.14s var(--ease-locus), color 0.14s var(--ease-locus), background-color 0.14s var(--ease-locus);
-}
-
-.cluster-pill-filter::before {
-  content: "";
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: var(--c-col, var(--color-accent));
-}
-
-.cluster-pill-filter:hover,
-.cluster-pill-filter.active {
-  background: var(--color-surface-1);
-  color: var(--color-ink);
-  border-color: var(--c-col, var(--color-accent));
-}
-
 /* ==================== GOOGLE MAPS INFOWINDOW & CONTROLS ==================== */
 .gm-style .gm-style-iw-c {
   background-color: var(--color-surface-1) !important;
@@ -808,48 +736,18 @@ html.liquid-glass .modal-header-sticky {
   background-color: var(--color-ink) !important;
 }
 
-.cluster-iw {
-  font-family: inherit;
-  padding: 4px;
-  max-width: 240px;
-  color: var(--color-ink);
-}
-
-.cluster-iw-title {
-  font-weight: 500;
-  font-size: var(--text-base);
-  margin-bottom: 8px;
-  color: var(--color-ink);
-}
-
-.cluster-iw-badge {
-  display: inline-flex;
-  align-items: center;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 4px 8px;
-  border-radius: var(--radius-tag);
-  margin-bottom: 8px;
-}
-
-.cluster-iw-desc {
-  font-size: var(--text-label);
-  color: var(--color-text-secondary);
-  margin-bottom: 12px;
-  line-height: 1.45;
-}
-
-/* Tone down blinding white default Google Maps controls */
-.gm-bundled-control button,
-.gm-fullscreen-control,
-.gm-svpc,
-.gm-style-cc > div {
+/* Invert bright default Google Maps controls in Dark Mode only */
+html.dark-theme .gm-bundled-control button,
+html.dark-theme .gm-fullscreen-control,
+html.dark-theme .gm-svpc,
+html.dark-theme .gm-style-cc > div {
   filter: invert(0.92) hue-rotate(180deg);
 }
 
 /* ==================== FEASIBILITY MEMO ==================== */
 .memo-section-card {
   background: var(--color-surface-2);
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -967,14 +865,14 @@ html.liquid-glass .modal-header-sticky {
   100% { transform: rotate(360deg); }
 }
 
-/* ==================== SHARED FEATURE CARDS (PLAIN 20px LINE ICONS) ==================== */
+/* ==================== SHARED FEATURE CARDS (3-COLUMN, PLAIN 20px ICONS) ==================== */
 .locus-feature-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
 }
 
-@media (max-width: 680px) {
+@media (max-width: 900px) {
   .locus-feature-grid {
     grid-template-columns: 1fr;
     gap: 16px;
@@ -998,7 +896,6 @@ html.liquid-glass .modal-header-sticky {
   margin-bottom: 4px;
 }
 
-/* Plain 20px line icons in secondary text colour — no teal icon tiles */
 .locus-plain-icon {
   width: 20px;
   height: 20px;
@@ -1030,7 +927,6 @@ html.liquid-glass .modal-header-sticky {
   font-size: var(--text-sm);
   line-height: var(--line-height-sm);
   color: var(--color-text-secondary);
-  max-width: 48ch;
   margin: 0;
 }
 

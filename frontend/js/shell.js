@@ -1,7 +1,7 @@
 /**
  * Locus — Unified Navigation & Footer Shell
- * Exactly 3 top-level links (Analysis, Clusters, Dashboard); logo links Home;
- * About and Contact live in the borderless footer on every page.
+ * Minimal 2-link header (Analysis, Dashboard) + Sun/Moon theme button;
+ * logo links Home; About and Contact live in the borderless footer on every page.
  */
 
 (function (window, document) {
@@ -18,17 +18,33 @@
     </svg>
   `.trim();
 
+  const THEME_BTN_HTML = `
+    <button type="button" class="theme-icon-btn" data-theme-toggle-btn onclick="Theme.toggleTheme()" aria-label="Switch theme" title="Switch theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2"></path>
+        <path d="M12 20v2"></path>
+        <path d="m4.93 4.93 1.41 1.41"></path>
+        <path d="m17.66 17.66 1.41 1.41"></path>
+        <path d="M2 12h2"></path>
+        <path d="M20 12h2"></path>
+        <path d="m6.34 17.66-1.41 1.41"></path>
+        <path d="m19.07 4.93-1.41 1.41"></path>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  `.trim();
+
   function renderNavItems(activeKey) {
-    const isClusters = activeKey === 'analysis' && new URLSearchParams(window.location.search).get('mode') === 'clusters';
     const items = [
       { key: 'analysis', href: 'app.html', label: 'Analysis' },
-      { key: 'clusters', href: 'app.html?mode=clusters', label: 'Clusters' },
       { key: 'dashboard', href: 'dashboard.html', label: 'Dashboard' }
     ];
 
-    const resolvedActive = isClusters ? 'clusters' : activeKey;
     return items.map(item => {
-      const active = item.key === resolvedActive;
+      const active = item.key === activeKey;
       return `<li><a href="${item.href}"${active ? ' class="active" aria-current="page"' : ''}>${item.label}</a></li>`;
     }).join('');
   }
@@ -60,6 +76,7 @@
             <ul class="nav-links">${renderNavItems(active)}</ul>
           </nav>
           <div class="nav-actions">
+            ${THEME_BTN_HTML}
             <div id="navAuthContainer" data-auth-mode="minimal">
               <div class="nav-auth-pair">
                 <a href="login.html" class="nav-auth-link">Sign in</a>
@@ -80,7 +97,10 @@
             ${LOCUS_MARK_SVG}
             <span>LOCUS</span>
           </a>
-          <a href="app.html" class="nav-auth-link">Open analysis</a>
+          <div class="auth-header-actions">
+            ${THEME_BTN_HTML}
+            <a href="app.html" class="nav-auth-link">Open analysis</a>
+          </div>
         </div>
       `;
     }
@@ -107,19 +127,13 @@
 
     const mobileHost = document.querySelector('[data-shell="mobile"]');
     if (mobileHost) {
-      const rawActive = mobileHost.getAttribute('data-active') || '';
-      const isClusters = rawActive === 'analysis' && new URLSearchParams(window.location.search).get('mode') === 'clusters';
-      const active = isClusters ? 'clusters' : rawActive;
+      const active = mobileHost.getAttribute('data-active') || '';
       mobileHost.className = 'phone-tab-bar';
       mobileHost.setAttribute('aria-label', 'Mobile navigation');
       mobileHost.innerHTML = `
         <a href="app.html" class="phone-tab-item${active === 'analysis' ? ' active" aria-current="page' : ''}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a14 14 0 0 0 0 18 14 14 0 0 0 0-18"></path><path d="M3 12h18"></path></svg>
           <span>Analysis</span>
-        </a>
-        <a href="app.html?mode=clusters" class="phone-tab-item${active === 'clusters' ? ' active" aria-current="page' : ''}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
-          <span>Clusters</span>
         </a>
         <a href="dashboard.html" class="phone-tab-item${active === 'dashboard' ? ' active" aria-current="page' : ''}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>

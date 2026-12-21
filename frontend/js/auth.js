@@ -1,49 +1,33 @@
 /**
  * Locus — Authentication & Account Menu
- * First-name display, Appearance toggle inside account menu, Admin item for admins only.
+ * First-name display, Appearance toggles (Dark mode & Liquid glass), Admin for admins only.
  */
 
 (function (window) {
   'use strict';
 
   function safeGet(key) {
-    try {
-      return window.localStorage.getItem(key);
-    } catch (e) {
-      return null;
-    }
+    try { return window.localStorage.getItem(key); } catch (e) { return null; }
   }
 
   function safeSet(key, val) {
-    try {
-      window.localStorage.setItem(key, val);
-    } catch (e) {
-      // Ignore restricted storage
-    }
+    try { window.localStorage.setItem(key, val); } catch (e) {}
   }
 
   function safeRemove(key) {
-    try {
-      window.localStorage.removeItem(key);
-    } catch (e) {
-      // Ignore restricted storage
-    }
+    try { window.localStorage.removeItem(key); } catch (e) {}
   }
 
   function getFirstName(fullName, email) {
     const cleaned = String(fullName || '').trim();
-    if (cleaned) {
-      return cleaned.split(/\s+/)[0];
-    }
+    if (cleaned) return cleaned.split(/\s+/)[0];
     const prefix = String(email || '').split('@')[0] || 'Account';
     const alpha = prefix.replace(/[0-9._-]+$/, '').replace(/[._-]+/g, ' ').trim();
     const base = alpha || prefix;
     return base.charAt(0).toUpperCase() + base.slice(1);
   }
 
-  function getToken() {
-    return safeGet('token');
-  }
+  function getToken() { return safeGet('token'); }
 
   function getUser() {
     const token = getToken();
@@ -58,18 +42,14 @@
     };
   }
 
-  function isAdmin() {
-    return safeGet('is_admin') === 'true';
-  }
+  function isAdmin() { return safeGet('is_admin') === 'true'; }
 
   function setAuth(token, user) {
     if (!token) return;
     safeSet('token', token);
     if (user) {
       if (user.email) safeSet('email', user.email);
-      if (user.full_name !== undefined && user.full_name !== null) {
-        safeSet('full_name', String(user.full_name));
-      }
+      if (user.full_name !== undefined && user.full_name !== null) safeSet('full_name', String(user.full_name));
       if (user.is_admin !== undefined) safeSet('is_admin', String(user.is_admin));
     }
     renderNavAuth();
@@ -109,6 +89,7 @@
       const rawEmail = user.email || 'Account';
       const rawDisplay = user.firstName || 'Account';
       const rawInitial = (rawDisplay.charAt(0) || 'U').toUpperCase();
+      const isDark = window.Theme ? window.Theme.getCurrentTheme() === 'dark' : document.documentElement.classList.contains('dark-theme');
       const isGlass = window.Theme ? window.Theme.getLiquidGlass() : document.documentElement.classList.contains('liquid-glass');
 
       const email = DOM.escapeHtml(rawEmail);
@@ -142,6 +123,22 @@
             <div class="dropdown-section-label">Appearance</div>
             <button
               type="button"
+              class="locus-switch-row${isDark ? ' is-on' : ''}"
+              id="darkModeSwitch"
+              data-dark-switch
+              role="menuitemcheckbox"
+              aria-checked="${isDark}"
+            >
+              <span class="locus-switch-row-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                Dark mode
+              </span>
+              <span class="locus-switch-track" aria-hidden="true">
+                <span class="locus-switch-thumb"></span>
+              </span>
+            </button>
+            <button
+              type="button"
               class="locus-switch-row${isGlass ? ' is-on' : ''}"
               id="liquidGlassSwitch"
               data-glass-switch
@@ -167,6 +164,13 @@
 
       const pillBtn = container.querySelector('.account-pill-btn');
       if (pillBtn) pillBtn.addEventListener('click', toggleAccountMenu);
+      const darkBtn = container.querySelector('#darkModeSwitch');
+      if (darkBtn) {
+        darkBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (window.Theme) window.Theme.toggleTheme();
+        });
+      }
       const glassBtn = container.querySelector('#liquidGlassSwitch');
       if (glassBtn) {
         glassBtn.addEventListener('click', function (e) {
@@ -211,9 +215,7 @@
   });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') {
-      closeAccountMenu(true);
-    }
+    if (e.key === 'Escape') closeAccountMenu(true);
   });
 
   document.addEventListener('DOMContentLoaded', renderNavAuth);

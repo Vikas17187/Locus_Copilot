@@ -297,18 +297,23 @@
         return;
       }
 
-      // Ultra-clear translucent optical glass body so underlying light passes & refracts vividly
-      const glassBg = this.backgroundColor || (dark
-        ? 'rgba(255, 255, 255, 0.055)'
-        : 'rgba(255, 255, 255, 0.24)');
+      if (!dark) {
+        // Architectural crystal frost on Light Mode avoids Chromium SVG displacement dark-edge fringes
+        element.style.background = this.backgroundColor || 'rgba(255, 255, 255, 0.78)';
+        element.style.border = '1px solid rgba(15, 23, 42, 0.08)';
+        element.style.boxShadow = '0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 30px -8px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.96)';
+        const lightFrost = 'blur(18px) saturate(165%)';
+        element.style.backdropFilter = lightFrost;
+        element.style.webkitBackdropFilter = lightFrost;
+        return;
+      }
+
+      // Ultra-clear translucent optical glass body so underlying light passes & refracts vividly in Dark Mode
+      const glassBg = this.backgroundColor || 'rgba(255, 255, 255, 0.055)';
 
       element.style.background = glassBg;
-      element.style.border = dark
-        ? '1px solid rgba(255, 255, 255, 0.14)'
-        : '1px solid rgba(15, 23, 42, 0.08)';
-      element.style.boxShadow = dark
-        ? '0 10px 28px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.20), inset 0 -1px 1px rgba(45, 212, 191, 0.10)'
-        : '0 8px 24px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.90), inset 0 -1px 1px rgba(14, 116, 144, 0.08)';
+      element.style.border = '1px solid rgba(255, 255, 255, 0.14)';
+      element.style.boxShadow = '0 10px 28px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.20), inset 0 -1px 1px rgba(45, 212, 191, 0.10)';
 
       if (!this.hasSVGFilterSupport) {
         const fallback = `blur(16px) saturate(165%)`;
@@ -429,11 +434,9 @@
    * floating map capsules, cards, dialogs, dropdowns, and sticky navigation chrome.
    */
   const SURFACE_CONFIGS = [
-    { selector: '.map-mode-bar', radius: 16, depth: 12, blur: 0.7, strength: 36, ca: 1.8, spec: 0.42 },
-    { selector: '.cluster-legend-pill-bar', radius: 12, depth: 10, blur: 0.7, strength: 30, ca: 1.5, spec: 0.38 },
     { selector: '.compare-tray', radius: 16, depth: 12, blur: 0.8, strength: 28, ca: 1.4, spec: 0.34 },
-    { selector: '.map-status-overlay', radius: 8, depth: 8, blur: 0.5, strength: 28, ca: 1.4, spec: 0.36 },
-    { selector: '.locus-feature-card', radius: 16, depth: 18, blur: 0.45, strength: 52, ca: 2.2, spec: 0.58 }
+    { selector: '.map-status-overlay', radius: 12, depth: 8, blur: 0.5, strength: 24, ca: 1.2, spec: 0.32 },
+    { selector: '.locus-feature-card', radius: 16, depth: 18, blur: 0.45, strength: 48, ca: 2.0, spec: 0.52 }
   ];
 
   const trackedElements = new Map();
@@ -457,7 +460,9 @@
       return;
     }
 
-    if (!GlassElement._svgFilterSupport || !window.DisplacementUtils) {
+    if (!isDarkTheme() || !GlassElement._svgFilterSupport || !window.DisplacementUtils) {
+      el.style.backdropFilter = '';
+      el.style.webkitBackdropFilter = '';
       return;
     }
 

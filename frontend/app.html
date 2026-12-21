@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark-theme" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,23 +11,27 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
 
-  <!-- Blocking surface bootstrapper -->
+  <!-- Blocking theme + glass bootstrapper prevents FOUC -->
   <script>
     (function () {
-      var savedGlass = null;
-      try { savedGlass = localStorage.getItem('liquidGlass'); } catch (e) {}
-      document.documentElement.classList.add('dark-theme');
-      document.documentElement.setAttribute('data-theme', 'dark');
+      var savedTheme = null, savedGlass = null;
+      try {
+        savedTheme = localStorage.getItem('theme');
+        savedGlass = localStorage.getItem('liquidGlass');
+      } catch (e) {}
+      var isDark = savedTheme !== 'light';
+      document.documentElement.classList.toggle('dark-theme', isDark);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
       var isGlass = savedGlass !== 'off';
       document.documentElement.classList.toggle('liquid-glass', isGlass);
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
 
-  <link rel="stylesheet" href="css/tokens.css?v=9.0">
-  <link rel="stylesheet" href="css/base.css?v=9.0">
-  <link rel="stylesheet" href="css/layout.css?v=9.0">
-  <link rel="stylesheet" href="css/components.css?v=9.0">
+  <link rel="stylesheet" href="css/tokens.css?v=10.0">
+  <link rel="stylesheet" href="css/base.css?v=10.0">
+  <link rel="stylesheet" href="css/layout.css?v=10.0">
+  <link rel="stylesheet" href="css/components.css?v=10.0">
 
   <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCZ4Egrbf8zXbG0yYXAmbkqTiUY68KBsRA&libraries=places" defer></script>
 
@@ -88,6 +92,7 @@
       background: var(--color-surface-2);
       border-radius: var(--radius-card);
       border: 1px solid var(--color-border);
+      box-shadow: none;
       font-size: var(--text-xs);
     }
     .google-intel-header {
@@ -269,26 +274,8 @@
       </div>
     </aside>
 
-    <!-- Full-width interactive dark map -->
+    <!-- Full-width interactive cartographic map -->
     <div class="map-panel" id="mapContainer" aria-label="Chennai zone map">
-      <nav class="map-mode-bar" id="mapModeBar" aria-label="Map view">
-        <button type="button" class="map-mode-btn active" id="btnModeCandidates" onclick="setMapDisplayMode('candidates')">
-          <span>Rankings</span>
-        </button>
-        <button type="button" class="map-mode-btn" id="btnModeClusters" onclick="setMapDisplayMode('clusters')">
-          <span>Clusters</span>
-        </button>
-      </nav>
-
-      <div class="cluster-legend-pill-bar" id="clusterLegendPillBar" style="display:none;" role="toolbar" aria-label="Filter cluster type">
-        <button type="button" class="cluster-pill-filter active" style="--c-col:#F1F5F9;" onclick="filterMapCluster('all')" data-cluster="all">All zones</button>
-        <button type="button" class="cluster-pill-filter" style="--c-col:#2DD4BF;" onclick="filterMapCluster(0)" data-cluster="0">Commercial hubs</button>
-        <button type="button" class="cluster-pill-filter" style="--c-col:#60A5FA;" onclick="filterMapCluster(1)" data-cluster="1">Residential zones</button>
-        <button type="button" class="cluster-pill-filter" style="--c-col:#A78BFA;" onclick="filterMapCluster(4)" data-cluster="4">Transit corridors</button>
-        <button type="button" class="cluster-pill-filter" style="--c-col:#F5B544;" onclick="filterMapCluster(3)" data-cluster="3">Emerging areas</button>
-        <button type="button" class="cluster-pill-filter" style="--c-col:#F472B6;" onclick="filterMapCluster(2)" data-cluster="2">Premium districts</button>
-      </div>
-
       <div id="map" style="width:100%;height:100%;"></div>
       <div id="mapStatusOverlay" class="map-status-overlay">Updating map</div>
     </div>
@@ -375,13 +362,13 @@
   <footer data-shell="footer"></footer>
   <nav data-shell="mobile" data-active="analysis"></nav>
 
-  <script src="js/dom.js?v=9.0"></script>
-  <script src="js/displacement-utils.js?v=9.0"></script>
-  <script src="js/glass-element.js?v=9.0"></script>
-  <script src="js/theme.js?v=9.0"></script>
-  <script src="js/api.js?v=9.0"></script>
-  <script src="js/shell.js?v=9.0"></script>
-  <script src="js/auth.js?v=9.0"></script>
+  <script src="js/dom.js?v=10.0"></script>
+  <script src="js/displacement-utils.js?v=10.0"></script>
+  <script src="js/glass-element.js?v=10.0"></script>
+  <script src="js/theme.js?v=10.0"></script>
+  <script src="js/api.js?v=10.0"></script>
+  <script src="js/shell.js?v=10.0"></script>
+  <script src="js/auth.js?v=10.0"></script>
 
   <script>
     'use strict';
@@ -394,15 +381,9 @@
     let resultMarkers = [];
     let currentResults = [];
     let selectedForCompare = [];
-    let mapDisplayMode = 'candidates';
-    let clusterMarkers = [];
-    let clusterMapData = null;
-    let clusterInfoWindow = null;
-    let currentClusterFilter = 'all';
-
     let weights = { rent: 25, crowd: 25, comp: 25, access: 25 };
 
-    // Clean cartographic dark map: POI and transit pins OFF so Locus teal markers own the view
+    // Clean cartographic Dark Map (POI & transit icons off)
     const LOCUS_DARK_MAP_STYLE = [
       { elementType: "geometry", stylers: [{ color: "#0B1220" }] },
       { elementType: "labels.text.stroke", stylers: [{ color: "#05070D" }] },
@@ -423,8 +404,28 @@
       { featureType: "water", elementType: "labels.text.fill", stylers: [{ color: "#475569" }] }
     ];
 
-    // Teal score ramp from dark teal (#10) to bright teal (#1 #2DD4BF)
-    const SCORE_RAMP = [
+    // Architectural Daylight Light Map (POI & transit icons off, soft alabaster + slate roads)
+    const LOCUS_LIGHT_MAP_STYLE = [
+      { elementType: "geometry", stylers: [{ color: "#EEF2F6" }] },
+      { elementType: "labels.text.stroke", stylers: [{ color: "#FFFFFF" }] },
+      { elementType: "labels.text.fill", stylers: [{ color: "#64748B" }] },
+      { featureType: "administrative.locality", elementType: "labels.text.fill", stylers: [{ color: "#1E293B" }] },
+      { featureType: "administrative.neighborhood", elementType: "labels.text.fill", stylers: [{ color: "#475569" }] },
+      { featureType: "poi", stylers: [{ visibility: "off" }] },
+      { featureType: "poi.park", elementType: "geometry", stylers: [{ visibility: "on" }, { color: "#E2EFEA" }] },
+      { featureType: "poi.park", elementType: "labels", stylers: [{ visibility: "off" }] },
+      { featureType: "transit", stylers: [{ visibility: "off" }] },
+      { featureType: "road", elementType: "geometry", stylers: [{ color: "#FFFFFF" }] },
+      { featureType: "road", elementType: "geometry.stroke", stylers: [{ color: "#DDE5EE" }] },
+      { featureType: "road", elementType: "labels.text.fill", stylers: [{ color: "#64748B" }] },
+      { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#E2E8F0" }] },
+      { featureType: "road.highway", elementType: "geometry.stroke", stylers: [{ color: "#CBD5E1" }] },
+      { featureType: "road.arterial", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
+      { featureType: "water", elementType: "geometry", stylers: [{ color: "#D4E3EE" }] },
+      { featureType: "water", elementType: "labels.text.fill", stylers: [{ color: "#64748B" }] }
+    ];
+
+    const SCORE_RAMP_DARK = [
       { bg: '#2DD4BF', ink: '#05070D' },
       { bg: '#25C4B2', ink: '#05070D' },
       { bg: '#1EB3A4', ink: '#05070D' },
@@ -437,28 +438,33 @@
       { bg: '#0A494C', ink: '#F1F5F9' }
     ];
 
-    const CLUSTER_COLORS = {
-      0: '#2DD4BF',
-      1: '#60A5FA',
-      2: '#A78BFA',
-      3: '#F5B544',
-      4: '#F472B6'
-    };
+    const SCORE_RAMP_LIGHT = [
+      { bg: '#0F766E', ink: '#FFFFFF' },
+      { bg: '#115E59', ink: '#FFFFFF' },
+      { bg: '#134E4A', ink: '#FFFFFF' },
+      { bg: '#1E555A', ink: '#FFFFFF' },
+      { bg: '#2B5B63', ink: '#FFFFFF' },
+      { bg: '#33616C', ink: '#FFFFFF' },
+      { bg: '#3B6573', ink: '#FFFFFF' },
+      { bg: '#446B7A', ink: '#FFFFFF' },
+      { bg: '#4D7080', ink: '#FFFFFF' },
+      { bg: '#567686', ink: '#FFFFFF' }
+    ];
+
+    function isDarkNow() {
+      return document.documentElement.classList.contains('dark-theme');
+    }
 
     function openResultsDrawer() {
       const shell = document.getElementById('appShell');
       if (shell) shell.classList.add('has-results');
-      if (map && window.google) {
-        setTimeout(() => google.maps.event.trigger(map, 'resize'), 300);
-      }
+      if (map && window.google) setTimeout(() => google.maps.event.trigger(map, 'resize'), 300);
     }
 
     function closeResultsDrawer() {
       const shell = document.getElementById('appShell');
       if (shell) shell.classList.remove('has-results');
-      if (map && window.google) {
-        setTimeout(() => google.maps.event.trigger(map, 'resize'), 300);
-      }
+      if (map && window.google) setTimeout(() => google.maps.event.trigger(map, 'resize'), 300);
     }
 
     // ==================== 1. LINKED PRIORITY SLIDERS (TOTAL 100%) ====================
@@ -525,9 +531,7 @@
 
     function onRadiusChanged(val) {
       document.getElementById('radiusValLabel').textContent = val + ' km';
-      if (radiusCircle && map) {
-        radiusCircle.setRadius(parseFloat(val) * 1000);
-      }
+      if (radiusCircle && map) radiusCircle.setRadius(parseFloat(val) * 1000);
     }
 
     function onBusinessTypeChanged() {
@@ -616,7 +620,6 @@
         const urlRadius = parseFloat(params.get('radius'));
         const appliedPref = params.get('appliedPref');
         const autorun = params.get('autorun') === '1';
-        const urlMode = params.get('mode');
 
         if (urlType) {
           const select = document.getElementById('businessTypeSelect');
@@ -670,9 +673,7 @@
           selectLocality(findDefaultLocality());
         }
 
-        if (urlMode === 'clusters') {
-          await setMapDisplayMode('clusters');
-        } else if (autorun && selectedLocality) {
+        if (autorun && selectedLocality) {
           await executeAnalysis();
         }
       } catch (err) {
@@ -783,15 +784,16 @@
       }
     }
 
-    // ==================== 3. GOOGLE MAPS ENGINE ====================
+    // ==================== 3. GOOGLE MAPS ENGINE (DUAL THEME) ====================
 
     function initMap() {
+      const dark = isDarkNow();
       const defaultCoord = { lat: 13.0827, lng: 80.2707 };
       map = new google.maps.Map(document.getElementById('map'), {
         center: defaultCoord,
         zoom: 13,
-        backgroundColor: '#0B1220',
-        styles: LOCUS_DARK_MAP_STYLE,
+        backgroundColor: dark ? '#0B1220' : '#EEF2F6',
+        styles: dark ? LOCUS_DARK_MAP_STYLE : LOCUS_LIGHT_MAP_STYLE,
         mapTypeControl: false,
         streetViewControl: false,
         fullscreenControl: true,
@@ -800,25 +802,42 @@
         zoomControlOptions: { position: google.maps.ControlPosition.RIGHT_BOTTOM }
       });
 
-      if (selectedLocality) selectLocality(selectedLocality);
+      window.onThemeChanged = function (theme) {
+        const useDark = theme === 'dark';
+        if (map) {
+          map.setOptions({
+            backgroundColor: useDark ? '#0B1220' : '#EEF2F6',
+            styles: useDark ? LOCUS_DARK_MAP_STYLE : LOCUS_LIGHT_MAP_STYLE
+          });
+        }
+        if (selectedLocality && map) {
+          const lat = selectedLocality.actual_lat ?? selectedLocality.lat ?? selectedLocality.center_lat ?? 13.0827;
+          const lon = selectedLocality.actual_lon ?? selectedLocality.lon ?? selectedLocality.center_lon ?? 80.2707;
+          updateReferencePin(new google.maps.LatLng(lat, lon), selectedLocality.locality_name || selectedLocality.name);
+        }
+        if (currentResults.length > 0 && map) {
+          renderMapMarkers(currentResults, false);
+        }
+      };
 
-      if (new URLSearchParams(window.location.search).get('mode') === 'clusters') {
-        setMapDisplayMode('clusters');
-      }
+      if (selectedLocality) selectLocality(selectedLocality);
     }
 
     function updateReferencePin(center, name) {
       if (referenceMarker) referenceMarker.setMap(null);
       if (radiusCircle) radiusCircle.setMap(null);
 
+      const dark = isDarkNow();
+      const accent = dark ? '#2DD4BF' : '#0F766E';
+      const innerBg = dark ? '#05070D' : '#FFFFFF';
       const radiusKm = parseFloat(document.getElementById('radiusSlider').value) || 5;
 
       radiusCircle = new google.maps.Circle({
-        strokeColor: '#2DD4BF',
-        strokeOpacity: 0.45,
+        strokeColor: accent,
+        strokeOpacity: dark ? 0.45 : 0.55,
         strokeWeight: 1.5,
-        fillColor: '#2DD4BF',
-        fillOpacity: 0.05,
+        fillColor: accent,
+        fillOpacity: dark ? 0.05 : 0.07,
         map: map,
         center: center,
         radius: radiusKm * 1000
@@ -831,8 +850,8 @@
         icon: {
           url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="9" fill="#05070D" stroke="#2DD4BF" stroke-width="2.5"/>
-              <circle cx="12" cy="12" r="3" fill="#2DD4BF"/>
+              <circle cx="12" cy="12" r="9" fill="${innerBg}" stroke="${accent}" stroke-width="2.5"/>
+              <circle cx="12" cy="12" r="3" fill="${accent}"/>
             </svg>
           `),
           scaledSize: new google.maps.Size(22, 22),
@@ -878,10 +897,9 @@
         });
 
         currentResults = data.results || [];
-        await setMapDisplayMode('candidates');
         renderCandidateResults(currentResults);
         renderGoogleIntelligence(data.live_google_intelligence);
-        renderMapMarkers(currentResults);
+        renderMapMarkers(currentResults, true);
         openResultsDrawer();
 
         const saveBtn = document.getElementById('saveSearchBtn');
@@ -1006,20 +1024,22 @@
       document.getElementById('googleIntelSource').textContent = intel.source === 'cache' ? 'Cached' : 'Live Places';
     }
 
-    function renderMapMarkers(results) {
+    function renderMapMarkers(results, fitToBounds) {
       resultMarkers.forEach(m => m.setMap(null));
       resultMarkers = [];
       if (!map) return;
 
+      const dark = isDarkNow();
+      const palette = dark ? SCORE_RAMP_DARK : SCORE_RAMP_LIGHT;
+      const stroke = dark ? '#05070D' : '#FFFFFF';
       const bounds = new google.maps.LatLngBounds();
       const lat = selectedLocality.actual_lat || selectedLocality.lat || selectedLocality.center_lat;
       const lon = selectedLocality.actual_lon || selectedLocality.lon || selectedLocality.center_lon;
       bounds.extend({ lat, lng: lon });
 
-      // Draw ONLY numbered teal score-ramp markers
       results.forEach((r, idx) => {
         const rank = idx + 1;
-        const ramp = SCORE_RAMP[Math.min(idx, SCORE_RAMP.length - 1)];
+        const ramp = palette[Math.min(idx, palette.length - 1)];
         const marker = new google.maps.Marker({
           position: { lat: r.lat, lng: r.lon },
           map: map,
@@ -1027,7 +1047,7 @@
           icon: {
             url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
               <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 34 34">
-                <circle cx="17" cy="17" r="14" fill="${ramp.bg}" stroke="#05070D" stroke-width="2"/>
+                <circle cx="17" cy="17" r="14" fill="${ramp.bg}" stroke="${stroke}" stroke-width="2"/>
                 <text x="17" y="21.5" font-size="12" font-family="Inter, sans-serif" font-weight="600" text-anchor="middle" fill="${ramp.ink}">${rank}</text>
               </svg>
             `),
@@ -1046,8 +1066,8 @@
         resultMarkers.push(marker);
       });
 
-      if (results.length > 0) {
-        map.fitBounds(bounds, { top: 80, right: 48, bottom: 48, left: 48 });
+      if (fitToBounds && results.length > 0) {
+        map.fitBounds(bounds, { top: 48, right: 48, bottom: 48, left: 48 });
       }
     }
 
@@ -1199,7 +1219,6 @@
             score: Number(candidate.score_percent ?? (candidate.score * 100)),
             radius_km: radiusKm,
             features: candidate.features || {},
-            cluster_info: candidate.cluster_info || {},
             ml_fair_rent: candidate.ml_fair_rent,
             rent_arbitrage_pct: candidate.rent_arbitrage_pct
           }
@@ -1269,7 +1288,7 @@
               <span class="memo-chip-label">Target rent</span>
               <span class="memo-chip-val tabular">${DOM.escapeHtml(fg.target_rent_sqft || 'Area median')}</span>
             </div>
-            <div class="memo-metric-chip" style="border-color:rgba(245,181,68,0.45);">
+            <div class="memo-metric-chip" style="border-color:var(--color-warning-border);">
               <span class="memo-chip-label" style="color:var(--color-warning);">Walk-away rent limit</span>
               <span class="memo-chip-val tabular" style="color:var(--color-warning);">${DOM.escapeHtml(fg.walk_away_ceiling_rent || 'Upper limit')}</span>
             </div>
@@ -1341,215 +1360,7 @@
       `;
     }
 
-    // ==================== 7. CLUSTERS VIEW (5 CLUSTER COLORS ONLY HERE) ====================
-
-    function syncHeaderModeHighlight(mode) {
-      document.querySelectorAll('.nav-links a, .phone-tab-bar a').forEach(a => {
-        const href = a.getAttribute('href') || '';
-        const isAnalysisLink = href === 'app.html';
-        const isClustersLink = href === 'app.html?mode=clusters';
-        if (isAnalysisLink) {
-          const active = mode === 'candidates';
-          a.classList.toggle('active', active);
-          if (active) a.setAttribute('aria-current', 'page');
-          else a.removeAttribute('aria-current');
-        } else if (isClustersLink) {
-          const active = mode === 'clusters';
-          a.classList.toggle('active', active);
-          if (active) a.setAttribute('aria-current', 'page');
-          else a.removeAttribute('aria-current');
-        }
-      });
-    }
-
-    async function setMapDisplayMode(mode) {
-      if (mode === mapDisplayMode && clusterMarkers.length > 0) return;
-      mapDisplayMode = mode;
-      syncHeaderModeHighlight(mode);
-
-      const btnCand = document.getElementById('btnModeCandidates');
-      const btnClust = document.getElementById('btnModeClusters');
-      const legendBar = document.getElementById('clusterLegendPillBar');
-      const statusOverlay = document.getElementById('mapStatusOverlay');
-
-      if (mode === 'candidates') {
-        if (btnCand) btnCand.classList.add('active');
-        if (btnClust) btnClust.classList.remove('active');
-        if (legendBar) legendBar.style.display = 'none';
-        if (statusOverlay) statusOverlay.style.display = 'none';
-
-        clusterMarkers.forEach(m => m.setMap(null));
-        resultMarkers.forEach(m => m.setMap(map));
-        if (referenceMarker) referenceMarker.setMap(map);
-        if (radiusCircle) radiusCircle.setMap(map);
-
-        if (resultMarkers.length > 0 && map) {
-          const bounds = new google.maps.LatLngBounds();
-          resultMarkers.forEach(m => bounds.extend(m.getPosition()));
-          map.fitBounds(bounds, { top: 80, right: 48, bottom: 48, left: 48 });
-        }
-      } else {
-        if (btnClust) btnClust.classList.add('active');
-        if (btnCand) btnCand.classList.remove('active');
-        if (legendBar) {
-          legendBar.style.display = 'flex';
-          if (window.LocusGlass) requestAnimationFrame(() => window.LocusGlass.recompute());
-        }
-
-        resultMarkers.forEach(m => m.setMap(null));
-        if (referenceMarker) referenceMarker.setMap(null);
-        if (radiusCircle) radiusCircle.setMap(null);
-        closeResultsDrawer();
-
-        if (!clusterMapData) {
-          await loadClusterMapData();
-        } else {
-          renderClusterMarkers(clusterMapData, currentClusterFilter);
-        }
-      }
-    }
-
-    async function loadClusterMapData() {
-      const statusOverlay = document.getElementById('mapStatusOverlay');
-      if (statusOverlay) {
-        statusOverlay.style.display = 'block';
-        statusOverlay.textContent = 'Grouping Chennai zones into market clusters';
-      }
-
-      try {
-        const res = await API.fetch('/ml/clusters/map');
-        if (res.success && res.localities) {
-          clusterMapData = res.localities;
-          syncClusterFilterPills(clusterMapData);
-          renderClusterMarkers(clusterMapData, currentClusterFilter);
-        }
-      } catch (err) {
-        console.error('Failed to load cluster map:', err);
-        if (statusOverlay) statusOverlay.style.display = 'none';
-        DOM.showToast('Could not load clusters: ' + err.message, 'error');
-      }
-      if (!clusterMapData && statusOverlay) {
-        statusOverlay.style.display = 'none';
-      }
-    }
-
-    function syncClusterFilterPills(locs) {
-      const bar = document.getElementById('clusterLegendPillBar');
-      if (!bar || !Array.isArray(locs)) return;
-      const seen = new Map();
-      locs.forEach(l => {
-        if (l.cluster_id != null && !seen.has(l.cluster_id)) {
-          seen.set(l.cluster_id, {
-            id: l.cluster_id,
-            name: l.cluster_name || `Cluster ${l.cluster_id}`,
-            color: l.cluster_color || CLUSTER_COLORS[l.cluster_id] || '#2DD4BF'
-          });
-        }
-      });
-      const pills = Array.from(seen.values()).sort((a, b) => a.id - b.id);
-      if (!pills.length) return;
-      bar.innerHTML = [
-        `<button type="button" class="cluster-pill-filter${String(currentClusterFilter) === 'all' ? ' active' : ''}" style="--c-col:#F1F5F9;" onclick="filterMapCluster('all')" data-cluster="all">All zones</button>`,
-        ...pills.map(p => `<button type="button" class="cluster-pill-filter${String(currentClusterFilter) === String(p.id) ? ' active' : ''}" style="--c-col:${DOM.escapeHtml(p.color)};" onclick="filterMapCluster(${Number(p.id)})" data-cluster="${Number(p.id)}">${DOM.escapeHtml(p.name)}</button>`)
-      ].join('');
-    }
-
-    function renderClusterMarkers(locs, filter) {
-      if (!map) return;
-
-      clusterMarkers.forEach(m => m.setMap(null));
-      clusterMarkers = [];
-
-      const filtered = filter === 'all'
-        ? locs
-        : locs.filter(l => String(l.cluster_id) === String(filter));
-
-      let renderPool = filtered;
-      const MAX_MARKERS = 900;
-      if (filtered.length > MAX_MARKERS) {
-        const stride = Math.ceil(filtered.length / MAX_MARKERS);
-        renderPool = filtered.filter((_, i) => i % stride === 0).slice(0, MAX_MARKERS);
-      }
-
-      const statusOverlay = document.getElementById('mapStatusOverlay');
-      if (statusOverlay) {
-        statusOverlay.style.display = 'block';
-        statusOverlay.textContent = renderPool.length < filtered.length
-          ? `Showing ${renderPool.length} sampled of ${filtered.length} zones`
-          : `Showing ${renderPool.length} zones`;
-      }
-
-      const bounds = new google.maps.LatLngBounds();
-      if (!clusterInfoWindow) {
-        clusterInfoWindow = new google.maps.InfoWindow();
-      }
-
-      renderPool.forEach(loc => {
-        if (loc.lat == null || loc.lon == null) return;
-        const pos = { lat: loc.lat, lng: loc.lon };
-        bounds.extend(pos);
-
-        const clusterColor = loc.cluster_color || CLUSTER_COLORS[loc.cluster_id] || '#2DD4BF';
-        const marker = new google.maps.Marker({
-          position: pos,
-          map: map,
-          title: `${loc.locality_name || loc.name} (${loc.cluster_name})`,
-          clusterId: loc.cluster_id,
-          icon: {
-            path: google.maps.SymbolPath.CIRCLE,
-            scale: 5,
-            fillColor: clusterColor,
-            fillOpacity: 0.9,
-            strokeWeight: 1,
-            strokeColor: '#05070D'
-          },
-          zIndex: 20
-        });
-
-        marker.addListener('click', () => {
-          const content = `
-            <div class="cluster-iw">
-              <div class="cluster-iw-title">${DOM.escapeHtml(loc.locality_name || loc.name)}</div>
-              <div class="cluster-iw-badge" style="background:${DOM.escapeHtml(clusterColor)};color:#05070D;">
-                ${DOM.escapeHtml(loc.cluster_name)}
-              </div>
-              <div class="cluster-iw-desc">
-                Grouped by shop density, transit access, and typical rent.
-              </div>
-              <button type="button" class="btn btn-primary btn-sm cluster-focal-btn" style="width:100%;" data-loc-id="${DOM.escapeHtml(loc.id || '')}">
-                Analyze this zone
-              </button>
-            </div>
-          `;
-          clusterInfoWindow.setContent(content);
-          clusterInfoWindow.open(map, marker);
-        });
-
-        clusterMarkers.push(marker);
-      });
-
-      if (!bounds.isEmpty()) {
-        map.fitBounds(bounds, { top: 128, right: 32, bottom: 32, left: 32 });
-      }
-    }
-
-    function filterMapCluster(clusterId) {
-      currentClusterFilter = clusterId;
-      document.querySelectorAll('.cluster-pill-filter').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-cluster') === String(clusterId));
-      });
-      if (clusterMapData) {
-        renderClusterMarkers(clusterMapData, clusterId);
-      }
-    }
-
-    async function selectClusterLocalityById(locId) {
-      if (clusterInfoWindow) clusterInfoWindow.close();
-      const match = localities.find(l => l.id === locId);
-      if (match) selectLocality(match);
-      await setMapDisplayMode('candidates');
-      await executeAnalysis();
-    }
+    // ==================== 7. PRESETS, BOOKMARKS & SAVED SEARCHES ====================
 
     async function applySmartWeights() {
       const btn = document.getElementById('smartWeightsBtn');
@@ -1692,15 +1503,10 @@
       if (remBtn) {
         toggleCompareItem(remBtn.getAttribute('data-remove-id'), false);
         renderCandidateResults(currentResults);
-        return;
-      }
-      const clusterBtn = e.target.closest('.cluster-focal-btn');
-      if (clusterBtn) {
-        selectClusterLocalityById(clusterBtn.getAttribute('data-loc-id'));
       }
     });
 
-    window.gm_authFailure = function() {
+    window.gm_authFailure = function () {
       console.info('[Locus] Google Maps unavailable.');
       const overlay = document.getElementById('mapStatusOverlay');
       if (overlay) {

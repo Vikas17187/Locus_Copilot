@@ -1,6 +1,7 @@
 /**
  * Locus — Base Styles & Accessible Reset
- * Seamless viewport-fixed background glow, Space Grotesk headings, Inter body, thin scrollbar.
+ * Seamless viewport-fixed background glow (Daylight & Obsidian),
+ * Space Grotesk headings, Inter body, thin custom scrollbar.
  */
 
 *, *::before, *::after {
@@ -15,6 +16,10 @@ html {
   text-size-adjust: 100%;
   scroll-behavior: smooth;
   background-color: var(--color-sheet);
+  color-scheme: light;
+}
+
+html.dark-theme {
   color-scheme: dark;
 }
 
@@ -24,9 +29,10 @@ body {
   line-height: var(--line-height-body);
   color: var(--color-ink);
   background-color: var(--color-sheet);
+  /* Delicate architectural daylight glow */
   background-image:
-    radial-gradient(64% 40% at 50% 60%, rgba(45, 212, 191, 0.10) 0%, rgba(14, 116, 144, 0.04) 48%, transparent 76%),
-    radial-gradient(96% 56% at 50% 108%, rgba(14, 116, 144, 0.24) 0%, rgba(45, 212, 191, 0.07) 42%, transparent 74%);
+    radial-gradient(64% 40% at 50% 56%, rgba(15, 118, 110, 0.065) 0%, rgba(13, 148, 136, 0.02) 48%, transparent 76%),
+    radial-gradient(96% 52% at 50% 106%, rgba(15, 118, 110, 0.09) 0%, rgba(94, 234, 212, 0.04) 40%, transparent 72%);
   background-attachment: fixed;
   background-repeat: no-repeat;
   min-height: 100vh;
@@ -38,7 +44,14 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Fixed contour line layer used cleanly behind Liquid Glass surfaces */
+html.dark-theme body,
+body.dark-theme {
+  background-image:
+    radial-gradient(64% 40% at 50% 60%, rgba(45, 212, 191, 0.10) 0%, rgba(14, 116, 144, 0.04) 48%, transparent 76%),
+    radial-gradient(96% 56% at 50% 108%, rgba(14, 116, 144, 0.24) 0%, rgba(45, 212, 191, 0.07) 42%, transparent 74%);
+}
+
+/* Fixed contour line layer */
 .locus-ambient-field {
   position: fixed;
   inset: 0;
@@ -51,10 +64,15 @@ body {
 html.liquid-glass .locus-ambient-field {
   opacity: 1;
   background-image:
-    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cg fill='none'%3E%3Cpath d='M-120 605 Q 720 390 1560 605' stroke='%232DD4BF' stroke-opacity='0.14' stroke-width='1.5'/%3E%3Cpath d='M-120 675 Q 720 465 1560 675' stroke='%232DD4BF' stroke-opacity='0.09' stroke-width='1'/%3E%3Cpath d='M-120 745 Q 720 545 1560 745' stroke='%232DD4BF' stroke-opacity='0.05' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E");
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cg fill='none'%3E%3Cpath d='M-120 605 Q 720 390 1560 605' stroke='%230F766E' stroke-opacity='0.10' stroke-width='1.5'/%3E%3Cpath d='M-120 675 Q 720 465 1560 675' stroke='%230F766E' stroke-opacity='0.06' stroke-width='1'/%3E%3Cpath d='M-120 745 Q 720 545 1560 745' stroke='%230F766E' stroke-opacity='0.035' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 100% 100%;
   background-attachment: fixed;
   background-repeat: no-repeat;
+}
+
+html.dark-theme.liquid-glass .locus-ambient-field {
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cg fill='none'%3E%3Cpath d='M-120 605 Q 720 390 1560 605' stroke='%232DD4BF' stroke-opacity='0.14' stroke-width='1.5'/%3E%3Cpath d='M-120 675 Q 720 465 1560 675' stroke='%232DD4BF' stroke-opacity='0.09' stroke-width='1'/%3E%3Cpath d='M-120 745 Q 720 545 1560 745' stroke='%232DD4BF' stroke-opacity='0.05' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 body > header,
@@ -108,7 +126,6 @@ button {
   color: inherit;
 }
 
-/* Prevent iOS zoom on narrow viewports */
 @media (max-width: 767px) {
   input,
   select,
@@ -213,7 +230,7 @@ a:hover {
   color: var(--color-accent);
   font-weight: 500;
   text-decoration: underline;
-  text-decoration-color: rgba(45, 212, 191, 0.4);
+  text-decoration-color: var(--link-underline);
   text-underline-offset: 3px;
 }
 
@@ -257,15 +274,15 @@ a:hover {
 
 .locus-toast.is-error {
   background: var(--color-error-bg);
-  border-color: rgba(248, 113, 113, 0.35);
+  border-color: var(--color-error-border);
   color: var(--color-error);
 }
 
 .locus-toast.is-success {
-  border-color: rgba(45, 212, 191, 0.45);
+  border-color: var(--color-accent-border);
 }
 
-@media (max-width: 899px) {
+@media (max-width: 767px) {
   .locus-toast-region {
     bottom: 76px;
     right: 16px;

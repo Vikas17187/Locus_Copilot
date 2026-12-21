@@ -1,7 +1,7 @@
 /**
  * Locus — Unified Layout Styles
- * 1200px container / 32px gutters, 3-link header, borderless footer,
- * mobile tab dock, and full-width map workbench with sliding 360px results drawer.
+ * 1200px container / 32px gutters, minimal 2-link header + Sun/Moon toggle,
+ * borderless footer, mobile dock, and full-width map with sliding 360px drawer.
  */
 
 /* ==================== TOP NAVIGATION HEADER ==================== */
@@ -10,7 +10,7 @@
   top: 0;
   z-index: var(--z-header);
   height: var(--header-height);
-  background: rgba(5, 7, 13, 0.92);
+  background: var(--color-header-solid);
   border-bottom: 1px solid var(--color-border);
   display: flex;
   align-items: center;
@@ -19,7 +19,7 @@
 
 html.liquid-glass .site-header {
   background: var(--glass-surface-chrome-bg);
-  border-bottom-color: rgba(30, 41, 59, 0.80);
+  border-bottom-color: var(--glass-surface-border);
   backdrop-filter: var(--glass-chrome-blur);
   -webkit-backdrop-filter: var(--glass-chrome-blur);
 }
@@ -117,10 +117,51 @@ html.liquid-glass .site-header {
   flex-shrink: 0;
 }
 
+/* Single minimal circular theme toggle (Sun in dark mode, Moon in light mode) */
+.theme-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-1);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color 0.16s var(--ease-locus),
+    border-color 0.16s var(--ease-locus),
+    color 0.16s var(--ease-locus),
+    transform 0.12s var(--ease-locus);
+}
+
+.theme-icon-btn:hover {
+  color: var(--color-ink);
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-2);
+}
+
+.theme-icon-btn:active {
+  transform: scale(0.95);
+}
+
+.theme-icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Show moon in light mode, sun in dark mode */
+.theme-icon-btn .icon-sun { display: none; }
+.theme-icon-btn .icon-moon { display: block; }
+html.dark-theme .theme-icon-btn .icon-sun { display: block; }
+html.dark-theme .theme-icon-btn .icon-moon { display: none; }
+
 .nav-auth-pair {
   display: inline-flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 
 .nav-auth-link {
@@ -149,7 +190,7 @@ html.liquid-glass .site-header {
   font-weight: 500;
 }
 
-/* ==================== APPEARANCE SWITCH (INSIDE ACCOUNT MENU) ==================== */
+/* ==================== APPEARANCE SWITCHES (INSIDE ACCOUNT MENU) ==================== */
 .locus-switch-row {
   display: flex;
   align-items: center;
@@ -216,6 +257,11 @@ html.liquid-glass .site-header {
 .locus-switch-row.is-on .locus-switch-thumb,
 .locus-switch-row[aria-checked="true"] .locus-switch-thumb {
   transform: translateX(12px);
+  background: #FFFFFF;
+}
+
+html.dark-theme .locus-switch-row.is-on .locus-switch-thumb,
+html.dark-theme .locus-switch-row[aria-checked="true"] .locus-switch-thumb {
   background: #05070D;
 }
 
@@ -227,8 +273,11 @@ html.liquid-glass .site-header {
   .nav-links {
     display: none;
   }
+  .nav-actions {
+    gap: 8px;
+  }
   .nav-auth-pair {
-    gap: 12px;
+    gap: 8px;
   }
   .nav-signup-btn {
     padding: 0 12px;
@@ -250,6 +299,7 @@ html.liquid-glass .site-header {
   border-radius: var(--radius-pill);
   background: var(--color-surface-1);
   border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
   color: var(--color-ink);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -410,7 +460,7 @@ html.liquid-glass .account-dropdown-panel {
   }
 }
 
-/* ==================== GLOBAL FOOTER (NO TOP BORDER, SEAMLESS OVER GLOW) ==================== */
+/* ==================== GLOBAL FOOTER (BORDERLESS, SEAMLESS) ==================== */
 .site-footer {
   background: transparent;
   border-top: none;
@@ -468,7 +518,6 @@ html.liquid-glass .account-dropdown-panel {
   }
 }
 
-/* Hide footer on desktop full-viewport app workbench so map stays edge-to-edge */
 @media (min-width: 1025px) {
   body.app-workbench .site-footer {
     display: none;
@@ -542,7 +591,6 @@ html.liquid-glass .phone-tab-bar {
   position: relative;
 }
 
-/* Left Panel: scrollable body + sticky action footer */
 .brief-panel {
   width: 320px;
   flex-shrink: 0;
@@ -583,10 +631,9 @@ html.liquid-glass .phone-tab-bar {
   min-width: 0;
   height: 100%;
   position: relative;
-  background: #0B1220;
+  background: var(--color-map-bg);
 }
 
-/* Right Results Drawer: hidden until results exist, then slides smoothly in at 360px */
 .results-panel {
   position: absolute;
   top: 0;
@@ -615,7 +662,6 @@ html.liquid-glass .phone-tab-bar {
   pointer-events: auto;
 }
 
-/* Push map right controls clear of the open 360px drawer on desktop */
 @media (min-width: 1025px) {
   .app-shell.has-results .map-panel {
     margin-right: 360px;
@@ -715,6 +761,12 @@ html.liquid-glass .results-panel {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
+}
+
+.auth-header-actions {
+  display: inline-flex;
+  align-items: center;
   gap: 16px;
 }
 

@@ -1,5 +1,7 @@
 {
   "dataset_size": 916,
+  "direct_dataset_size": 128,
+  "data_disclosure": "Training targets come from data/rent_by_locality.csv (2025 market estimates, n=128 direct) and spatially interpolated rows (n=788). Not verified signed commercial leases.",
   "cross_validation_benchmark": {
     "Baseline Ridge Regression": {
       "cv_r2": 0.8235,
@@ -32,6 +34,29 @@
     "mae_inr": 4.63,
     "rmse_inr": 7.35,
     "mape_percent": 7.55
+  },
+  "group_area_cv_estimated": {
+    "r2_score": 0.885,
+    "mae_inr": 5.58,
+    "rmse_inr": 8.66,
+    "mape_percent": 9.04,
+    "n_groups": 254,
+    "n_rows": 916
+  },
+  "direct_only_random_cv": {
+    "r2_score": 0.7667,
+    "mae_inr": 8.52,
+    "rmse_inr": 13.09,
+    "mape_percent": 11.54,
+    "n_rows": 128
+  },
+  "direct_only_group_area_cv": {
+    "r2_score": 0.785,
+    "mae_inr": 8.87,
+    "rmse_inr": 12.95,
+    "mape_percent": 12.04,
+    "n_groups": 128,
+    "n_rows": 128
   },
   "top_features": {
     "dist_to_tnagar": 22.72,

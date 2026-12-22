@@ -13,6 +13,8 @@ from fastapi import FastAPI, HTTPException, Depends, Header, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 from typing import Dict, List, Optional, Any
+import asyncio
+import json
 import logging
 import math
 import os
@@ -95,9 +97,20 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Load data
+# Load data & precomputed ML bundle (zero cold-start pandas/sklearn overhead)
 BACKEND_DIR = Path(__file__).parent
 localities_path = BACKEND_DIR / "localities.json"
+precomputed_path = BACKEND_DIR / "ml_precomputed.json"
+precomputed_ml_data = None
+slim_localities_cache: List[Dict[str, Any]] = []
+
+if precomputed_path.exists():
+    try:
+        with open(precomputed_path, "r", encoding="utf-8") as f:
+            precomputed_ml_data = json.load(f)
+        print("Precomputed ML JSON loaded")
+    except Exception as e:
+        print(f"Error loading precomputed ML JSON: {e}")
 
 try:
     if localities_path.exists():
@@ -108,11 +121,27 @@ try:
             from .database import get_all_localities_from_db
         except ImportError:
             from database import get_all_localities_from_db
-            
+
         localities_data = get_all_localities_from_db()
         print(f"Localities loaded from DB (count: {len(localities_data.get('localities', {}))})")
-        
-    scoring_engine = ScoringEngine(localities_data)
+
+    scoring_engine = ScoringEngine(
+        localities_data,
+        precomputed_predictions=(precomputed_ml_data or {}).get("predictions"),
+    )
+    slim_localities_cache = [
+        {
+            "id": loc.get("id", loc_id),
+            "name": loc.get("locality_name") or loc.get("name", ""),
+            "sublabel": loc.get("sublabel", ""),
+            "lat": loc.get("lat"),
+            "lon": loc.get("lon"),
+        }
+        for loc_id, loc in sorted(
+            localities_data.get("localities", {}).items(),
+            key=lambda kv: (kv[1].get("name", ""), kv[1].get("sublabel", "")),
+        )
+    ]
 except Exception as e:
     print(f"Error loading localities: {e}")
     localities_data = None
@@ -125,11 +154,11 @@ try:
 except Exception as e:
     print(f"Error initializing database: {e}")
 
-# Initialize ML Engine
+# Initialize ML Engine from precomputed JSON (no sklearn fit on cold start)
 ml_engine = None
 if localities_data:
     try:
-        ml_engine = MLEngine(localities_data)
+        ml_engine = MLEngine(localities_data, precomputed_data=precomputed_ml_data)
         print("ML Engine initialized successfully")
     except Exception as e:
         print(f"ML Engine failed to initialize: {e}")
@@ -138,7 +167,7 @@ if localities_data:
         if hedonic_predictor and not hedonic_predictor.is_available:
             hedonic_predictor.ensure_ready(localities_data)
     except Exception as e:
-        print(f"Hedonic model fallback initialization failed: {e}")
+        print(f"Hedonic model initialization failed: {e}")
 
 
 # ============================================================================
@@ -219,6 +248,10 @@ class LocationScore(BaseModel):
     id: str
     name: str
     locality_name: str
+    sublabel: str = ""
+    display_label: str = ""
+    landmark: str = ""
+    street: str = ""
     lat: float
     lon: float
     display_lat: float = 0.0
@@ -227,6 +260,8 @@ class LocationScore(BaseModel):
     score_percent: float
     breakdown: Dict[str, float]
     distance_km: float
+    hex_boundary: List[List[float]] = []
+    why_summary: str = ""
     features: Dict
     constraint_details: Dict = {}
     ml_fair_rent: Optional[float] = None
@@ -327,16 +362,41 @@ async def health_check():
 
 
 @app.get("/api/localities", tags=["Data"])
-async def get_localities():
-    """List all processed localities (paginated)."""
+async def get_localities(full: bool = Query(False)):
+    """List processed Chennai zones (slim payload by default for fast autocomplete)."""
     if not localities_data:
         raise HTTPException(status_code=503, detail="Data not loaded")
-    
-    locs = sorted(localities_data["localities"].values(), key=lambda x: x.get("name", ""))
+
+    if full:
+        locs = sorted(localities_data["localities"].values(), key=lambda x: x.get("name", ""))
+        return {"count": len(locs), "localities": locs}
+
     return {
-        "count": len(locs),
-        "localities": locs,
+        "count": len(slim_localities_cache),
+        "localities": slim_localities_cache,
     }
+
+
+@app.get("/api/places/intel", tags=["Analysis"])
+async def get_places_intelligence(
+    raw_request: Request,
+    lat: float = Query(..., ge=-90.0, le=90.0),
+    lon: float = Query(..., ge=-180.0, le=180.0),
+    radius_km: float = Query(3.0, ge=0.5, le=15.0),
+    business_type: str = Query("restaurant", max_length=40),
+):
+    """Fetch nearby competitors asynchronously without blocking /api/analyze."""
+    _check_rate_limit(raw_request, "places_intel", max_calls=30, window_s=60)
+    btype = (business_type or "restaurant").strip().lower()
+    if btype == "stationary":
+        btype = "stationery"
+    return await asyncio.to_thread(
+        fetch_live_competitors_and_footfall,
+        lat,
+        lon,
+        radius_km,
+        btype,
+    )
 
 
 @app.get("/api/criteria", tags=["Data"])
@@ -385,7 +445,9 @@ async def analyze_location(request: AnalyzeRequest, raw_request: Request):
         if candidate_count > 0:
             poi_coverage = sum(1 for l in in_radius if l.get("poi_count", 0) > 0) / candidate_count
             transit_coverage = sum(1 for l in in_radius if l.get("transit_stops", 0) > 0) / candidate_count
+            transit_2km_coverage = sum(1 for l in in_radius if (l.get("nearest_transit_km") or 999) <= 2.0) / candidate_count
             market_coverage = sum(1 for l in in_radius if l.get("shops", 0) > 0) / candidate_count
+            rent_direct_count = sum(1 for l in in_radius if l.get("rent_source") == "direct")
             rent_signal_coverage = (
                 sum(1 for l in in_radius if l.get("rent_source") in {"direct", "nearby_interpolated"}) / candidate_count
             )
@@ -394,7 +456,7 @@ async def analyze_location(request: AnalyzeRequest, raw_request: Request):
             )
             coverage_score = (
                 (poi_coverage * 0.25)
-                + (transit_coverage * 0.2)
+                + (transit_2km_coverage * 0.2)
                 + (market_coverage * 0.2)
                 + (rent_signal_coverage * 0.2)
                 + (avg_rent_confidence * 0.15)
@@ -402,7 +464,9 @@ async def analyze_location(request: AnalyzeRequest, raw_request: Request):
         else:
             poi_coverage = 0.0
             transit_coverage = 0.0
+            transit_2km_coverage = 0.0
             market_coverage = 0.0
+            rent_direct_count = 0
             rent_signal_coverage = 0.0
             avg_rent_confidence = 0.0
             coverage_score = 0.0
@@ -420,20 +484,17 @@ async def analyze_location(request: AnalyzeRequest, raw_request: Request):
             "radius_candidates": candidate_count,
             "poi_coverage_percent": round(poi_coverage * 100, 1),
             "transit_coverage_percent": round(transit_coverage * 100, 1),
+            "transit_within_2km_percent": round(transit_2km_coverage * 100, 1),
             "market_coverage_percent": round(market_coverage * 100, 1),
+            "rent_direct_benchmark_count": rent_direct_count,
+            "rent_estimated_count": candidate_count - rent_direct_count,
             "rent_signal_coverage_percent": round(rent_signal_coverage * 100, 1),
             "avg_rent_confidence_percent": round(avg_rent_confidence * 100, 1),
-            "note": "Coverage combines POI, transit, market activity, and rent signal confidence around the selected radius.",
+            "note": "Coverage combines nearby places, distance to transit (within 2 km), retail presence, and rent-estimate confidence.",
         }
-        
-        # Fetch live Google Places intelligence with strict circuit breaker & caching
-        live_intel = fetch_live_competitors_and_footfall(
-            lat=request.reference_lat,
-            lon=request.reference_lon,
-            radius_km=request.search_radius_km,
-            business_type=request.business_type or "store"
-        )
 
+        # Live Google Places intelligence is intentionally decoupled into GET /api/places/intel
+        # so rankings return immediately without stalling the request or worker.
         return {
             "success": True,
             "reference_location": {
@@ -444,7 +505,7 @@ async def analyze_location(request: AnalyzeRequest, raw_request: Request):
             "results": [LocationScore(**r) for r in results],
             "stats": stats,
             "data_quality": data_quality,
-            "live_google_intelligence": live_intel,
+            "live_google_intelligence": None,
         }
     
     except HTTPException:
@@ -929,11 +990,14 @@ async def predict_locality_rent(locality_id: str):
         "locality_id": locality_id,
         "locality_name": loc.get("locality_name") or loc.get("name"),
         "actual_rent": loc.get("rent"),
+        "rent_quality": loc.get("rent_quality") or ("direct_benchmark" if loc.get("rent_source") == "direct" else "estimated"),
         "ml_fair_rent": pred_rent,
         "arbitrage_pct": arb_pct,
         "arbitrage_verdict": verdict,
         "model_algorithm": hedonic_predictor.algorithm,
+        "model_metric_label": "Rent model R² on estimated data",
         "model_accuracy": hedonic_predictor.metrics,
+        "honest_evaluation": hedonic_predictor.honest_evaluation,
     }
 
 

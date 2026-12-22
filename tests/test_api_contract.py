@@ -247,3 +247,59 @@ def test_integrity_errors_tuple_is_valid_exception_classes(isolated_env):
     db = isolated_env["db"]
     assert isinstance(db.INTEGRITY_ERRORS, tuple)
     assert all(isinstance(cls, type) and issubclass(cls, BaseException) for cls in db.INTEGRITY_ERRORS)
+
+
+def test_slim_localities_and_no_cold_start_ml_imports(isolated_env):
+    import sys
+    res = request(isolated_env["app"], "GET", "/api/localities")
+    assert res.status_code == 200
+    payload = res.json()
+    assert payload["count"] > 4000
+    sample = payload["localities"][0]
+    assert set(sample.keys()) == {"id", "name", "sublabel", "lat", "lon"}
+    assert "business_types" not in sample
+    assert "pandas" not in sys.modules
+    assert "sklearn" not in sys.modules
+
+
+def test_analyze_decouples_places_and_includes_trust_fields(isolated_env):
+    app = isolated_env["app"]
+    res = request(app, "POST", "/api/analyze", {
+        "reference_lat": 13.0418,
+        "reference_lon": 80.2341,
+        "search_radius_km": 5.0,
+        "weights": {"rent": 0.2, "crowd": 0.45, "competition": 0.15, "accessibility": 0.2},
+        "business_type": "restaurant",
+        "limit": 5,
+    })
+    assert res.status_code == 200
+    payload = res.json()
+    assert payload["live_google_intelligence"] is None
+    assert "transit_within_2km_percent" in payload["data_quality"]
+    assert "rent_direct_benchmark_count" in payload["data_quality"]
+
+    top = payload["results"][0]
+    assert top["why_summary"]
+    assert len(top["hex_boundary"]) >= 6
+    assert top["features"]["rent_quality"] in ("direct_benchmark", "estimated")
+    assert top["features"]["nearest_transit_km"] is not None
+
+    # Decoupled endpoint responds cleanly
+    places_res = request(app, "GET", "/api/places/intel?lat=13.0418&lon=80.2341&radius_km=3&business_type=restaurant")
+    assert places_res.status_code == 200
+    assert places_res.json()["source"] == "mocked_offline"
+
+
+def test_kv_cache_roundtrip_and_predict_rent_honest_label(isolated_env):
+    db = isolated_env["db"]
+    assert db.set_kv_cache("test_key_v1", {"success": True, "value": 42}, ttl_seconds=60) is True
+    assert db.get_kv_cache("test_key_v1") == {"success": True, "value": 42}
+    assert db.set_kv_cache("test_expired_v1", {"stale": True}, ttl_seconds=-1) is True
+    assert db.get_kv_cache("test_expired_v1") is None
+
+    cmap = request(isolated_env["app"], "GET", "/api/ml/clusters/map").json()["localities"]
+    loc_id = cmap[0]["id"]
+    pred = request(isolated_env["app"], "GET", f"/api/ml/predict-rent/{loc_id}").json()
+    assert pred["model_metric_label"] == "Rent model R² on estimated data"
+    assert "direct_only_group_area_cv" in pred["honest_evaluation"]
+    assert pred["rent_quality"] in ("direct_benchmark", "estimated")

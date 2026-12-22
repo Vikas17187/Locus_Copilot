@@ -302,3 +302,80 @@ a:hover {
   white-space: nowrap;
   border: 0;
 }
+
+/* ==================== PRINT / PDF EXPORT STYLES ==================== */
+.print-report-header {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html, body {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #0B1220 !important;
+    color-scheme: light !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  .locus-ambient-field,
+  .site-header,
+  .site-footer,
+  .phone-tab-bar,
+  .brief-panel,
+  .map-panel,
+  .compare-tray,
+  .modal-backdrop,
+  .locus-toast-region,
+  .drawer-header-actions,
+  .card-actions-row,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-report-header {
+    display: block !important;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 2px solid #0B1220;
+  }
+
+  .app-shell {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .results-panel {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    border: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
+  }
+
+  .candidate-row {
+    background: #FFFFFF !important;
+    border: 1px solid #CBD5E1 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 12px;
+  }
+
+  .why-summary-line,
+  .rent-compare-strip {
+    background: #F7F9FB !important;
+    border-color: #CBD5E1 !important;
+  }
+}

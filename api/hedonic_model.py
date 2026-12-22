@@ -1,18 +1,18 @@
 """
 Hedonic Rent Prediction & Arbitrage Engine.
-Loads the trained supervised regressor to predict intrinsic commercial fair rent,
-with an automatic cross-version in-memory fit fallback if the binary artifact
-cannot be unpickled on a different Python/scikit-learn runtime.
+
+Serves precomputed fair-rent predictions from api/ml_precomputed.json at runtime
+so serverless cold starts never import pandas, scikit-learn, or joblib.
+Training/model-file loading stays lazy for offline ml_lab scripts only.
 """
 
+import json
 import math
 from pathlib import Path
 from typing import Dict, Any, Optional, Tuple, List
-import numpy as np
-import pandas as pd
-import joblib
 
 MODEL_PATH = Path(__file__).resolve().parent / "models" / "hedonic_rent_regressor.joblib"
+PRECOMPUTED_PATH = Path(__file__).resolve().parent / "ml_precomputed.json"
 
 EPICENTERS = {
     "dist_to_tnagar": (13.0418, 80.2341),
@@ -38,15 +38,16 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     r = 6371.0
     dlat = math.radians(lat2 - lat1)
     dlon = math.radians(lon2 - lon1)
-    a = (math.sin(dlat / 2) ** 2 +
-         math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) *
-         math.sin(dlon / 2) ** 2)
+    a = (
+        math.sin(dlat / 2) ** 2
+        + math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(dlon / 2) ** 2
+    )
     a = max(0.0, min(1.0, a))
     return r * 2 * math.atan2(math.sqrt(a), math.sqrt(max(0.0, 1.0 - a)))
 
 
 def build_feature_row(locality_item: Dict[str, Any]) -> Optional[Dict[str, float]]:
-    """Construct the 28-feature spatial vector for one locality."""
+    """Construct the 28-feature spatial vector for one locality (pure stdlib)."""
     lat = locality_item.get("actual_lat") if locality_item.get("actual_lat") is not None else locality_item.get("lat")
     lon = locality_item.get("actual_lon") if locality_item.get("actual_lon") is not None else locality_item.get("lon")
     if lat is None or lon is None:
@@ -82,8 +83,8 @@ def build_feature_row(locality_item: Dict[str, Any]) -> Optional[Dict[str, float
         "laptop_elec": laptop_elec,
         "automobile": auto,
         "stationery": stationery,
-        "log_poi": float(np.log1p(poi_count)),
-        "log_shops": float(np.log1p(shops)),
+        "log_poi": math.log1p(max(0.0, float(poi_count))),
+        "log_shops": math.log1p(max(0.0, float(shops))),
         "retail_intensity": float(shops / (poi_count + 1)),
         "transit_per_shop": float(transit_stops / (shops + 1)),
         "metro_flag": 1 if metro_stops > 0 else 0,
@@ -100,103 +101,78 @@ def build_feature_row(locality_item: Dict[str, Any]) -> Optional[Dict[str, float
 
 
 class HedonicRentPredictor:
-    """Predicts intrinsic fair market rent and computes commercial arbitrage."""
+    """Instant precomputed lookup with optional lazy joblib fallback for offline scripts."""
 
-    def __init__(self, model_path: Optional[Path] = None):
+    def __init__(self, model_path: Optional[Path] = None, precomputed_path: Optional[Path] = None):
         self.model_path = model_path or MODEL_PATH
+        self.precomputed_path = precomputed_path or PRECOMPUTED_PATH
         self.model = None
         self.feature_names = list(FEATURE_NAMES)
-        self.metrics = {}
+        self.metrics: Dict[str, Any] = {}
+        self.honest_evaluation: Dict[str, Any] = {}
         self.algorithm = "Extra Trees Regressor"
+        self.predictions: Dict[str, Dict[str, Any]] = {}
         self.load_error: Optional[str] = None
-        self._load_model()
+        self._load_precomputed()
+
+    def _load_precomputed(self):
+        if not self.precomputed_path.exists():
+            return
+        try:
+            with open(self.precomputed_path, "r", encoding="utf-8") as f:
+                bundle = json.load(f)
+            meta = bundle.get("meta", {})
+            self.predictions = bundle.get("predictions", {})
+            self.algorithm = meta.get("algorithm", "Extra Trees Regressor")
+            self.metrics = meta.get("metrics", {})
+            self.honest_evaluation = meta.get("honest_evaluation", {})
+            self.load_error = None
+        except Exception as e:
+            self.load_error = str(e)
 
     def _load_model(self):
+        """Lazy offline loader used by scripts/enrich_and_precompute.py and ml_lab."""
         if not self.model_path.exists():
             self.load_error = f"Artifact not found at {self.model_path}"
-            print(f"[HedonicModel] {self.load_error}. Will fall back to runtime fit if data provided.")
             return
-
         try:
+            import joblib
             saved = joblib.load(self.model_path)
             self.model = saved.get("model")
             self.feature_names = saved.get("feature_names", list(FEATURE_NAMES))
-            self.metrics = saved.get("metrics", {})
-            self.algorithm = saved.get("algorithm", "Extra Trees Regressor")
+            self.metrics = saved.get("metrics", self.metrics)
+            self.algorithm = saved.get("algorithm", self.algorithm)
             self.load_error = None
-            print(f"[HedonicModel] Successfully loaded {self.algorithm} (Test R²: {self.metrics.get('test_r2', 0)*100:.1f}%)")
         except Exception as e:
             self.load_error = str(e)
-            print(f"[HedonicModel] Failed to load model artifact: {e}")
             self.model = None
 
-    def ensure_ready(self, localities_data: Optional[Dict[str, Any]]) -> bool:
-        """Train ExtraTreesRegressor in memory if the precompiled pickle could not load."""
-        if self.is_available:
+    def ensure_ready(self, localities_data: Optional[Dict[str, Any]] = None) -> bool:
+        if self.predictions:
             return True
-        if not localities_data:
-            return False
-
-        try:
-            from sklearn.ensemble import ExtraTreesRegressor
-            from sklearn.model_selection import train_test_split
-            from sklearn.metrics import r2_score, mean_absolute_error, mean_absolute_percentage_error
-
-            rows = []
-            targets = []
-            for item in localities_data.get("localities", {}).values():
-                rent = item.get("rent")
-                rent_source = item.get("rent_source", "unknown")
-                rent_conf = float(item.get("rent_confidence", 0.0) or 0.0)
-                if rent is None or rent_source not in ("direct", "nearby_interpolated") or rent_conf < 0.35:
-                    continue
-                feat = build_feature_row(item)
-                if feat is None:
-                    continue
-                rows.append(feat)
-                targets.append(float(rent))
-
-            if len(rows) < 50:
-                self.load_error = f"Insufficient high-confidence rows ({len(rows)}) for fallback training"
-                return False
-
-            X = pd.DataFrame(rows)[FEATURE_NAMES]
-            y = np.array(targets, dtype=float)
-            X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.20, random_state=42)
-
-            model = ExtraTreesRegressor(
-                n_estimators=150, max_depth=10, min_samples_leaf=2, random_state=42
-            )
-            model.fit(X_train, y_train)
-            y_pred = model.predict(X_test)
-
-            self.model = model
-            self.feature_names = list(FEATURE_NAMES)
-            self.algorithm = "Extra Trees Regressor (Runtime Fit)"
-            self.metrics = {
-                "test_r2": float(round(r2_score(y_test, y_pred), 4)),
-                "test_mae": float(round(mean_absolute_error(y_test, y_pred), 2)),
-                "test_mape": float(round(mean_absolute_percentage_error(y_test, y_pred) * 100, 2)),
-            }
-            self.load_error = None
-            print(f"[HedonicModel] Runtime fallback fit ready (Test R²: {self.metrics['test_r2']*100:.1f}%)")
+        if self.model is not None:
             return True
-        except Exception as e:
-            self.load_error = f"Fallback fit failed: {e}"
-            print(f"[HedonicModel] {self.load_error}")
-            self.model = None
-            return False
+        self._load_model()
+        return self.is_available
 
     @property
     def is_available(self) -> bool:
-        return self.model is not None
+        return bool(self.predictions) or (self.model is not None)
+
+    def predict_by_id(self, locality_id: str) -> Optional[Tuple[Optional[float], Optional[float], str]]:
+        hit = self.predictions.get(locality_id)
+        if hit:
+            return hit.get("fair_rent"), hit.get("arbitrage_pct"), hit.get("verdict", "UNAVAILABLE")
+        return None
 
     def predict_fair_rent(self, locality_item: Dict[str, Any]) -> Tuple[Optional[float], Optional[float], str]:
-        """
-        Calculates predicted fair rent, arbitrage percentage, and verdict.
-        Returns: (ml_fair_rent, arbitrage_pct, arbitrage_verdict)
-        """
-        if not self.is_available:
+        """Lookup precomputed fair rent first; run sklearn model only if explicitly loaded."""
+        loc_id = locality_item.get("id")
+        if loc_id and self.model is None and loc_id in self.predictions:
+            hit = self.predictions[loc_id]
+            return hit.get("fair_rent"), hit.get("arbitrage_pct"), hit.get("verdict", "UNAVAILABLE")
+
+        if self.model is None:
             return None, None, "UNAVAILABLE"
 
         row = build_feature_row(locality_item)
@@ -204,10 +180,10 @@ class HedonicRentPredictor:
             return None, None, "INVALID_COORDINATES"
 
         try:
+            import pandas as pd
             feat_df = pd.DataFrame([row])[self.feature_names]
-            pred_rent = float(np.round(self.model.predict(feat_df)[0], 1))
-        except Exception as e:
-            print(f"[HedonicModel] Prediction error: {e}")
+            pred_rent = float(round(float(self.model.predict(feat_df)[0]), 1))
+        except Exception:
             return None, None, "ERROR"
 
         raw_rent = locality_item.get("rent")
@@ -232,5 +208,5 @@ class HedonicRentPredictor:
         return pred_rent, arbitrage_pct, verdict
 
 
-# Global singleton instance for high-throughput in-memory inference
+# Global singleton (pure JSON load at import time — zero sklearn/pandas overhead)
 hedonic_predictor = HedonicRentPredictor()

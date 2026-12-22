@@ -2,24 +2,34 @@
 Scoring Engine: Weighted multi-criteria decision algorithm.
 Ranks locations based on user-selected criteria and weights.
 
-Score = sum(weight_i * normalized_value_i)
+Zero cold-start ML/pandas/sklearn overhead: looks up precomputed fair-rent
+predictions from api/ml_precomputed.json and computes H3 hexagon boundaries
+on demand for only the top returned zones.
 """
 
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional
 import json
 import math
 
 try:
-    from .hedonic_model import hedonic_predictor
+    import h3
 except ImportError:
-    try:
-        from hedonic_model import hedonic_predictor
-    except ImportError:
-        hedonic_predictor = None
-
+    h3 = None
 
 BUSINESS_TYPES = ["medical", "restaurant", "laptop", "mobile", "automobile", "stationery"]
+PRECOMPUTED_PATH = Path(__file__).resolve().parent / "ml_precomputed.json"
+
+
+def load_precomputed_predictions(path: Path = PRECOMPUTED_PATH) -> Dict[str, Dict]:
+    if not path.exists():
+        return {}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data.get("predictions", {}) if isinstance(data, dict) else {}
+    except Exception:
+        return {}
 
 
 class ScoringEngine:
@@ -33,21 +43,21 @@ class ScoringEngine:
             "default_weight": 0.25,
         },
         "crowd": {
-            "name": "Crowd Density",
+            "name": "Footfall",
             "field": "crowd_normalized",
             "description": "More POIs/footfall = higher score",
             "default_weight": 0.25,
         },
         "competition": {
-            "name": "Market Strength",
+            "name": "Competition fit",
             "field": "competition_normalized",
-            "description": "Higher existing market activity = stronger validated demand",
+            "description": "Matches ideal competitor density for this business type",
             "default_weight": 0.25,
         },
         "accessibility": {
-            "name": "Accessibility",
+            "name": "Transit access",
             "field": "accessibility_normalized",
-            "description": "More transit stops = higher score",
+            "description": "Closer to bus, rail, or metro stops = higher score",
             "default_weight": 0.25,
         },
     }
@@ -88,8 +98,13 @@ class ScoringEngine:
         "stationery": 0.13,
     }
 
-    def __init__(self, localities_data: Dict):
+    def __init__(self, localities_data: Dict, precomputed_predictions: Optional[Dict[str, Dict]] = None):
         self.localities = localities_data
+        self.precomputed_predictions = (
+            precomputed_predictions
+            if precomputed_predictions is not None
+            else load_precomputed_predictions()
+        )
 
     @staticmethod
     def _haversine(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -103,6 +118,69 @@ class ScoringEngine:
         )
         a = max(0.0, min(1.0, a))
         return r * 2 * math.atan2(math.sqrt(a), math.sqrt(max(0.0, 1.0 - a)))
+
+    @staticmethod
+    def _get_hex_boundary(locality_id: str) -> List[List[float]]:
+        """Return closed polygon [[lat, lon], ...] for an H3 cell ID."""
+        if not h3 or not locality_id:
+            return []
+        try:
+            pts = h3.cell_to_boundary(locality_id)
+            return [[round(float(lat), 5), round(float(lon), 5)] for lat, lon in pts]
+        except Exception:
+            return []
+
+    @staticmethod
+    def _build_why_summary(
+        breakdown: Dict[str, float],
+        locality: Dict,
+        business_type: Optional[str],
+        mode: str,
+        arb_pct: Optional[float],
+        rent_val,
+    ) -> str:
+        """Generate a concise plain-English explanation of why this zone ranked here."""
+        labels = {
+            "rent": "lower rent",
+            "crowd": "strong footfall",
+            "competition": (
+                "open gap with fewer rivals" if mode == "opportunity"
+                else "proven customer demand" if mode == "demand_following"
+                else "balanced competition"
+            ),
+            "accessibility": "close transit access",
+        }
+        ranked_drivers = sorted(breakdown.items(), key=lambda kv: kv[1], reverse=True)
+        top_keys = [k for k, v in ranked_drivers if v > 0][:2]
+
+        parts = []
+        if top_keys:
+            joined = " and ".join(labels.get(k, k) for k in top_keys)
+            parts.append(f"Ranks well for {joined}")
+
+        poi_count = int(locality.get("poi_count") or 0)
+        if poi_count > 0:
+            parts.append(f"{poi_count:,} nearby places")
+
+        near_km = locality.get("nearest_transit_km")
+        near_name = (locality.get("nearest_transit_name") or "").strip()
+        if near_km is not None:
+            if near_km <= 2.5 and near_name and near_name.lower() not in ("bus stop", "metro stop", "rail stop"):
+                parts.append(f"{near_km:.1f} km to {near_name}")
+            elif near_km <= 5.0:
+                parts.append(f"{near_km:.1f} km to nearest stop")
+            else:
+                parts.append(f"nearest transit is {near_km:.1f} km away")
+
+        if arb_pct is not None and isinstance(rent_val, (int, float)):
+            if arb_pct >= 10:
+                parts.append("rent looks below similar zones")
+            elif arb_pct <= -10:
+                parts.append("asking rent is above similar zones")
+
+        if not parts:
+            return "Balanced mix of rent, footfall, competition fit, and transit access."
+        return " · ".join(parts) + "."
 
     def normalize_weights(self, weights: Dict[str, float]) -> Dict[str, float]:
         total = sum(weights.values())
@@ -121,7 +199,7 @@ class ScoringEngine:
         return min(max(score, 0.0), 1.0)
 
     def _compute_competition_value(self, bt_signal: float, bt_strength: float, mode: str, demand_proxy: float) -> float:
-        """Compute business-type-aware competition component."""
+        """Compute business-type-aware competition fit component."""
         if mode == "opportunity":
             target_presence = min(0.35, demand_proxy * 0.45)
         elif mode == "demand_following":
@@ -169,8 +247,6 @@ class ScoringEngine:
         cos_lat = max(0.05, abs(math.cos(math.radians(reference_lat))))
         lon_offset = search_radius_km / (111.0 * cos_lat)
 
-        # Prefer up-to-date in-memory localities loaded from localities.json so deployments
-        # never serve stale records from an external DB that has not been re-migrated.
         in_memory_locs = self.localities.get("localities") if self.localities else None
         if in_memory_locs:
             min_lat = reference_lat - lat_offset
@@ -203,35 +279,29 @@ class ScoringEngine:
             conn = get_db_connection()
             try:
                 cursor = conn.cursor()
-
-                # Approximate Bounding Box Query fallback when JSON is absent
                 cursor.execute("""
-                    SELECT id, lat, lon, data 
-                    FROM localities 
-                    WHERE lat BETWEEN ? AND ? 
+                    SELECT id, lat, lon, data
+                    FROM localities
+                    WHERE lat BETWEEN ? AND ?
                       AND lon BETWEEN ? AND ?
                 """, (
                     reference_lat - lat_offset, reference_lat + lat_offset,
-                    reference_lon - lon_offset, reference_lon + lon_offset
+                    reference_lon - lon_offset, reference_lon + lon_offset,
                 ))
-
                 rows = cursor.fetchall()
             finally:
                 conn.close()
 
             for row in rows:
-                locality_id = row['id']
-                lat = row['lat']
-                lon = row['lon']
-
+                locality_id = row["id"]
+                lat = row["lat"]
+                lon = row["lon"]
                 if lat is None or lon is None:
                     continue
-
                 dist_km = self._haversine(reference_lat, reference_lon, lat, lon)
                 if dist_km > search_radius_km:
                     continue
-
-                locality = json.loads(row['data'])
+                locality = json.loads(row["data"])
                 candidates.append((locality_id, locality, dist_km))
                 if business_type:
                     bt_count = locality.get("business_types", {}).get(business_type, 0)
@@ -241,19 +311,19 @@ class ScoringEngine:
         # Determine rent field based on business type
         rent_field = "rent_normalized"
         rent_raw_field = "rent"
-        rent_label = "Blended est."
+        rent_label = "Blended"
         if business_type in ["restaurant", "stationery", "laptop"]:
             rent_field = "rent_retail_normalized"
             rent_raw_field = "rent_retail"
-            rent_label = "Retail est."
+            rent_label = "Retail"
         elif business_type in ["medical", "mobile", "automobile"]:
             rent_field = "rent_office_normalized"
             rent_raw_field = "rent_office"
-            rent_label = "Commercial/office est."
+            rent_label = "Commercial"
         elif business_type:
             rent_field = "rent_residential_normalized"
             rent_raw_field = "rent_residential"
-            rent_label = "Residential est."
+            rent_label = "Residential"
 
         nearby = []
 
@@ -307,7 +377,6 @@ class ScoringEngine:
                 confidence_factor = 0.88 + 0.12 * min(max(rent_confidence, 0.0), 1.0)
 
                 raw_score = (score + support_bonus + type_signal_bonus + mode_bonus - low_presence_penalty) * confidence_factor
-                # Smooth high-end compression prevents multiple top candidates from tying at 100.0%
                 if raw_score > 0.80:
                     score = 0.80 + 0.19 * math.tanh((raw_score - 0.80) / 0.28)
                 else:
@@ -325,19 +394,27 @@ class ScoringEngine:
                 "competition": weights.get("competition", 0) * competition_value,
                 "accessibility": weights.get("accessibility", 0) * locality.get("accessibility_normalized", 0),
             }
-            # Align breakdown proportionally with displayed score so parts always sum to total fit %
             bd_sum = sum(raw_breakdown.values())
             if bd_sum > 0:
                 breakdown = {k: round((v / bd_sum) * score, 4) for k, v in raw_breakdown.items()}
             else:
                 breakdown = {k: 0.0 for k in raw_breakdown}
 
+            rent_src = locality.get("rent_source", "unknown")
+            rent_quality = locality.get("rent_quality") or ("direct_benchmark" if rent_src == "direct" else "estimated")
+            rent_val = locality.get(rent_raw_field, "N/A")
+
             nearby.append(
                 {
                     "_raw_locality": locality,
+                    "_mode": mode,
                     "id": locality_id,
                     "name": locality.get("name", "Unknown"),
                     "locality_name": locality.get("locality_name", ""),
+                    "sublabel": locality.get("sublabel", ""),
+                    "display_label": locality.get("display_label") or locality.get("locality_name") or locality.get("name", "Unknown"),
+                    "landmark": locality.get("landmark", ""),
+                    "street": locality.get("street", ""),
                     "lat": lat,
                     "lon": lon,
                     "display_lat": locality.get("actual_lat", lat),
@@ -346,6 +423,8 @@ class ScoringEngine:
                     "score_percent": round(score * 100, 1),
                     "breakdown": breakdown,
                     "distance_km": round(dist_km, 2),
+                    "hex_boundary": [],
+                    "why_summary": "",
                     "ml_fair_rent": None,
                     "rent_arbitrage_pct": None,
                     "arbitrage_verdict": "UNAVAILABLE",
@@ -354,10 +433,16 @@ class ScoringEngine:
                         "transit_stops": locality.get("transit_stops", 0),
                         "bus_stops": locality.get("bus_stops", 0),
                         "metro_stops": locality.get("metro_stops", 0),
-                        "rent": locality.get(rent_raw_field, "N/A"),
+                        "nearest_transit_km": locality.get("nearest_transit_km"),
+                        "nearest_transit_name": locality.get("nearest_transit_name", ""),
+                        "nearest_transit_type": locality.get("nearest_transit_type", "bus"),
+                        "nearest_metro_km": locality.get("nearest_metro_km"),
+                        "nearest_metro_name": locality.get("nearest_metro_name", ""),
+                        "rent": rent_val,
                         "blended_rent": locality.get("rent"),
                         "rent_label": rent_label,
-                        "rent_source": locality.get("rent_source", "unknown"),
+                        "rent_source": rent_src,
+                        "rent_quality": rent_quality,
                         "rent_confidence": locality.get("rent_confidence", 0.0),
                         "shops": locality.get("shops", 0),
                         "amenities": locality.get("amenities", 0),
@@ -368,37 +453,40 @@ class ScoringEngine:
                     "constraint_details": {
                         "affordability": {
                             "label": "Affordability (Lower Rent is Better)",
-                            "rent_amount": f"₹{locality.get(rent_raw_field, 0):.0f}/sqft" if isinstance(locality.get(rent_raw_field), (int, float)) else "N/A",
+                            "rent_amount": f"₹{rent_val:.0f}/sqft" if isinstance(rent_val, (int, float)) else "N/A",
                             "normalized_score": round(locality.get(rent_field, 0.0) * 100, 1),
                             "confidence": round(float(locality.get("rent_confidence", 0.0)) * 100, 1),
-                            "source": locality.get("rent_source", "unknown"),
+                            "source": rent_src,
+                            "quality": rent_quality,
                         },
                         "crowd_density": {
-                            "label": "Crowd Density (Footfall Activity)",
+                            "label": "Footfall (Nearby Places Activity)",
                             "poi_count": locality.get("poi_count", 0),
                             "normalized_score": round(locality.get("crowd_normalized", 0) * 100, 1),
                         },
                         "competition": {
                             "label": (
                                 (
-                                    f"Opportunity (Lower {business_type.title()} Competition)"
-                                    if self.BUSINESS_COMPETITION_MODE.get(business_type, "balanced") == "opportunity"
-                                    else f"Demand Signal ({business_type.title()} Market Presence)"
-                                    if self.BUSINESS_COMPETITION_MODE.get(business_type, "balanced") == "demand_following"
-                                    else f"Market Fit ({business_type.title()} Balance)"
+                                    f"Competition fit (Lower {business_type.title()} rivalry)"
+                                    if mode == "opportunity"
+                                    else f"Competition fit (Validated {business_type.title()} demand)"
+                                    if mode == "demand_following"
+                                    else f"Competition fit ({business_type.title()} balance)"
                                 )
                                 if business_type
-                                else "Market Strength (General Competition Density)"
+                                else "Competition fit (General shop density)"
                             ),
                             "shop_count": locality.get("business_types", {}).get(business_type, locality.get("shops", 0)) if business_type else locality.get("shops", 0),
                             "normalized_score": round(competition_value * 100, 1),
                             "business_type_signal": round(bt_signal * 100, 1),
                         },
                         "accessibility": {
-                            "label": "Accessibility (Public Transit)",
+                            "label": "Transit access (Distance to nearest stop)",
                             "transit_stops": locality.get("transit_stops", 0),
                             "bus_stops": locality.get("bus_stops", 0),
                             "metro_stops": locality.get("metro_stops", 0),
+                            "nearest_transit_km": locality.get("nearest_transit_km"),
+                            "nearest_transit_name": locality.get("nearest_transit_name", ""),
                             "normalized_score": round(locality.get("accessibility_normalized", 0) * 100, 1),
                         },
                     },
@@ -418,33 +506,40 @@ class ScoringEngine:
             if len(unique_results) >= limit:
                 break
 
-        # Run hedonic ML inference only on the top ranked results instead of the full radius
         for row in unique_results:
             raw_loc = row.pop("_raw_locality", None)
-            if raw_loc and hedonic_predictor and hedonic_predictor.is_available:
-                pred_fair_rent, rent_arb_pct, arb_verdict = hedonic_predictor.predict_fair_rent(raw_loc)
-                row["ml_fair_rent"] = pred_fair_rent
-                row["rent_arbitrage_pct"] = rent_arb_pct
-                row["arbitrage_verdict"] = arb_verdict
+            mode = row.pop("_mode", "general")
+            pred = self.precomputed_predictions.get(row["id"])
+            if pred:
+                row["ml_fair_rent"] = pred.get("fair_rent")
+                row["rent_arbitrage_pct"] = pred.get("arbitrage_pct")
+                row["arbitrage_verdict"] = pred.get("verdict", "UNAVAILABLE")
+            row["hex_boundary"] = self._get_hex_boundary(row["id"])
+            if raw_loc is not None:
+                row["why_summary"] = self._build_why_summary(
+                    row["breakdown"],
+                    raw_loc,
+                    business_type,
+                    mode,
+                    row["rent_arbitrage_pct"],
+                    row["features"]["rent"],
+                )
 
         return unique_results
 
     def get_criterion_stats(self) -> Dict:
         """Get min/max/avg for each criterion across all localities."""
         stats = {}
-
         for criterion in self.CRITERIA.keys():
             field = self.CRITERIA[criterion]["field"]
             values = [locality.get(field, 0) for locality in self.localities["localities"].values()]
             values = [v for v in values if v is not None]
-
             if values:
                 stats[criterion] = {
                     "min": min(values),
                     "max": max(values),
                     "avg": sum(values) / len(values),
                 }
-
         return stats
 
 
@@ -452,29 +547,3 @@ def load_localities(path: Path) -> Dict:
     """Load processed localities from JSON."""
     with open(path, encoding="utf-8") as f:
         return json.load(f)
-
-
-if __name__ == "__main__":
-    localities_path = Path(__file__).parent.parent / "api" / "localities.json"
-
-    try:
-        localities = load_localities(localities_path)
-        engine = ScoringEngine(localities)
-
-        results = engine.rank_locations(
-            reference_lat=13.0062,
-            reference_lon=80.2433,
-            search_radius_km=5.0,
-            weights={"rent": 0.3, "crowd": 0.3, "competition": 0.2, "accessibility": 0.2},
-            limit=5,
-            business_type="restaurant",
-        )
-
-        print("Top Ranked Locations:")
-        for i, loc in enumerate(results, 1):
-            print(f"\n{i}. {loc['name']} (Score: {loc['score_percent']}%)")
-            print(f"   Breakdown: {loc['breakdown']}")
-            print(f"   Distance: {loc['distance_km']:.2f} km")
-
-    except FileNotFoundError:
-        print("localities.json not found. Run data_processor.py first.")

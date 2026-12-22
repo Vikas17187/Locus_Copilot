@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 import joblib
 
-from sklearn.model_selection import KFold, train_test_split, cross_validate
+from sklearn.model_selection import GroupKFold, KFold, train_test_split, cross_validate
 from sklearn.metrics import r2_score, mean_absolute_error, mean_squared_error, mean_absolute_percentage_error
 from sklearn.ensemble import RandomForestRegressor, HistGradientBoostingRegressor, ExtraTreesRegressor
 from sklearn.linear_model import Ridge
@@ -74,15 +74,16 @@ def run_ml_benchmark():
         (df["rent_confidence"] >= 0.35)
     ].copy()
 
-    print(f"\nTraining Dataset: {len(df_high_conf)} high-confidence commercial localities")
+    print(f"\nTraining Dataset: {len(df_high_conf)} high-confidence estimated/interpolated localities")
     print(f"Rent range: ₹{df_high_conf['actual_rent'].min():.1f} - ₹{df_high_conf['actual_rent'].max():.1f}/sqft (Median: ₹{df_high_conf['actual_rent'].median():.1f})")
 
     feature_cols = list(FEATURE_NAMES)
 
     X = df_high_conf[feature_cols]
     y = df_high_conf["actual_rent"]
+    groups_all = df_high_conf["name"].astype(str).str.strip().str.lower()
 
-    # 80/20 Train-Test Split for final unbiased hold-out test
+    # 80/20 Random Train-Test Split (kept for comparison with prior headline R²; leaks spatial interpolation)
     X_train, X_test, y_train, y_test, train_idx, test_idx = train_test_split(
         X, y, df_high_conf.index, test_size=0.20, random_state=42
     )
@@ -155,11 +156,62 @@ def run_ml_benchmark():
     print("\n" + "="*50)
     print("FINAL UNSEEN TEST EVALUATION METRICS")
     print("="*50)
-    print(f"R² Score (Variance Explained): {test_r2:.4f} ({test_r2*100:.1f}%)")
+    print(f"R² Score (Random Split, Estimated Data): {test_r2:.4f} ({test_r2*100:.1f}%)")
     print(f"Mean Absolute Error (MAE):     ₹{test_mae:.2f} / sq.ft")
     print(f"Root Mean Squared Error (RMSE): ₹{test_rmse:.2f} / sq.ft")
     print(f"Mean Abs Percentage Error (MAPE): {test_mape:.2f}%")
     print("="*50)
+
+    # Honest Evaluation 1: GroupKFold holding out ENTIRE locality areas (n=916 estimated/interpolated)
+    gkf = GroupKFold(n_splits=5)
+    scoring_dict = {
+        "r2": "r2",
+        "mae": "neg_mean_absolute_error",
+        "mape": "neg_mean_absolute_percentage_error",
+        "rmse": "neg_root_mean_squared_error",
+    }
+    group_cv = cross_validate(models[best_name], X, y, cv=gkf, groups=groups_all, scoring=scoring_dict)
+    group_area_cv_estimated = {
+        "r2_score": float(round(group_cv["test_r2"].mean(), 4)),
+        "mae_inr": float(round(-group_cv["test_mae"].mean(), 2)),
+        "rmse_inr": float(round(-group_cv["test_rmse"].mean(), 2)),
+        "mape_percent": float(round(-group_cv["test_mape"].mean() * 100, 2)),
+        "n_groups": int(groups_all.nunique()),
+        "n_rows": int(len(df_high_conf)),
+    }
+
+    # Honest Evaluation 2: Direct-only CSV benchmark rows (n=128 market estimates, no interpolated neighbors)
+    df_direct = df[df["rent_source"] == "direct"].copy()
+    X_direct = df_direct[feature_cols]
+    y_direct = df_direct["actual_rent"]
+    groups_direct = df_direct["name"].astype(str).str.strip().str.lower()
+
+    direct_rand_cv_raw = cross_validate(models[best_name], X_direct, y_direct, cv=KFold(n_splits=5, shuffle=True, random_state=42), scoring=scoring_dict)
+    direct_only_random_cv = {
+        "r2_score": float(round(direct_rand_cv_raw["test_r2"].mean(), 4)),
+        "mae_inr": float(round(-direct_rand_cv_raw["test_mae"].mean(), 2)),
+        "rmse_inr": float(round(-direct_rand_cv_raw["test_rmse"].mean(), 2)),
+        "mape_percent": float(round(-direct_rand_cv_raw["test_mape"].mean() * 100, 2)),
+        "n_rows": int(len(df_direct)),
+    }
+
+    direct_group_cv_raw = cross_validate(models[best_name], X_direct, y_direct, cv=GroupKFold(n_splits=5), groups=groups_direct, scoring=scoring_dict)
+    direct_only_group_area_cv = {
+        "r2_score": float(round(direct_group_cv_raw["test_r2"].mean(), 4)),
+        "mae_inr": float(round(-direct_group_cv_raw["test_mae"].mean(), 2)),
+        "rmse_inr": float(round(-direct_group_cv_raw["test_rmse"].mean(), 2)),
+        "mape_percent": float(round(-direct_group_cv_raw["test_mape"].mean() * 100, 2)),
+        "n_groups": int(groups_direct.nunique()),
+        "n_rows": int(len(df_direct)),
+    }
+
+    print("\n" + "="*68)
+    print("HONEST AREA-HOLDOUT & DIRECT-ONLY RETEST (WHOLE-AREA GROUPKFOLD)")
+    print("="*68)
+    print(f"Estimated (n={len(df_high_conf)}, {groups_all.nunique()} areas) GroupKFold R²: {group_area_cv_estimated['r2_score']:.4f} | MAE: ₹{group_area_cv_estimated['mae_inr']:.2f} | MAPE: {group_area_cv_estimated['mape_percent']:.1f}%")
+    print(f"Direct CSV (n={len(df_direct)}) Random 5-fold CV R²: {direct_only_random_cv['r2_score']:.4f} | MAE: ₹{direct_only_random_cv['mae_inr']:.2f} | MAPE: {direct_only_random_cv['mape_percent']:.1f}%")
+    print(f"Direct CSV (n={len(df_direct)}, {groups_direct.nunique()} areas) GroupKFold R²: {direct_only_group_area_cv['r2_score']:.4f} | MAE: ₹{direct_only_group_area_cv['mae_inr']:.2f} | MAPE: {direct_only_group_area_cv['mape_percent']:.1f}%")
+    print("="*68)
 
     # Feature Importance Evaluation
     feature_importance = {}
@@ -223,6 +275,11 @@ def run_ml_benchmark():
             "test_mae": float(round(test_mae, 2)),
             "test_rmse": float(round(test_rmse, 2)),
             "test_mape": float(round(test_mape, 2)),
+            "group_area_r2_estimated": group_area_cv_estimated["r2_score"],
+            "group_area_mae_estimated": group_area_cv_estimated["mae_inr"],
+            "direct_only_group_r2": direct_only_group_area_cv["r2_score"],
+            "direct_only_group_mae": direct_only_group_area_cv["mae_inr"],
+            "label": "Rent model R² on estimated data",
         },
         "feature_importance": feature_importance
     }, model_save_path)
@@ -232,6 +289,8 @@ def run_ml_benchmark():
     report_path = Path(__file__).resolve().parent / "evaluation_report.json"
     report_data = {
         "dataset_size": len(df_high_conf),
+        "direct_dataset_size": len(df_direct),
+        "data_disclosure": "Training targets come from data/rent_by_locality.csv (2025 market estimates, n=128 direct) and spatially interpolated rows (n=788). Not verified signed commercial leases.",
         "cross_validation_benchmark": results,
         "selected_best_model": best_name,
         "holdout_test_metrics": {
@@ -240,6 +299,9 @@ def run_ml_benchmark():
             "rmse_inr": float(round(test_rmse, 2)),
             "mape_percent": float(round(test_mape, 2)),
         },
+        "group_area_cv_estimated": group_area_cv_estimated,
+        "direct_only_random_cv": direct_only_random_cv,
+        "direct_only_group_area_cv": direct_only_group_area_cv,
         "top_features": feature_importance,
         "sample_undervalued": top_undervalued.to_dict(orient="records"),
         "sample_overvalued": top_overvalued.to_dict(orient="records")

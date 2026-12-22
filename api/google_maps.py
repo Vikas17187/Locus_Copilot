@@ -3,9 +3,10 @@ Google Maps Places API (New) Integration with Strict Safety Controls.
 
 Safety controls:
 - Dedicated GOOGLE_MAPS_API_KEY only (no cross-service fallback).
-- Hard daily circuit breaker incremented atomically BEFORE dispatching HTTP calls.
-- 14-day cache with expired-entry pruning and immutable copy return.
-- Minimal FieldMask.
+- Persistent cache across serverless instances via Redis (if REDIS_URL is set)
+  or database kv_cache table (SQLite/PostgreSQL), with in-memory fallback.
+- Hard daily circuit breaker tracked in DB/Redis BEFORE dispatching HTTP calls.
+- Short 5s upstream timeout and minimal FieldMask so requests cannot stall.
 """
 
 import copy
@@ -19,11 +20,20 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Tuple
+from typing import Dict, Optional, Tuple
+
+try:
+    from .database import get_kv_cache, set_kv_cache
+except ImportError:
+    try:
+        from database import get_kv_cache, set_kv_cache
+    except ImportError:
+        get_kv_cache = None
+        set_kv_cache = None
 
 logger = logging.getLogger(__name__)
 
-# Load local .env safely if present (handles optional `export ` prefix and quoted values)
+# Load local .env safely if present
 _env_path = Path(__file__).parent.parent / ".env"
 if _env_path.exists():
     try:
@@ -40,26 +50,16 @@ if _env_path.exists():
     except Exception:
         pass
 
-is_vercel = bool(
-    os.getenv("VERCEL") == "1"
-    or os.environ.get("VERCEL_ENV")
-    or not os.access(Path(__file__).parent, os.W_OK)
-)
-CACHE_DIR = Path("/tmp/cache") if is_vercel else Path(__file__).parent / "cache"
-try:
-    CACHE_DIR.mkdir(parents=True, exist_ok=True)
-except Exception:
-    CACHE_DIR = Path("/tmp/cache")
-    CACHE_DIR.mkdir(parents=True, exist_ok=True)
-
-CACHE_FILE = CACHE_DIR / "places_cache.json"
-QUOTA_FILE = CACHE_DIR / "quota_tracker.json"
 CACHE_TTL_SECONDS = 14 * 86400
-MAX_CACHE_ENTRIES = 500
 MAX_DAILY_CALLS = int(os.getenv("MAX_GOOGLE_CALLS_PER_DAY", "50"))
+PLACES_TIMEOUT_SECONDS = float(os.getenv("PLACES_TIMEOUT_SECONDS", "5"))
 GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "").strip()
+REDIS_URL = os.getenv("REDIS_URL", "").strip()
 
 _io_lock = threading.Lock()
+_mem_cache: Dict[str, Tuple[float, Dict]] = {}
+_redis_client = None
+_redis_attempted = False
 
 TYPE_MAPPING = {
     "medical": ["hospital", "doctor", "pharmacy"],
@@ -71,76 +71,98 @@ TYPE_MAPPING = {
 }
 
 
+def _get_redis():
+    global _redis_client, _redis_attempted
+    if _redis_attempted:
+        return _redis_client
+    _redis_attempted = True
+    if not REDIS_URL:
+        return None
+    try:
+        import redis  # Optional dependency
+        _redis_client = redis.from_url(REDIS_URL, socket_connect_timeout=2, socket_timeout=2, decode_responses=True)
+        _redis_client.ping()
+        logger.info("Connected to Redis cache for Places API.")
+    except Exception as e:
+        logger.warning("Redis unavailable, falling back to DB kv_cache: %s", e)
+        _redis_client = None
+    return _redis_client
+
+
+def _cache_get(cache_key: str) -> Optional[Dict]:
+    r = _get_redis()
+    if r is not None:
+        try:
+            raw = r.get(cache_key)
+            if raw:
+                return json.loads(raw)
+        except Exception as e:
+            logger.debug("Redis get error: %s", e)
+
+    if get_kv_cache is not None:
+        val = get_kv_cache(cache_key)
+        if isinstance(val, dict):
+            return val
+
+    with _io_lock:
+        entry = _mem_cache.get(cache_key)
+        if entry and entry[0] > time.time():
+            return copy.deepcopy(entry[1])
+        elif entry:
+            _mem_cache.pop(cache_key, None)
+    return None
+
+
+def _cache_set(cache_key: str, data: Dict, ttl_seconds: int = CACHE_TTL_SECONDS) -> None:
+    with _io_lock:
+        _mem_cache[cache_key] = (time.time() + ttl_seconds, copy.deepcopy(data))
+
+    r = _get_redis()
+    if r is not None:
+        try:
+            r.setex(cache_key, int(ttl_seconds), json.dumps(data))
+            return
+        except Exception as e:
+            logger.debug("Redis set error: %s", e)
+
+    if set_kv_cache is not None:
+        set_kv_cache(cache_key, data, ttl_seconds=ttl_seconds)
+
+
 def _normalize_business_type(business_type: str) -> str:
     btype = (business_type or "restaurant").strip().lower()
-    if btype == "stationary":
-        return "stationery"
-    return btype
-
-
-def _atomic_write_json(path: Path, payload: Dict) -> None:
-    tmp_path = path.with_suffix(".tmp")
-    with open(tmp_path, "w", encoding="utf-8") as f:
-        json.dump(payload, f, indent=2)
-    os.replace(tmp_path, path)
-
-
-def _get_daily_call_count() -> Tuple[str, int]:
-    today = datetime.now().strftime("%Y-%m-%d")
-    if not QUOTA_FILE.exists():
-        return today, 0
-    try:
-        with open(QUOTA_FILE, "r", encoding="utf-8") as f:
-            data = json.load(f)
-            if data.get("date") == today:
-                return today, int(data.get("count", 0))
-    except Exception:
-        pass
-    return today, 0
+    return "stationery" if btype == "stationary" else btype
 
 
 def _reserve_daily_quota() -> Tuple[bool, int]:
-    """Atomically check and increment quota BEFORE dispatching the external HTTP call."""
+    """Atomically check and increment daily quota BEFORE dispatching HTTP call."""
+    today = datetime.now().strftime("%Y-%m-%d")
+    quota_key = f"places_quota:{today}"
+
+    r = _get_redis()
+    if r is not None:
+        try:
+            new_count = int(r.incr(quota_key))
+            if new_count == 1:
+                r.expire(quota_key, 2 * 86400)
+            if new_count > MAX_DAILY_CALLS:
+                return False, new_count - 1
+            return True, new_count
+        except Exception as e:
+            logger.debug("Redis quota error, falling back to DB: %s", e)
+
     with _io_lock:
-        today, count = _get_daily_call_count()
+        current = _cache_get(quota_key) or {"date": today, "count": 0}
+        count = int(current.get("count", 0)) if current.get("date") == today else 0
         if count >= MAX_DAILY_CALLS:
             return False, count
         new_count = count + 1
-        try:
-            _atomic_write_json(
-                QUOTA_FILE,
-                {"date": today, "count": new_count, "last_call": datetime.now().isoformat()},
-            )
-        except Exception as e:
-            logger.warning("Could not persist quota tracker: %s", e)
+        _cache_set(
+            quota_key,
+            {"date": today, "count": new_count, "last_call": datetime.now().isoformat()},
+            ttl_seconds=2 * 86400,
+        )
         return True, new_count
-
-
-def _load_cache() -> Dict:
-    if not CACHE_FILE.exists():
-        return {}
-    try:
-        with open(CACHE_FILE, "r", encoding="utf-8") as f:
-            data = json.load(f)
-            return data if isinstance(data, dict) else {}
-    except Exception:
-        return {}
-
-
-def _prune_and_save_cache(cache: Dict) -> None:
-    now = time.time()
-    fresh = {
-        k: v
-        for k, v in cache.items()
-        if isinstance(v, dict) and (now - v.get("timestamp", 0)) < CACHE_TTL_SECONDS
-    }
-    if len(fresh) > MAX_CACHE_ENTRIES:
-        sorted_keys = sorted(fresh.keys(), key=lambda k: fresh[k].get("timestamp", 0), reverse=True)
-        fresh = {k: fresh[k] for k in sorted_keys[:MAX_CACHE_ENTRIES]}
-    try:
-        _atomic_write_json(CACHE_FILE, fresh)
-    except Exception as e:
-        logger.warning("Could not save places cache: %s", e)
 
 
 def _haversine_meters(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -163,6 +185,7 @@ def fetch_live_competitors_and_footfall(
 ) -> Dict:
     """
     Fetch competitors and footfall metrics from Google Places API (New).
+    Uses persistent Redis/DB caching with a 14-day TTL and 5s timeout.
     """
     api_key = GOOGLE_MAPS_API_KEY or os.getenv("GOOGLE_MAPS_API_KEY", "").strip()
     if not api_key:
@@ -171,16 +194,14 @@ def fetch_live_competitors_and_footfall(
     btype = _normalize_business_type(business_type)
     requested_m = max(100, int(float(radius_km) * 1000))
     radius_m = min(requested_m, 5000)
-    cache_key = f"{round(lat, 3)}_{round(lon, 3)}_{radius_m}_{btype}"
+    cache_key = f"places_v2:{round(lat, 3)}_{round(lon, 3)}_{radius_m}_{btype}"
 
-    with _io_lock:
-        cache = _load_cache()
-        cached_entry = cache.get(cache_key)
-        if cached_entry and (time.time() - cached_entry.get("timestamp", 0)) < CACHE_TTL_SECONDS:
-            cached_data = copy.deepcopy(cached_entry["data"])
-            cached_data["source"] = "cache"
-            cached_data["effective_radius_m"] = radius_m
-            return cached_data
+    cached_data = _cache_get(cache_key)
+    if cached_data and cached_data.get("success"):
+        out = copy.deepcopy(cached_data)
+        out["source"] = "cache"
+        out["effective_radius_m"] = radius_m
+        return out
 
     allowed, reserved_count = _reserve_daily_quota()
     if not allowed:
@@ -214,7 +235,7 @@ def fetch_live_competitors_and_footfall(
             data=json.dumps(payload).encode("utf-8"),
             headers=headers,
         )
-        with urllib.request.urlopen(req, timeout=10) as resp:
+        with urllib.request.urlopen(req, timeout=PLACES_TIMEOUT_SECONDS) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             logger.info("Google Places call #%s/%s for %s near (%.3f, %.3f)", reserved_count, MAX_DAILY_CALLS, btype, lat, lon)
 
@@ -228,13 +249,13 @@ def fetch_live_competitors_and_footfall(
                 p_lat = p_loc.get("latitude")
                 p_lon = p_loc.get("longitude")
                 name = p.get("displayName", {}).get("text", "Unknown Business")
-                rating = p.get("rating", 0.0)
-                reviews = p.get("userRatingCount", 0)
+                rating = float(p.get("rating") or 0.0)
+                reviews = int(p.get("userRatingCount") or 0)
 
                 dist_m = _haversine_meters(lat, lon, p_lat, p_lon) if (p_lat is not None and p_lon is not None) else 0
                 competitors.append({
                     "name": name,
-                    "rating": rating,
+                    "rating": rating if rating > 0 else None,
                     "reviews": reviews,
                     "lat": p_lat,
                     "lon": p_lon,
@@ -247,12 +268,13 @@ def fetch_live_competitors_and_footfall(
                     rated_count += 1
 
             competitors.sort(key=lambda x: x["distance_meters"])
-            avg_rating = round(rating_sum / rated_count, 2) if rated_count > 0 else 0.0
+            avg_rating = round(rating_sum / rated_count, 2) if rated_count > 0 else None
 
             result = {
                 "success": True,
                 "source": "live_google_places",
                 "competitor_count": len(competitors),
+                "rated_competitor_count": rated_count,
                 "total_footfall_reviews": total_reviews,
                 "avg_competitor_rating": avg_rating,
                 "top_competitors": competitors[:8],
@@ -260,11 +282,7 @@ def fetch_live_competitors_and_footfall(
                 "queried_at": datetime.now().isoformat(),
             }
 
-            with _io_lock:
-                cache = _load_cache()
-                cache[cache_key] = {"timestamp": time.time(), "data": result}
-                _prune_and_save_cache(cache)
-
+            _cache_set(cache_key, result, ttl_seconds=CACHE_TTL_SECONDS)
             return copy.deepcopy(result)
 
     except urllib.error.HTTPError as e:

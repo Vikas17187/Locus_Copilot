@@ -24,10 +24,10 @@
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
-  <link rel="stylesheet" href="css/tokens.css?v=10.0">
-  <link rel="stylesheet" href="css/base.css?v=10.0">
-  <link rel="stylesheet" href="css/layout.css?v=10.0">
-  <link rel="stylesheet" href="css/components.css?v=10.0">
+  <link rel="stylesheet" href="css/tokens.css?v=11.0">
+  <link rel="stylesheet" href="css/base.css?v=11.0">
+  <link rel="stylesheet" href="css/layout.css?v=11.0">
+  <link rel="stylesheet" href="css/components.css?v=11.0">
   <style>
     .about-hero {
       margin-bottom: 96px;
@@ -133,16 +133,16 @@
           <div class="about-stat-label">Chennai zones</div>
         </div>
         <div class="about-stat">
-          <div class="about-stat-num">143,473</div>
+          <div class="about-stat-num">143,472</div>
           <div class="about-stat-label">Places indexed</div>
         </div>
         <div class="about-stat">
-          <div class="about-stat-num">71,885</div>
-          <div class="about-stat-label">Retail shops</div>
+          <div class="about-stat-num">1,234</div>
+          <div class="about-stat-label">Transit stops mapped</div>
         </div>
         <div class="about-stat">
-          <div class="about-stat-num">90.1%</div>
-          <div class="about-stat-label">Rent model accuracy</div>
+          <div class="about-stat-num">88.5%</div>
+          <div class="about-stat-label">Rent model R&sup2; on estimated data</div>
         </div>
       </div>
     </section>
@@ -176,7 +176,28 @@
         <article class="pillar-card" id="data-sources">
           <svg class="locus-plain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <h3>Places and checks</h3>
-          <p>Baseline shop and amenity counts come from open map data, paired with live nearby competitor checks and practical lease risks before you commit.</p>
+          <p>Baseline shop and amenity counts come from open map data, paired with async nearby competitor checks and practical lease risks before you commit.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block" id="data-transparency">
+      <h2>Data limits and transparency</h2>
+      <p>
+        Commercial rents in Locus are labeled on every card so you know how much weight to give them before visiting a broker.
+      </p>
+      <div class="pillars-grid" style="margin-top:24px;">
+        <article class="pillar-card">
+          <h3>Measured* vs. estimated rents</h3>
+          <p><strong>128 zones</strong> directly match our 2025 area market-estimate CSV (badged <em>Measured*</em>). The remaining <strong>4,217 zones</strong> are interpolated or density-estimated (badged <em>Estimated</em>). Always verify actual signed leases before committing.</p>
+        </article>
+        <article class="pillar-card">
+          <h3>Whole-area model retest</h3>
+          <p>Using 5-fold whole-area holdout (GroupKFold) instead of a random split, the rent model achieves <strong>R&sup2; 88.5%</strong> (MAE ₹5.58/sqft) on 916 estimated/interpolated rows, and <strong>R&sup2; 78.5%</strong> (MAE ₹8.87/sqft) on the 128 direct benchmark rows alone.</p>
+        </article>
+        <article class="pillar-card">
+          <h3>Transit proximity scoring</h3>
+          <p>Only 257 zones contain a transit stop inside the hexagon itself, so transit access now measures distance to the nearest of <strong>1,234</strong> mapped bus, rail, and metro stops across Chennai.</p>
         </article>
       </div>
     </section>
@@ -185,12 +206,12 @@
   <footer data-shell="footer"></footer>
   <nav data-shell="mobile" data-active="about"></nav>
 
-  <script src="js/dom.js?v=10.0"></script>
-  <script src="js/displacement-utils.js?v=10.0"></script>
-  <script src="js/glass-element.js?v=10.0"></script>
-  <script src="js/theme.js?v=10.0"></script>
-  <script src="js/api.js?v=10.0"></script>
-  <script src="js/shell.js?v=10.0"></script>
-  <script src="js/auth.js?v=10.0"></script>
+  <script src="js/dom.js?v=11.0"></script>
+  <script src="js/displacement-utils.js?v=11.0"></script>
+  <script src="js/glass-element.js?v=11.0"></script>
+  <script src="js/theme.js?v=11.0"></script>
+  <script src="js/api.js?v=11.0"></script>
+  <script src="js/shell.js?v=11.0"></script>
+  <script src="js/auth.js?v=11.0"></script>
 </body>
 </html>

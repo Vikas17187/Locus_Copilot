@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Analysis — Locus</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <meta name="description" content="Compare Chennai zones by rent, footfall, competition, and transit access with Locus.">
+  <meta name="description" content="Compare Chennai zones by rent, footfall, competition fit, and transit access with Locus.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,10 +28,10 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="css/tokens.css?v=10.0">
-  <link rel="stylesheet" href="css/base.css?v=10.0">
-  <link rel="stylesheet" href="css/layout.css?v=10.0">
-  <link rel="stylesheet" href="css/components.css?v=10.0">
+  <link rel="stylesheet" href="css/tokens.css?v=11.0">
+  <link rel="stylesheet" href="css/base.css?v=11.0">
+  <link rel="stylesheet" href="css/layout.css?v=11.0">
+  <link rel="stylesheet" href="css/components.css?v=11.0">
 
   <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCZ4Egrbf8zXbG0yYXAmbkqTiUY68KBsRA&libraries=places" defer></script>
 
@@ -48,7 +48,7 @@
       border: 1px solid var(--color-border-strong);
       border-radius: var(--radius-control);
       box-shadow: var(--shadow-lg);
-      max-height: 224px;
+      max-height: 240px;
       overflow-y: auto;
       z-index: var(--z-dropdown);
       display: none;
@@ -61,15 +61,25 @@
       cursor: pointer;
       font-size: var(--text-sm);
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      flex-direction: column;
+      gap: 2px;
       color: var(--color-ink);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .locality-menu-item:last-child {
+      border-bottom: none;
     }
     .locality-menu-item:hover,
     .locality-menu-item.active {
       background: var(--color-surface-2);
       color: var(--color-accent);
+    }
+    .locality-menu-sub {
+      font-size: 11px;
+      color: var(--color-text-hint);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .panel-heading {
@@ -85,6 +95,12 @@
       font-size: var(--text-xs);
       color: var(--color-text-hint);
       margin: 4px 0 0;
+    }
+
+    .shop-inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
     .google-intel-card {
@@ -106,15 +122,12 @@
     }
 
     .bd-items {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 4px 12px;
       font-family: var(--font-family-mono);
-      font-size: 12px;
+      font-size: 11px;
       color: var(--color-text-hint);
-    }
-    .bd-items span {
-      white-space: nowrap;
     }
 
     .rent-compare-strip {
@@ -172,6 +185,26 @@
       gap: 4px;
       flex-shrink: 0;
     }
+    .drawer-utility-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .drawer-utility-bar .btn {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+    .data-note-strip {
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--color-text-hint);
+      padding: 8px 10px;
+      border-radius: var(--radius-control);
+      background: var(--color-surface-2);
+      border: 1px solid var(--color-border);
+    }
   </style>
 </head>
 <body class="app-workbench">
@@ -185,7 +218,7 @@
       <div class="brief-panel-body">
         <div>
           <h1 class="panel-heading">Your site</h1>
-          <p class="panel-sub">Choose a zone, business type, and priorities</p>
+          <p class="panel-sub">Choose a zone, shop size, and priorities</p>
         </div>
 
         <div class="form-group" style="margin-bottom:0;">
@@ -208,6 +241,17 @@
           </select>
         </div>
 
+        <div class="shop-inputs-grid">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="shopSizeInput" class="form-label">Shop size (sqft)</label>
+            <input type="number" id="shopSizeInput" class="form-control mono" min="50" max="50000" step="50" value="500" oninput="onShopConstraintsChanged()" aria-label="Shop size in square feet">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="monthlyBudgetInput" class="form-label">Budget (₹/mo)</label>
+            <input type="number" id="monthlyBudgetInput" class="form-control mono" min="0" step="5000" placeholder="Optional" oninput="onShopConstraintsChanged()" aria-label="Monthly rent budget in rupees">
+          </div>
+        </div>
+
         <div class="form-group" style="margin-bottom:0;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <label for="radiusSlider" class="form-label">Radius</label>
@@ -223,35 +267,42 @@
           </div>
 
           <div class="priority-stacked-bar" role="progressbar" aria-label="Priority weight distribution" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
-            <div id="barRent" class="priority-bar-segment seg-rent" style="width:25%;" title="Affordability"></div>
-            <div id="barCrowd" class="priority-bar-segment seg-crowd" style="width:25%;" title="Footfall"></div>
-            <div id="barComp" class="priority-bar-segment seg-comp" style="width:25%;" title="Market signal"></div>
-            <div id="barAccess" class="priority-bar-segment seg-access" style="width:25%;" title="Transit"></div>
+            <div id="barRent" class="priority-bar-segment seg-rent" style="width:20%;" title="Affordability"></div>
+            <div id="barCrowd" class="priority-bar-segment seg-crowd" style="width:45%;" title="Footfall"></div>
+            <div id="barComp" class="priority-bar-segment seg-comp" style="width:15%;" title="Competition fit"></div>
+            <div id="barAccess" class="priority-bar-segment seg-access" style="width:20%;" title="Transit access"></div>
+          </div>
+
+          <div class="priority-legend" aria-hidden="true">
+            <span class="priority-legend-item"><span class="pri-dot pri-dot-rent"></span>Rent</span>
+            <span class="priority-legend-item"><span class="pri-dot pri-dot-crowd"></span>Footfall</span>
+            <span class="priority-legend-item"><span class="pri-dot pri-dot-comp"></span>Comp fit</span>
+            <span class="priority-legend-item"><span class="pri-dot pri-dot-access"></span>Transit</span>
           </div>
 
           <div>
             <div class="priority-row">
-              <label for="sliderRent" class="priority-row-label">Affordability</label>
-              <input type="range" id="sliderRent" class="priority-slider" min="0" max="100" value="25" oninput="onLinkedSliderInput('rent', this.value)" aria-label="Affordability priority">
-              <span class="priority-row-val" id="valRent">25%</span>
+              <label for="sliderRent" class="priority-row-label"><span class="pri-dot pri-dot-rent"></span>Affordability</label>
+              <input type="range" id="sliderRent" class="priority-slider priority-slider-rent" min="0" max="100" value="20" oninput="onLinkedSliderInput('rent', this.value)" aria-label="Affordability priority">
+              <span class="priority-row-val" id="valRent">20%</span>
             </div>
 
             <div class="priority-row">
-              <label for="sliderCrowd" class="priority-row-label">Footfall</label>
-              <input type="range" id="sliderCrowd" class="priority-slider" min="0" max="100" value="25" oninput="onLinkedSliderInput('crowd', this.value)" aria-label="Footfall priority">
-              <span class="priority-row-val" id="valCrowd">25%</span>
+              <label for="sliderCrowd" class="priority-row-label"><span class="pri-dot pri-dot-crowd"></span>Footfall</label>
+              <input type="range" id="sliderCrowd" class="priority-slider priority-slider-crowd" min="0" max="100" value="45" oninput="onLinkedSliderInput('crowd', this.value)" aria-label="Footfall priority">
+              <span class="priority-row-val" id="valCrowd">45%</span>
             </div>
 
             <div class="priority-row">
-              <label for="sliderComp" class="priority-row-label">Market signal</label>
-              <input type="range" id="sliderComp" class="priority-slider" min="0" max="100" value="25" oninput="onLinkedSliderInput('comp', this.value)" aria-label="Market signal priority">
-              <span class="priority-row-val" id="valComp">25%</span>
+              <label for="sliderComp" class="priority-row-label"><span class="pri-dot pri-dot-comp"></span>Competition fit</label>
+              <input type="range" id="sliderComp" class="priority-slider priority-slider-comp" min="0" max="100" value="15" oninput="onLinkedSliderInput('comp', this.value)" aria-label="Competition fit priority">
+              <span class="priority-row-val" id="valComp">15%</span>
             </div>
 
             <div class="priority-row">
-              <label for="sliderAccess" class="priority-row-label">Transit access</label>
-              <input type="range" id="sliderAccess" class="priority-slider" min="0" max="100" value="25" oninput="onLinkedSliderInput('access', this.value)" aria-label="Transit access priority">
-              <span class="priority-row-val" id="valAccess">25%</span>
+              <label for="sliderAccess" class="priority-row-label"><span class="pri-dot pri-dot-access"></span>Transit access</label>
+              <input type="range" id="sliderAccess" class="priority-slider priority-slider-access" min="0" max="100" value="20" oninput="onLinkedSliderInput('access', this.value)" aria-label="Transit access priority">
+              <span class="priority-row-val" id="valAccess">20%</span>
             </div>
           </div>
         </div>
@@ -280,20 +331,30 @@
       <div id="mapStatusOverlay" class="map-status-overlay">Updating map</div>
     </div>
 
-    <!-- 360px sliding results drawer (hidden until results exist) -->
+    <!-- 360px sliding results drawer -->
     <section class="results-panel" id="resultsDrawer" aria-label="Ranked zones">
+      <div class="print-report-header" id="printReportHeader"></div>
+
       <div class="drawer-header">
         <div>
           <h2 class="panel-heading">Rankings</h2>
-          <span id="resultsCountLabel" class="panel-sub" style="display:block;">No results yet</span>
+          <span id="resultsCountLabel" class="panel-sub" style="display:block;">Loading T. Nagar example</span>
         </div>
         <div class="drawer-header-actions">
-          <button type="button" class="btn btn-ghost btn-sm" id="saveSearchBtn" onclick="saveCurrentSearch()" title="Save this search to your dashboard" style="display:none;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-            <span>Save</span>
-          </button>
           <button type="button" class="modal-close-btn" onclick="closeResultsDrawer()" aria-label="Hide rankings panel">&times;</button>
         </div>
+      </div>
+
+      <div class="drawer-utility-bar no-print" id="resultsUtilityBar">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="copyShareLink()" title="Copy shareable link to these results">
+          Share link
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="exportPdfReport()" title="Print or save these rankings as PDF">
+          Export PDF
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="saveSearchBtn" onclick="saveCurrentSearch()" title="Save this search to your dashboard" style="display:none;">
+          Save
+        </button>
       </div>
 
       <div id="googleIntelBox" class="google-intel-card" style="display:none;">
@@ -304,16 +365,21 @@
           </span>
           <span class="badge badge-primary" id="googleIntelSource">Google Places</span>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:var(--color-text-secondary);white-space:nowrap;">
+        <div id="googleIntelMetrics" style="display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:var(--color-text-secondary);white-space:nowrap;">
           <span>Competitors <strong class="mono" id="intelCompCount" style="color:var(--color-ink);">0</strong></span>
-          <span>Rating <strong class="mono" id="intelAvgRating" style="color:var(--color-ink);">0.0 / 5.0</strong></span>
+          <span id="intelRatingWrap" style="display:none;">Rating <strong class="mono" id="intelAvgRating" style="color:var(--color-ink);"></strong></span>
         </div>
+      </div>
+
+      <div class="data-note-strip" id="dataQualityStrip">
+        <strong>Rent labels:</strong> <em>Measured*</em> = direct match from 2025 area market-estimate CSV (128 zones). <em>Estimated</em> = interpolated or density-estimated (4,217 zones). Verify live leases before signing.
       </div>
 
       <div id="resultsList" style="display:flex;flex-direction:column;gap:16px;">
         <div style="text-align:center;padding:32px 16px;color:var(--color-text-hint);">
-          <div style="font-weight:500;font-size:var(--text-sm);color:var(--color-ink);margin-bottom:4px;">No results yet</div>
-          <div style="font-size:13px;">Choose a zone and run analysis to compare options.</div>
+          <div class="loading-spinner" style="margin:0 auto 12px;width:20px;height:20px;"></div>
+          <div style="font-weight:500;font-size:var(--text-sm);color:var(--color-ink);margin-bottom:4px;">Loading T. Nagar preview</div>
+          <div style="font-size:13px;">Ranking nearby restaurant zones by rent, footfall, competition fit, and transit.</div>
         </div>
       </div>
     </section>
@@ -332,7 +398,7 @@
   </aside>
 
   <div id="compareModal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle" style="max-width:760px;">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle" style="max-width:780px;">
       <div class="modal-header">
         <h2 class="modal-title" id="compareModalTitle">Compare zones</h2>
         <button type="button" class="modal-close-btn" onclick="DOM.closeModal('compareModal')" aria-label="Close dialog">&times;</button>
@@ -362,13 +428,13 @@
   <footer data-shell="footer"></footer>
   <nav data-shell="mobile" data-active="analysis"></nav>
 
-  <script src="js/dom.js?v=10.0"></script>
-  <script src="js/displacement-utils.js?v=10.0"></script>
-  <script src="js/glass-element.js?v=10.0"></script>
-  <script src="js/theme.js?v=10.0"></script>
-  <script src="js/api.js?v=10.0"></script>
-  <script src="js/shell.js?v=10.0"></script>
-  <script src="js/auth.js?v=10.0"></script>
+  <script src="js/dom.js?v=11.0"></script>
+  <script src="js/displacement-utils.js?v=11.0"></script>
+  <script src="js/glass-element.js?v=11.0"></script>
+  <script src="js/theme.js?v=11.0"></script>
+  <script src="js/api.js?v=11.0"></script>
+  <script src="js/shell.js?v=11.0"></script>
+  <script src="js/auth.js?v=11.0"></script>
 
   <script>
     'use strict';
@@ -379,9 +445,12 @@
     let radiusCircle = null;
     let referenceMarker = null;
     let resultMarkers = [];
+    let activeHexPolygon = null;
+    let activeHexRank = 1;
     let currentResults = [];
     let selectedForCompare = [];
-    let weights = { rent: 25, crowd: 25, comp: 25, access: 25 };
+    let lastPlacesSeq = 0;
+    let weights = { rent: 20, crowd: 45, comp: 15, access: 20 };
 
     // Clean cartographic Dark Map (POI & transit icons off)
     const LOCUS_DARK_MAP_STYLE = [
@@ -408,7 +477,7 @@
     const LOCUS_LIGHT_MAP_STYLE = [
       { elementType: "geometry", stylers: [{ color: "#EEF2F6" }] },
       { elementType: "labels.text.stroke", stylers: [{ color: "#FFFFFF" }] },
-      { elementType: "labels.text.fill", stylers: [{ color: "#64748B" }] },
+      { elementType: "labels.text.fill", stylers: [{ color: "#526076" }] },
       { featureType: "administrative.locality", elementType: "labels.text.fill", stylers: [{ color: "#1E293B" }] },
       { featureType: "administrative.neighborhood", elementType: "labels.text.fill", stylers: [{ color: "#475569" }] },
       { featureType: "poi", stylers: [{ visibility: "off" }] },
@@ -417,12 +486,12 @@
       { featureType: "transit", stylers: [{ visibility: "off" }] },
       { featureType: "road", elementType: "geometry", stylers: [{ color: "#FFFFFF" }] },
       { featureType: "road", elementType: "geometry.stroke", stylers: [{ color: "#DDE5EE" }] },
-      { featureType: "road", elementType: "labels.text.fill", stylers: [{ color: "#64748B" }] },
+      { featureType: "road", elementType: "labels.text.fill", stylers: [{ color: "#526076" }] },
       { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#E2E8F0" }] },
       { featureType: "road.highway", elementType: "geometry.stroke", stylers: [{ color: "#CBD5E1" }] },
       { featureType: "road.arterial", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
       { featureType: "water", elementType: "geometry", stylers: [{ color: "#D4E3EE" }] },
-      { featureType: "water", elementType: "labels.text.fill", stylers: [{ color: "#64748B" }] }
+      { featureType: "water", elementType: "labels.text.fill", stylers: [{ color: "#526076" }] }
     ];
 
     const SCORE_RAMP_DARK = [
@@ -455,6 +524,39 @@
       return document.documentElement.classList.contains('dark-theme');
     }
 
+    function getShopSizeSqft() {
+      const raw = parseFloat(document.getElementById('shopSizeInput')?.value);
+      return Number.isFinite(raw) && raw > 0 ? raw : 500;
+    }
+
+    function getMonthlyBudget() {
+      const raw = (document.getElementById('monthlyBudgetInput')?.value || '').trim();
+      if (!raw) return null;
+      const val = parseFloat(raw);
+      return Number.isFinite(val) && val > 0 ? val : null;
+    }
+
+    function formatINR(num) {
+      if (!Number.isFinite(num)) return 'N/A';
+      return '₹' + Math.round(num).toLocaleString('en-IN');
+    }
+
+    function rentQualityMeta(features) {
+      const quality = (features && features.rent_quality) || (features && features.rent_source === 'direct' ? 'direct_benchmark' : 'estimated');
+      if (quality === 'direct_benchmark') {
+        return {
+          label: 'Measured*',
+          badgeClass: 'badge-success',
+          title: 'Direct locality match from 2025 market-estimate CSV. Verify live leases before signing.'
+        };
+      }
+      return {
+        label: 'Estimated',
+        badgeClass: 'badge-warning',
+        title: 'Interpolated or density-estimated from nearby areas. Treat as a rough planning benchmark.'
+      };
+    }
+
     function openResultsDrawer() {
       const shell = document.getElementById('appShell');
       if (shell) shell.classList.add('has-results');
@@ -465,6 +567,83 @@
       const shell = document.getElementById('appShell');
       if (shell) shell.classList.remove('has-results');
       if (map && window.google) setTimeout(() => google.maps.event.trigger(map, 'resize'), 300);
+    }
+
+    function syncUrlState() {
+      try {
+        const params = new URLSearchParams();
+        if (selectedLocality) {
+          params.set('locality', selectedLocality.locality_name || selectedLocality.name || '');
+        }
+        const bType = document.getElementById('businessTypeSelect')?.value;
+        if (bType) params.set('business', bType);
+        const radius = parseFloat(document.getElementById('radiusSlider')?.value) || 5;
+        params.set('radius', String(radius));
+        params.set('w', `${weights.rent},${weights.crowd},${weights.comp},${weights.access}`);
+        params.set('size', String(Math.round(getShopSizeSqft())));
+        const budget = getMonthlyBudget();
+        if (budget != null) params.set('budget', String(Math.round(budget)));
+        const nextUrl = `${window.location.pathname}?${params.toString()}`;
+        window.history.replaceState(null, '', nextUrl);
+      } catch (e) {}
+    }
+
+    async function copyShareLink() {
+      syncUrlState();
+      const url = window.location.href;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(url);
+        } else {
+          const tmp = document.createElement('textarea');
+          tmp.value = url;
+          tmp.style.position = 'fixed';
+          tmp.style.opacity = '0';
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand('copy');
+          document.body.removeChild(tmp);
+        }
+        DOM.showToast('Shareable link copied', 'success');
+      } catch (e) {
+        DOM.showToast('Copy failed — copy URL from address bar', 'error');
+      }
+    }
+
+    function exportPdfReport() {
+      if (!currentResults.length) {
+        DOM.showToast('Run analysis first to export PDF.', 'error');
+        return;
+      }
+      const headerEl = document.getElementById('printReportHeader');
+      if (headerEl) {
+        const locName = selectedLocality ? (selectedLocality.locality_name || selectedLocality.name) : 'Chennai';
+        const bType = document.getElementById('businessTypeSelect').selectedOptions[0]?.textContent || '';
+        const radius = parseFloat(document.getElementById('radiusSlider').value) || 5;
+        const size = Math.round(getShopSizeSqft());
+        const budget = getMonthlyBudget();
+        const budgetStr = budget != null ? formatINR(budget) + '/mo' : 'No cap';
+        headerEl.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;">
+            <strong style="font-size:20px;letter-spacing:0.12em;">LOCUS</strong>
+            <span style="font-size:12px;color:#526076;">Generated ${DOM.escapeHtml(new Date().toLocaleDateString())}</span>
+          </div>
+          <div style="font-size:14px;font-weight:600;margin-top:8px;">
+            Site ranking near ${DOM.escapeHtml(locName)} &middot; ${DOM.escapeHtml(bType)}
+          </div>
+          <div style="font-size:12px;color:#475569;margin-top:4px;">
+            Radius: ${radius} km &middot; Shop size: ${size} sqft &middot; Monthly budget: ${DOM.escapeHtml(budgetStr)} &middot; Weights: Rent ${weights.rent}% / Footfall ${weights.crowd}% / Competition fit ${weights.comp}% / Transit ${weights.access}%
+          </div>
+        `;
+      }
+      window.print();
+    }
+
+    function onShopConstraintsChanged() {
+      syncUrlState();
+      if (currentResults.length > 0) {
+        renderCandidateResults(currentResults);
+      }
     }
 
     // ==================== 1. LINKED PRIORITY SLIDERS (TOTAL 100%) ====================
@@ -506,6 +685,7 @@
       }
 
       updateSliderUI();
+      syncUrlState();
     }
 
     function updateSliderUI() {
@@ -532,6 +712,7 @@
     function onRadiusChanged(val) {
       document.getElementById('radiusValLabel').textContent = val + ' km';
       if (radiusCircle && map) radiusCircle.setRadius(parseFloat(val) * 1000);
+      syncUrlState();
     }
 
     function onBusinessTypeChanged() {
@@ -542,6 +723,7 @@
       else if (type === 'mobile') setWeightDistribution(20, 35, 20, 25);
       else if (type === 'automobile') setWeightDistribution(45, 10, 25, 20);
       else if (type === 'stationery') setWeightDistribution(20, 25, 20, 35);
+      syncUrlState();
     }
 
     function setWeightDistribution(rent, crowd, comp, access) {
@@ -565,15 +747,17 @@
           const slider = document.getElementById('radiusSlider');
           if (slider) {
             slider.value = draft.radius;
-            onRadiusChanged(draft.radius);
+            document.getElementById('radiusValLabel').textContent = draft.radius + ' km';
           }
         }
+        if (draft.size) document.getElementById('shopSizeInput').value = draft.size;
+        if (draft.budget != null) document.getElementById('monthlyBudgetInput').value = draft.budget;
         if (draft.weights) {
           setWeightDistribution(
-            Number(draft.weights.rent || 25),
-            Number(draft.weights.crowd || 25),
-            Number(draft.weights.comp || 25),
-            Number(draft.weights.access || 25)
+            Number(draft.weights.rent || 20),
+            Number(draft.weights.crowd || 45),
+            Number(draft.weights.comp || 15),
+            Number(draft.weights.access || 20)
           );
         }
         if (draft.localityId) {
@@ -592,6 +776,8 @@
           localityId: selectedLocality ? selectedLocality.id : null,
           businessType: document.getElementById('businessTypeSelect').value,
           radius: parseFloat(document.getElementById('radiusSlider').value) || 5,
+          size: getShopSizeSqft(),
+          budget: getMonthlyBudget(),
           weights: { ...weights }
         }));
       } catch (e) {}
@@ -618,14 +804,37 @@
         const urlType = params.get('type') || params.get('business');
         const urlLoc = params.get('locality');
         const urlRadius = parseFloat(params.get('radius'));
+        const urlWeights = params.get('w');
+        const urlSize = parseFloat(params.get('size'));
+        const urlBudget = parseFloat(params.get('budget'));
         const appliedPref = params.get('appliedPref');
-        const autorun = params.get('autorun') === '1';
 
         if (urlType) {
           const select = document.getElementById('businessTypeSelect');
           if (select && Array.from(select.options).some(opt => opt.value === urlType)) {
             select.value = urlType;
             onBusinessTypeChanged();
+          }
+        }
+
+        if (Number.isFinite(urlSize) && urlSize >= 50 && urlSize <= 50000) {
+          document.getElementById('shopSizeInput').value = Math.round(urlSize);
+        }
+        if (Number.isFinite(urlBudget) && urlBudget > 0) {
+          document.getElementById('monthlyBudgetInput').value = Math.round(urlBudget);
+        }
+
+        if (urlWeights) {
+          const parts = urlWeights.split(',').map(v => parseInt(v, 10));
+          if (parts.length === 4 && parts.every(n => Number.isFinite(n) && n >= 0)) {
+            const sum = parts.reduce((a, b) => a + b, 0);
+            if (sum > 0) {
+              const r = Math.round((parts[0] / sum) * 100);
+              const c = Math.round((parts[1] / sum) * 100);
+              const m = Math.round((parts[2] / sum) * 100);
+              const a = Math.max(0, 100 - (r + c + m));
+              setWeightDistribution(r, c, m, a);
+            }
           }
         }
 
@@ -656,14 +865,14 @@
           const slider = document.getElementById('radiusSlider');
           if (slider) {
             slider.value = urlRadius;
-            onRadiusChanged(urlRadius);
+            document.getElementById('radiusValLabel').textContent = urlRadius + ' km';
           }
         }
 
         if (urlLoc) {
           const normalized = urlLoc.trim().toLowerCase();
           const match = localities.find(l => (l.locality_name || l.name || '').toLowerCase() === normalized)
-            || localities.find(l => (l.locality_name || l.name || '').toLowerCase().includes(normalized));
+            || localities.find(l => `${l.locality_name || l.name || ''} ${l.sublabel || ''}`.toLowerCase().includes(normalized));
           if (match) {
             selectLocality(match);
           } else if (!selectedLocality && localities.length > 0) {
@@ -673,8 +882,9 @@
           selectLocality(findDefaultLocality());
         }
 
-        if (autorun && selectedLocality) {
-          await executeAnalysis();
+        // Preload T. Nagar (or URL-requested zone) immediately so the page never opens empty
+        if (selectedLocality) {
+          await executeAnalysis({ silentToast: true });
         }
       } catch (err) {
         console.error('Failed to load zones:', err);
@@ -696,21 +906,28 @@
       function renderMatches() {
         const query = input.value.trim().toLowerCase();
         const matches = localities
-          .filter(l => (l.locality_name || l.name || '').toLowerCase().includes(query))
-          .slice(0, 15);
+          .filter(l => {
+            const hay = `${l.locality_name || l.name || ''} ${l.sublabel || ''}`.toLowerCase();
+            return hay.includes(query);
+          })
+          .slice(0, 18);
 
         if (matches.length === 0) {
           list.innerHTML = '<div style="padding:12px;color:var(--color-text-hint);font-size:13px;">No matching zones</div>';
         } else {
           list.innerHTML = matches.map((l, idx) => {
             const label = l.locality_name || l.name || 'Chennai zone';
+            const sub = l.sublabel || '';
             const coordHint = (l.lat != null && l.lon != null)
               ? `${Number(l.lat).toFixed(3)}, ${Number(l.lon).toFixed(3)}`
               : '';
             return `
               <div class="locality-menu-item" role="option" aria-selected="false" data-loc-id="${DOM.escapeHtml(l.id || '')}" data-index="${idx}">
-                <span>${DOM.escapeHtml(label)}</span>
-                <span class="mono" style="font-size:12px;color:var(--color-text-hint);">${DOM.escapeHtml(coordHint)}</span>
+                <span style="font-weight:500;">${DOM.escapeHtml(label)}</span>
+                <span class="locality-menu-sub">
+                  <span>${DOM.escapeHtml(sub || 'Zone')}</span>
+                  <span class="mono">${DOM.escapeHtml(coordHint)}</span>
+                </span>
               </div>
             `;
           }).join('');
@@ -775,20 +992,21 @@
     function selectLocality(loc) {
       selectedLocality = loc;
       document.getElementById('localitySearchInput').value = loc.locality_name || loc.name;
-      const lat = loc.actual_lat ?? loc.lat ?? loc.center_lat ?? 13.0827;
-      const lon = loc.actual_lon ?? loc.lon ?? loc.center_lon ?? 80.2707;
+      const lat = loc.actual_lat ?? loc.lat ?? loc.center_lat ?? 13.0418;
+      const lon = loc.actual_lon ?? loc.lon ?? loc.center_lon ?? 80.2341;
       if (map) {
         const center = new google.maps.LatLng(lat, lon);
         map.panTo(center);
         updateReferencePin(center, loc.locality_name || loc.name);
       }
+      syncUrlState();
     }
 
-    // ==================== 3. GOOGLE MAPS ENGINE (DUAL THEME) ====================
+    // ==================== 3. GOOGLE MAPS ENGINE + H3 HEXAGON HIGHLIGHT ====================
 
     function initMap() {
       const dark = isDarkNow();
-      const defaultCoord = { lat: 13.0827, lng: 80.2707 };
+      const defaultCoord = { lat: 13.0418, lng: 80.2341 };
       map = new google.maps.Map(document.getElementById('map'), {
         center: defaultCoord,
         zoom: 13,
@@ -811,16 +1029,21 @@
           });
         }
         if (selectedLocality && map) {
-          const lat = selectedLocality.actual_lat ?? selectedLocality.lat ?? selectedLocality.center_lat ?? 13.0827;
-          const lon = selectedLocality.actual_lon ?? selectedLocality.lon ?? selectedLocality.center_lon ?? 80.2707;
+          const lat = selectedLocality.actual_lat ?? selectedLocality.lat ?? selectedLocality.center_lat ?? 13.0418;
+          const lon = selectedLocality.actual_lon ?? selectedLocality.lon ?? selectedLocality.center_lon ?? 80.2341;
           updateReferencePin(new google.maps.LatLng(lat, lon), selectedLocality.locality_name || selectedLocality.name);
         }
         if (currentResults.length > 0 && map) {
           renderMapMarkers(currentResults, false);
+          renderHexPolygon(activeHexRank);
         }
       };
 
       if (selectedLocality) selectLocality(selectedLocality);
+      if (currentResults.length > 0) {
+        renderMapMarkers(currentResults, true);
+        renderHexPolygon(activeHexRank);
+      }
     }
 
     function updateReferencePin(center, name) {
@@ -837,7 +1060,7 @@
         strokeOpacity: dark ? 0.45 : 0.55,
         strokeWeight: 1.5,
         fillColor: accent,
-        fillOpacity: dark ? 0.05 : 0.07,
+        fillOpacity: dark ? 0.04 : 0.05,
         map: map,
         center: center,
         radius: radiusKm * 1000
@@ -861,9 +1084,33 @@
       });
     }
 
-    // ==================== 4. RUN ANALYSIS & RENDER RANKINGS ====================
+    function renderHexPolygon(rank) {
+      if (activeHexPolygon) {
+        activeHexPolygon.setMap(null);
+        activeHexPolygon = null;
+      }
+      if (!map || !window.google || !currentResults.length) return;
+      const cand = currentResults[rank - 1];
+      if (!cand || !Array.isArray(cand.hex_boundary) || cand.hex_boundary.length < 3) return;
+      activeHexRank = rank;
+      const dark = isDarkNow();
+      const accent = dark ? '#2DD4BF' : '#0F766E';
+      const path = cand.hex_boundary.map(pt => ({ lat: pt[0], lng: pt[1] }));
+      activeHexPolygon = new google.maps.Polygon({
+        paths: path,
+        strokeColor: accent,
+        strokeOpacity: 0.9,
+        strokeWeight: 2,
+        fillColor: accent,
+        fillOpacity: dark ? 0.16 : 0.14,
+        map: map,
+        zIndex: 50
+      });
+    }
 
-    async function executeAnalysis() {
+    // ==================== 4. RUN ANALYSIS (FAST) + ASYNC PLACES INTEL ====================
+
+    async function executeAnalysis(opts) {
       if (!selectedLocality) {
         DOM.showToast('Choose a zone first.', 'error');
         return;
@@ -873,10 +1120,11 @@
       runBtn.disabled = true;
       runBtn.innerHTML = '<span class="loading-spinner"></span><span>Analyzing</span>';
 
-      const lat = selectedLocality.actual_lat || selectedLocality.lat || selectedLocality.center_lat || 13.0827;
-      const lon = selectedLocality.actual_lon || selectedLocality.lon || selectedLocality.center_lon || 80.2707;
+      const lat = selectedLocality.actual_lat || selectedLocality.lat || selectedLocality.center_lat || 13.0418;
+      const lon = selectedLocality.actual_lon || selectedLocality.lon || selectedLocality.center_lon || 80.2341;
       const radiusKm = parseFloat(document.getElementById('radiusSlider').value) || 5;
       const businessType = document.getElementById('businessTypeSelect').value;
+      syncUrlState();
 
       try {
         const data = await API.fetch('/analyze', {
@@ -897,20 +1145,70 @@
         });
 
         currentResults = data.results || [];
+        activeHexRank = 1;
         renderCandidateResults(currentResults);
-        renderGoogleIntelligence(data.live_google_intelligence);
         renderMapMarkers(currentResults, true);
+        renderHexPolygon(1);
         openResultsDrawer();
 
         const saveBtn = document.getElementById('saveSearchBtn');
         if (saveBtn && Auth.getToken()) saveBtn.style.display = 'inline-flex';
         if (window.LocusGlass) window.LocusGlass.refresh();
+
+        // Load Google Places competitor intelligence asynchronously AFTER rankings appear
+        fetchPlacesIntelAsync(lat, lon, radiusKm, businessType);
       } catch (err) {
         console.error('Analysis error:', err);
-        DOM.showToast(err.message || 'Analysis could not be completed.', 'error');
+        if (!opts || !opts.silentToast) {
+          DOM.showToast(err.message || 'Analysis could not be completed.', 'error');
+        }
+        document.getElementById('resultsCountLabel').textContent = 'Unable to load results';
+        document.getElementById('resultsList').innerHTML = '<div style="text-align:center;padding:32px 16px;font-size:var(--text-sm);color:var(--color-text-secondary);">Could not reach the analysis service. Try clicking Run analysis again.</div>';
       } finally {
         runBtn.disabled = false;
         runBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Run analysis</span>';
+      }
+    }
+
+    async function fetchPlacesIntelAsync(lat, lon, radiusKm, businessType) {
+      const seq = ++lastPlacesSeq;
+      const box = document.getElementById('googleIntelBox');
+      if (box) box.style.display = 'none';
+      try {
+        const qs = new URLSearchParams({
+          lat: String(lat),
+          lon: String(lon),
+          radius_km: String(radiusKm),
+          business_type: businessType
+        });
+        const intel = await API.fetch('/places/intel?' + qs.toString());
+        if (seq !== lastPlacesSeq) return;
+        renderGoogleIntelligence(intel);
+      } catch (e) {
+        if (seq === lastPlacesSeq && box) box.style.display = 'none';
+      }
+    }
+
+    function renderGoogleIntelligence(intel) {
+      const box = document.getElementById('googleIntelBox');
+      if (!box || !intel || !intel.success) {
+        if (box) box.style.display = 'none';
+        return;
+      }
+      box.style.display = 'block';
+      document.getElementById('intelCompCount').textContent = intel.competitor_count || 0;
+      document.getElementById('googleIntelSource').textContent = intel.source === 'cache' ? 'Cached' : 'Live Places';
+
+      // Hide rating completely when empty/zero instead of showing "0.0 / 5.0"
+      const ratingWrap = document.getElementById('intelRatingWrap');
+      const ratingVal = Number(intel.avg_competitor_rating);
+      if (ratingWrap) {
+        if (Number.isFinite(ratingVal) && ratingVal > 0) {
+          document.getElementById('intelAvgRating').textContent = `${ratingVal.toFixed(1)} / 5.0`;
+          ratingWrap.style.display = 'inline';
+        } else {
+          ratingWrap.style.display = 'none';
+        }
       }
     }
 
@@ -919,16 +1217,19 @@
       const countLabel = document.getElementById('resultsCountLabel');
 
       if (!results || results.length === 0) {
-        countLabel.textContent = 'No results yet';
+        countLabel.textContent = 'No zones in radius';
         container.innerHTML = '<div style="text-align:center;padding:32px 16px;font-size:var(--text-sm);color:var(--color-text-secondary);">No zones found in this radius. Try widening the radius slider.</div>';
         return;
       }
 
-      countLabel.textContent = `${results.length} ranked zones`;
+      const shopSqft = getShopSizeSqft();
+      const budget = getMonthlyBudget();
+      countLabel.textContent = `${results.length} ranked zones · ${Math.round(shopSqft)} sqft`;
 
       container.innerHTML = results.map((r, idx) => {
         const rank = idx + 1;
         const name = DOM.escapeHtml(r.locality_name || r.name);
+        const sublabel = r.sublabel ? DOM.escapeHtml(r.sublabel) : '';
         const safeId = DOM.escapeHtml(String(r.id || ''));
         const scoreVal = Number(r.score_percent ?? (Number(r.score || 0) * 100));
         const score = Number.isFinite(scoreVal) ? scoreVal.toFixed(1) : '0.0';
@@ -936,7 +1237,10 @@
         const rentNum = r.features && r.features.rent != null && r.features.rent !== 'N/A' ? Number(r.features.rent) : null;
         const rentRate = (rentNum !== null && Number.isFinite(rentNum)) ? `₹${rentNum.toFixed(1)}/sqft` : 'N/A';
         const rentTag = (r.features && r.features.rent_label) ? DOM.escapeHtml(r.features.rent_label) : 'Rent';
+        const rq = rentQualityMeta(r.features);
         const blendedNum = r.features && r.features.blended_rent != null ? Number(r.features.blended_rent) : null;
+        const monthlyEst = (rentNum !== null && Number.isFinite(rentNum)) ? rentNum * shopSqft : null;
+        const overBudget = (budget != null && monthlyEst != null && monthlyEst > budget);
         const isChecked = selectedForCompare.some(item => item.id === r.id);
 
         const bd = r.breakdown || {};
@@ -952,48 +1256,73 @@
           ? `Blended ₹${blendedNum.toFixed(0)} vs fair ₹${Number(r.ml_fair_rent).toFixed(0)}/sqft`
           : `Model fair ₹${Number(r.ml_fair_rent).toFixed(0)}/sqft`;
 
+        const nearKm = r.features ? r.features.nearest_transit_km : null;
+        const transitNote = (nearKm != null && Number.isFinite(Number(nearKm)))
+          ? `${Number(nearKm).toFixed(1)} km to transit`
+          : '';
+        const whyText = r.why_summary ? DOM.escapeHtml(r.why_summary) : '';
+
         return `
-          <article class="candidate-row ${rank === 1 ? 'selected' : ''}" id="candRow_${rank}"
+          <article class="candidate-row ${rank === activeHexRank ? 'selected' : ''}" id="candRow_${rank}"
                    onmouseenter="highlightPin(${rank})" onmouseleave="unhighlightPin(${rank})"
                    onclick="focusCandidate(${rank}, ${Number(r.lat || 0)}, ${Number(r.lon || 0)})">
             <div class="candidate-top">
-              <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-                <span class="badge ${rank === 1 ? 'badge-top-pick' : 'badge-primary'}">#${rank}</span>
-                <span class="candidate-name">${name}</span>
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="badge ${rank === 1 ? 'badge-top-pick' : 'badge-primary'}">#${rank}</span>
+                  <span class="candidate-name">${name}</span>
+                </div>
+                ${sublabel ? `<div class="candidate-sublabel">${sublabel}</div>` : ''}
               </div>
               <span class="candidate-score tabular">${score}%</span>
             </div>
 
-            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--color-text-secondary);">
-              <span>${dist} km away</span>
-              <span>${rentTag}: ${rentRate}</span>
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--color-text-secondary);">
+              <span>${dist} km away${transitNote ? ' · ' + DOM.escapeHtml(transitNote) : ''}</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;">
+                <span>${rentTag}: <strong class="mono" style="color:var(--color-ink);">${rentRate}</strong></span>
+                <span class="badge ${rq.badgeClass}" style="padding:2px 6px;font-size:11px;" title="${DOM.escapeHtml(rq.title)}">${DOM.escapeHtml(rq.label)}</span>
+              </span>
             </div>
+
+            ${monthlyEst != null ? `
+              <div class="monthly-est-row">
+                <span>Est. monthly (${Math.round(shopSqft)} sqft): <strong class="mono" style="color:${overBudget ? 'var(--color-warning)' : 'var(--color-ink)'};">${formatINR(monthlyEst)}/mo</strong></span>
+                ${overBudget ? `<span class="badge badge-warning" style="padding:2px 6px;font-size:11px;">Over budget</span>` : (budget != null ? `<span class="badge badge-success" style="padding:2px 6px;font-size:11px;">In budget</span>` : '')}
+              </div>
+            ` : ''}
+
+            ${whyText ? `
+              <div class="why-summary-line">
+                <strong>Why this score?</strong> ${whyText}
+              </div>
+            ` : ''}
 
             ${r.ml_fair_rent != null && arbPct != null ? `
               <div class="rent-compare-strip" title="Compares blended zone rent against expected rent for this location.">
                 <span class="mono" style="color:var(--color-text-secondary);">${fairRentCompare}</span>
-                <span class="badge ${arbBadgeClass}" style="padding:2px 6px;">
+                <span class="badge ${arbBadgeClass}" style="padding:2px 6px;font-size:11px;">
                   ${arbPct > 0 ? '+' : ''}${arbPct}% ${arbLabel}
                 </span>
               </div>
             ` : ''}
 
-            <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;flex-direction:column;gap:6px;">
               <div class="bd-items">
-                <span>Afford ${wRent}%</span>
-                <span>Footfall ${wCrowd}%</span>
-                <span>Signal ${wComp}%</span>
-                <span>Transit ${wAccess}%</span>
+                <span class="bd-dot-label"><span class="pri-dot pri-dot-rent"></span>Rent ${wRent}%</span>
+                <span class="bd-dot-label"><span class="pri-dot pri-dot-crowd"></span>Footfall ${wCrowd}%</span>
+                <span class="bd-dot-label"><span class="pri-dot pri-dot-comp"></span>Comp ${wComp}%</span>
+                <span class="bd-dot-label"><span class="pri-dot pri-dot-access"></span>Transit ${wAccess}%</span>
               </div>
               <div class="why-rank-bar">
                 <div class="why-bar-part seg-rent" style="width:${wRent}%;" title="Affordability ${wRent}%"></div>
                 <div class="why-bar-part seg-crowd" style="width:${wCrowd}%;" title="Footfall ${wCrowd}%"></div>
-                <div class="why-bar-part seg-comp" style="width:${wComp}%;" title="Market signal ${wComp}%"></div>
-                <div class="why-bar-part seg-access" style="width:${wAccess}%;" title="Transit ${wAccess}%"></div>
+                <div class="why-bar-part seg-comp" style="width:${wComp}%;" title="Competition fit ${wComp}%"></div>
+                <div class="why-bar-part seg-access" style="width:${wAccess}%;" title="Transit access ${wAccess}%"></div>
               </div>
             </div>
 
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--color-border);" onclick="event.stopPropagation();">
+            <div class="card-actions-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--color-border);" onclick="event.stopPropagation();">
               <div style="display:inline-flex;align-items:center;gap:8px;">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="openAiDueDiligence(${rank})" style="height:32px;padding:0 12px;font-size:12px;">
                   Memo
@@ -1012,18 +1341,6 @@
       }).join('');
     }
 
-    function renderGoogleIntelligence(intel) {
-      const box = document.getElementById('googleIntelBox');
-      if (!intel || !intel.success) {
-        box.style.display = 'none';
-        return;
-      }
-      box.style.display = 'block';
-      document.getElementById('intelCompCount').textContent = intel.competitor_count || 0;
-      document.getElementById('intelAvgRating').textContent = `${(intel.avg_competitor_rating || 0).toFixed(1)} / 5.0`;
-      document.getElementById('googleIntelSource').textContent = intel.source === 'cache' ? 'Cached' : 'Live Places';
-    }
-
     function renderMapMarkers(results, fitToBounds) {
       resultMarkers.forEach(m => m.setMap(null));
       resultMarkers = [];
@@ -1040,10 +1357,11 @@
       results.forEach((r, idx) => {
         const rank = idx + 1;
         const ramp = palette[Math.min(idx, palette.length - 1)];
+        const title = r.sublabel ? `#${rank} ${r.locality_name || r.name} · ${r.sublabel}` : `#${rank} ${r.locality_name || r.name}`;
         const marker = new google.maps.Marker({
           position: { lat: r.lat, lng: r.lon },
           map: map,
-          title: `#${rank} ${r.locality_name || r.name}`,
+          title: title,
           icon: {
             url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
               <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 34 34">
@@ -1074,6 +1392,7 @@
     function highlightPin(rank) {
       const marker = resultMarkers[rank - 1];
       if (marker && marker.setAnimation) marker.setAnimation(google.maps.Animation.BOUNCE);
+      renderHexPolygon(rank);
     }
 
     function unhighlightPin(rank) {
@@ -1083,6 +1402,7 @@
 
     function focusCandidate(rank, lat, lon) {
       if (map) map.panTo({ lat, lng: lon });
+      renderHexPolygon(rank);
       document.querySelectorAll('.candidate-row').forEach(row => row.classList.remove('selected'));
       const row = document.getElementById('candRow_' + rank);
       if (row) {
@@ -1137,14 +1457,19 @@
 
     function openCompareModal() {
       if (selectedForCompare.length === 0) return;
-
+      const shopSqft = getShopSizeSqft();
       const body = document.getElementById('compareModalBody');
       body.innerHTML = `
         <table style="width:100%;border-collapse:collapse;font-size:var(--text-sm);text-align:left;">
           <thead>
             <tr style="border-bottom:1px solid var(--color-border);">
               <th style="padding:12px;color:var(--color-text-secondary);font-weight:500;">Metric</th>
-              ${selectedForCompare.map(c => `<th style="padding:12px;color:var(--color-accent);font-weight:500;">${DOM.escapeHtml(c.locality_name || c.name)}</th>`).join('')}
+              ${selectedForCompare.map(c => `
+                <th style="padding:12px;font-weight:500;">
+                  <div style="color:var(--color-accent);">${DOM.escapeHtml(c.locality_name || c.name)}</div>
+                  ${c.sublabel ? `<div style="font-size:11px;font-weight:400;color:var(--color-text-hint);margin-top:2px;">${DOM.escapeHtml(c.sublabel)}</div>` : ''}
+                </th>
+              `).join('')}
             </tr>
           </thead>
           <tbody>
@@ -1157,20 +1482,35 @@
               ${selectedForCompare.map(c => `<td class="mono" style="padding:12px;">${Number(c.distance_km || 0).toFixed(2)} km</td>`).join('')}
             </tr>
             <tr style="border-bottom:1px solid var(--color-border);">
-              <td style="padding:12px;color:var(--color-text-secondary);">Estimated rent</td>
-              ${selectedForCompare.map(c => `<td class="mono" style="padding:12px;">${c.features?.rent != null && c.features.rent !== 'N/A' ? '₹' + Number(c.features.rent).toFixed(1) + '/sqft' : 'N/A'}</td>`).join('')}
+              <td style="padding:12px;color:var(--color-text-secondary);">Rent / sqft</td>
+              ${selectedForCompare.map(c => {
+                const rq = rentQualityMeta(c.features);
+                const val = c.features?.rent != null && c.features.rent !== 'N/A' ? '₹' + Number(c.features.rent).toFixed(1) + '/sqft' : 'N/A';
+                return `<td class="mono" style="padding:12px;">${val} <span class="badge ${rq.badgeClass}" style="padding:2px 6px;font-size:11px;margin-left:4px;">${DOM.escapeHtml(rq.label)}</span></td>`;
+              }).join('')}
+            </tr>
+            <tr style="border-bottom:1px solid var(--color-border);">
+              <td style="padding:12px;color:var(--color-text-secondary);">Est. monthly (${Math.round(shopSqft)} sqft)</td>
+              ${selectedForCompare.map(c => {
+                const val = c.features?.rent != null && c.features.rent !== 'N/A' ? formatINR(Number(c.features.rent) * shopSqft) + '/mo' : 'N/A';
+                return `<td class="mono" style="padding:12px;">${val}</td>`;
+              }).join('')}
             </tr>
             <tr style="border-bottom:1px solid var(--color-border);">
               <td style="padding:12px;color:var(--color-text-secondary);">Blended vs fair rent</td>
               ${selectedForCompare.map(c => `<td class="mono" style="padding:12px;">${c.features?.blended_rent != null && c.ml_fair_rent != null ? '₹' + Number(c.features.blended_rent).toFixed(0) + ' / ₹' + Number(c.ml_fair_rent).toFixed(0) : 'N/A'}</td>`).join('')}
             </tr>
             <tr style="border-bottom:1px solid var(--color-border);">
-              <td style="padding:12px;color:var(--color-text-secondary);">Retail shops</td>
+              <td style="padding:12px;color:var(--color-text-secondary);">Retail shops in zone</td>
               ${selectedForCompare.map(c => `<td class="mono" style="padding:12px;">${c.features?.shops || 0}</td>`).join('')}
             </tr>
             <tr>
-              <td style="padding:12px;color:var(--color-text-secondary);">Transit stops nearby</td>
-              ${selectedForCompare.map(c => `<td class="mono" style="padding:12px;">${c.features?.transit_stops || 0}</td>`).join('')}
+              <td style="padding:12px;color:var(--color-text-secondary);">Nearest transit</td>
+              ${selectedForCompare.map(c => {
+                const km = c.features?.nearest_transit_km;
+                const nm = c.features?.nearest_transit_name || 'stop';
+                return `<td style="padding:12px;font-size:13px;">${km != null ? `<span class="mono">${Number(km).toFixed(2)} km</span> · ${DOM.escapeHtml(nm)}` : '—'}</td>`;
+              }).join('')}
             </tr>
           </tbody>
         </table>
@@ -1194,7 +1534,7 @@
       const displayBType = bType.charAt(0).toUpperCase() + bType.slice(1);
 
       titleEl.textContent = `${locName} — feasibility memo`;
-      subEl.textContent = `${displayBType} assessment for rank #${rank}`;
+      subEl.textContent = `${displayBType} assessment for rank #${rank}${candidate.sublabel ? ' · ' + candidate.sublabel : ''}`;
       confBadge.textContent = 'Preparing';
       confBadge.className = 'badge badge-primary';
 
@@ -1380,6 +1720,7 @@
           const m = Math.round(Number(rw.competition || 0) * scale);
           const a = Math.max(0, 100 - (r + c + m));
           setWeightDistribution(r, c, m, a);
+          syncUrlState();
         }
         if (btn) btn.textContent = 'Applied';
         DOM.showToast('Recommended weights applied', 'success');
@@ -1454,9 +1795,9 @@
           body: {
             location_id: String(cand.id || locName),
             location_name: locName,
-            latitude: cand.lat || 13.0827,
-            longitude: cand.lon || 80.2707,
-            notes: `${bType} · Rank #${rank} (${scorePct}% fit)`
+            latitude: cand.lat || 13.0418,
+            longitude: cand.lon || 80.2341,
+            notes: `${bType} · Rank #${rank} (${scorePct}% fit)${cand.sublabel ? ' · ' + cand.sublabel : ''}`
           }
         });
         if (btn) btn.querySelector('span').textContent = 'Saved';
@@ -1474,8 +1815,8 @@
           method: 'POST',
           body: {
             locality_name: selectedLocality.locality_name || selectedLocality.name,
-            latitude: selectedLocality.actual_lat || selectedLocality.lat || 13.0827,
-            longitude: selectedLocality.actual_lon || selectedLocality.lon || 80.2707,
+            latitude: selectedLocality.actual_lat || selectedLocality.lat || 13.0418,
+            longitude: selectedLocality.actual_lon || selectedLocality.lon || 80.2341,
             search_radius: parseFloat(document.getElementById('radiusSlider').value) || 5,
             business_type: document.getElementById('businessTypeSelect').value,
             weights: {

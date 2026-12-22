@@ -27,12 +27,12 @@
   --color-border-strong: #CBD5E1;
   --color-border-hover: #94A3B8;
 
-  /* Three Text Roles (WCAG AA >= 4.51:1 across all light surfaces) */
+  /* Three Text Roles (WCAG AA >= 5.7:1 across #FFFFFF, #F7F9FB, and #F1F5F9) */
   --color-ink: #0B1220;
   --color-text-primary: #0B1220;
   --color-text-secondary: #475569;
-  --color-text-tertiary: #64748B;
-  --color-text-hint: #64748B;
+  --color-text-tertiary: #526076;
+  --color-text-hint: #526076;
 
   /* Single Signature Accent (Deep Cartographic Teal) */
   --color-brand-mark: #0F766E;
@@ -58,11 +58,15 @@
   --color-error-bg: rgba(185, 28, 28, 0.08);
   --color-error-border: rgba(185, 28, 28, 0.28);
 
-  /* Priority bar: four tints of daylight teal */
+  /* Priority breakdown: four distinct, palette-harmonized AA hues */
+  --pri-rent: #0F766E;
+  --pri-crowd: #2563EB;
+  --pri-comp: #7C3AED;
+  --pri-access: #B45309;
   --teal-tint-1: #0F766E;
-  --teal-tint-2: #0D9488;
-  --teal-tint-3: #14B8A6;
-  --teal-tint-4: #5EEAD4;
+  --teal-tint-2: #2563EB;
+  --teal-tint-3: #7C3AED;
+  --teal-tint-4: #B45309;
 
   /* Architectural Daylight Glass — crystal frost without dark edge artifacts */
   --glass-surface-bg: rgba(255, 255, 255, 0.80);
@@ -205,11 +209,15 @@ body.dark-theme {
   --color-error-bg: rgba(248, 113, 113, 0.10);
   --color-error-border: rgba(248, 113, 113, 0.35);
 
-  /* Priority bar: four tints of luminous teal */
+  /* Priority breakdown: four distinct, palette-harmonized hues on dark */
+  --pri-rent: #2DD4BF;
+  --pri-crowd: #60A5FA;
+  --pri-comp: #A78BFA;
+  --pri-access: #F5B544;
   --teal-tint-1: #2DD4BF;
-  --teal-tint-2: #14B8A6;
-  --teal-tint-3: #0D9488;
-  --teal-tint-4: #0F766E;
+  --teal-tint-2: #60A5FA;
+  --teal-tint-3: #A78BFA;
+  --teal-tint-4: #F5B544;
 
   /* Dark Liquid Glass */
   --glass-surface-bg: rgba(13, 19, 32, 0.78);

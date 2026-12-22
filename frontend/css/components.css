@@ -378,33 +378,63 @@ html.liquid-glass .compare-tray {
   font-weight: 600;
 }
 
-/* ==================== COMPACT TEAL PRIORITY SLIDERS ==================== */
+/* ==================== DISTINCT PRIORITY SLIDERS & LABELED BAR ==================== */
 .priority-stacked-bar {
   display: flex;
-  height: 8px;
-  border-radius: 4px;
+  height: 12px;
+  border-radius: 6px;
   overflow: hidden;
-  margin: 8px 0 12px;
+  gap: 2px;
+  margin: 8px 0 8px;
   background: var(--color-surface-2);
 }
 
 .priority-bar-segment {
   height: 100%;
   transition: width 0.16s var(--ease-locus);
+  min-width: 0;
 }
 
-.seg-rent { background-color: var(--teal-tint-1); }
-.seg-crowd { background-color: var(--teal-tint-2); }
-.seg-comp { background-color: var(--teal-tint-3); }
-.seg-access { background-color: var(--teal-tint-4); }
+.seg-rent { background-color: var(--pri-rent); }
+.seg-crowd { background-color: var(--pri-crowd); }
+.seg-comp { background-color: var(--pri-comp); }
+.seg-access { background-color: var(--pri-access); }
+
+.priority-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 12px;
+  font-size: 11px;
+  color: var(--color-text-hint);
+}
+
+.priority-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.pri-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pri-dot-rent { background-color: var(--pri-rent); }
+.pri-dot-crowd { background-color: var(--pri-crowd); }
+.pri-dot-comp { background-color: var(--pri-comp); }
+.pri-dot-access { background-color: var(--pri-access); }
 
 .priority-row {
   display: grid;
-  grid-template-columns: 104px 1fr 40px;
+  grid-template-columns: 116px 1fr 38px;
   align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  padding: 8px 0;
+  gap: 10px;
+  min-height: 36px;
+  padding: 4px 0;
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -413,6 +443,9 @@ html.liquid-glass .compare-tray {
 }
 
 .priority-row-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: var(--text-label);
   font-weight: 500;
   color: var(--color-text-secondary);
@@ -433,6 +466,64 @@ html.liquid-glass .compare-tray {
   accent-color: var(--color-accent);
   height: 4px;
   cursor: pointer;
+}
+
+.priority-slider-rent { accent-color: var(--pri-rent); }
+
+.brief-panel .form-control {
+  min-height: 40px;
+  padding: 6px 10px;
+}
+
+.brief-panel .form-group {
+  gap: 6px;
+}
+
+.brief-panel .priority-legend {
+  margin-bottom: 6px;
+}
+.priority-slider-crowd { accent-color: var(--pri-crowd); }
+.priority-slider-comp { accent-color: var(--pri-comp); }
+.priority-slider-access { accent-color: var(--pri-access); }
+
+/* ==================== WHY THIS SCORE & RENT QUALITY ==================== */
+.why-summary-line {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  padding: 8px 12px;
+}
+
+.why-summary-line strong {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+
+.monthly-est-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.candidate-sublabel {
+  font-size: 12px;
+  color: var(--color-text-hint);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+.bd-dot-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
 }
 
 /* ==================== CHECKBOX STYLING ==================== */
@@ -497,8 +588,9 @@ html.dark-theme .candidate-row.selected {
 
 .why-rank-bar {
   display: flex;
-  height: 4px;
-  border-radius: 2px;
+  height: 6px;
+  gap: 1px;
+  border-radius: 3px;
   overflow: hidden;
   background: var(--color-border);
 }

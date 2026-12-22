@@ -305,6 +305,15 @@ def init_database():
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     """)
+
+    # Persistent key-value cache table (survives across serverless instances when DATABASE_URL is set)
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS kv_cache (
+            cache_key TEXT PRIMARY KEY,
+            payload TEXT NOT NULL,
+            expires_at REAL NOT NULL
+        )
+    """)
     
     conn.commit()
 
@@ -316,6 +325,7 @@ def init_database():
         "CREATE INDEX IF NOT EXISTS idx_preferences_user_id ON saved_preferences(user_id)",
         "CREATE INDEX IF NOT EXISTS idx_localities_lat_lon ON localities(lat, lon)",
         "CREATE INDEX IF NOT EXISTS idx_contact_created_at ON contact_messages(created_at)",
+        "CREATE INDEX IF NOT EXISTS idx_kv_cache_expires_at ON kv_cache(expires_at)",
     ]
     for idx_sql in index_sqls:
         try:
@@ -949,6 +959,80 @@ def get_contact_messages(limit: int = 50) -> list:
     rows = cursor.fetchall()
     conn.close()
     return [serialize_row(row) for row in rows]
+
+# ==================== PERSISTENT KV CACHE ====================
+
+def get_kv_cache(cache_key: str) -> dict:
+    """Return cached JSON dict when present and unexpired, else None."""
+    import time
+    conn = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT payload, expires_at FROM kv_cache WHERE cache_key = ?",
+            (cache_key,),
+        )
+        row = cursor.fetchone()
+        if not row:
+            return None
+        expires_at = float(row.get("expires_at") or 0)
+        if expires_at <= time.time():
+            try:
+                cursor.execute("DELETE FROM kv_cache WHERE cache_key = ?", (cache_key,))
+                conn.commit()
+            except Exception:
+                pass
+            return None
+        return json.loads(row["payload"])
+    except Exception as e:
+        logger.debug("kv_cache get notice (%s): %s", cache_key, e)
+        return None
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
+
+def set_kv_cache(cache_key: str, payload: dict, ttl_seconds: int = 14 * 86400) -> bool:
+    """Upsert a JSON dict into kv_cache and prune expired entries opportunistically."""
+    import time
+    now = time.time()
+    expires_at = now + float(ttl_seconds)
+    conn = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        raw = json.dumps(payload)
+        if conn.is_postgres:
+            cursor.execute(
+                """
+                INSERT INTO kv_cache (cache_key, payload, expires_at)
+                VALUES (?, ?, ?)
+                ON CONFLICT (cache_key) DO UPDATE SET payload = EXCLUDED.payload, expires_at = EXCLUDED.expires_at
+                """,
+                (cache_key, raw, expires_at),
+            )
+        else:
+            cursor.execute(
+                "INSERT OR REPLACE INTO kv_cache (cache_key, payload, expires_at) VALUES (?, ?, ?)",
+                (cache_key, raw, expires_at),
+            )
+        cursor.execute("DELETE FROM kv_cache WHERE expires_at <= ?", (now,))
+        conn.commit()
+        return True
+    except Exception as e:
+        logger.debug("kv_cache set notice (%s): %s", cache_key, e)
+        return False
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
 
 if __name__ == "__main__":
     init_database()

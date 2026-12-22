@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Locus helps shop owners compare Chennai zones by rent, footfall, competition, and transit access.">
+  <meta name="description" content="Locus helps shop owners compare Chennai zones by rent, footfall, competition fit, and transit access.">
   <title>LOCUS</title>
 
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -27,21 +27,21 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="css/tokens.css?v=10.0">
-  <link rel="stylesheet" href="css/base.css?v=10.0">
-  <link rel="stylesheet" href="css/layout.css?v=10.0">
-  <link rel="stylesheet" href="css/components.css?v=10.0">
+  <link rel="stylesheet" href="css/tokens.css?v=11.0">
+  <link rel="stylesheet" href="css/base.css?v=11.0">
+  <link rel="stylesheet" href="css/layout.css?v=11.0">
+  <link rel="stylesheet" href="css/components.css?v=11.0">
 
   <style>
     .locus-hero-stage {
       position: relative;
       z-index: 2;
-      min-height: calc(74vh - var(--header-height));
+      min-height: calc(56vh - var(--header-height));
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 96px 32px 48px;
+      padding: 80px 32px 48px;
       text-align: center;
     }
 
@@ -114,6 +114,68 @@
       background: rgba(15, 23, 42, 0.04);
     }
 
+    /* Sample T. Nagar result preview */
+    .sample-preview-wrap {
+      width: 100%;
+      max-width: 720px;
+      margin: 48px auto 0;
+      text-align: left;
+    }
+
+    .sample-preview-card {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: var(--color-surface-1);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      padding: 24px 32px;
+      box-shadow: var(--shadow-card);
+      text-decoration: none;
+      color: var(--color-ink);
+      transition: border-color 0.18s var(--ease-locus), box-shadow 0.2s var(--ease-locus);
+    }
+    html.liquid-glass .sample-preview-card {
+      background: var(--glass-surface-hero-bg);
+      border-color: var(--glass-surface-border);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: var(--shadow-card), var(--glass-inset-glint);
+    }
+    .sample-preview-card:hover {
+      border-color: var(--color-border-strong);
+      box-shadow: var(--shadow-card-hover);
+      text-decoration: none;
+    }
+
+    .sample-preview-kicker {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--color-text-hint);
+    }
+
+    .sample-preview-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .sample-preview-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+      padding-top: 8px;
+      border-top: 1px solid var(--color-border);
+    }
+
     .locus-below-fold {
       position: relative;
       z-index: 2;
@@ -125,8 +187,11 @@
 
     @media (max-width: 767px) {
       .locus-hero-stage {
-        min-height: calc(68vh - var(--header-height));
-        padding: 64px 16px 32px;
+        min-height: auto;
+        padding: 56px 16px 32px;
+      }
+      .sample-preview-card {
+        padding: 20px;
       }
       .locus-below-fold {
         padding: 16px 16px 64px;
@@ -141,7 +206,7 @@
   <main>
     <section class="locus-hero-stage" aria-label="LOCUS">
       <h1 class="locus-wordmark">LOCUS</h1>
-      <a href="app.html" class="locus-launch-wrap">
+      <a href="app.html?locality=T+Nagar&amp;business=restaurant&amp;size=500&amp;autorun=1" class="locus-launch-wrap">
         <glass-element
           class="locus-cta-lens"
           auto-size
@@ -155,11 +220,53 @@
           style="--glass-padding: 0;"
         >
           <span class="locus-launch-pill">
-            <span>Open analysis</span>
+            <span>Find my shop location</span>
             <span class="locus-arrow" aria-hidden="true">&rarr;</span>
           </span>
         </glass-element>
       </a>
+
+      <div class="sample-preview-wrap">
+        <a href="app.html?locality=T+Nagar&amp;business=restaurant&amp;size=500&amp;autorun=1" class="sample-preview-card" aria-label="Open T Nagar sample restaurant result in Locus">
+          <div class="sample-preview-kicker">
+            <span>Sample result &middot; Restaurant near T. Nagar (500 sqft)</span>
+            <span class="badge badge-primary">Live interactive map</span>
+          </div>
+
+          <div class="sample-preview-main">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="badge badge-top-pick">#1</span>
+                <strong style="font-size:18px;font-weight:500;color:var(--color-ink);">Gandhinagar</strong>
+                <span style="font-size:13px;color:var(--color-text-hint);">Anna Salai</span>
+              </div>
+              <div style="font-size:13px;color:var(--color-text-secondary);margin-top:6px;">
+                2.53 km away &middot; 769 nearby places &middot; 0.1 km to metro stop
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div class="mono" style="font-size:28px;font-weight:500;line-height:1.1;color:var(--color-accent);">94.0%</div>
+              <div style="font-size:12px;color:var(--color-text-hint);margin-top:2px;">fit score</div>
+            </div>
+          </div>
+
+          <div class="why-summary-line">
+            <strong>Why this score?</strong> Ranks well for strong footfall and close transit access &middot; 769 nearby places &middot; rent looks below similar zones.
+          </div>
+
+          <div class="why-rank-bar" aria-hidden="true">
+            <div class="why-bar-part seg-crowd" style="width:68%;"></div>
+            <div class="why-bar-part seg-access" style="width:18%;"></div>
+            <div class="why-bar-part seg-comp" style="width:14%;"></div>
+          </div>
+
+          <div class="sample-preview-metrics">
+            <span>Retail rent: <strong class="mono" style="color:var(--color-ink);">₹101.5/sqft</strong> <span class="badge badge-success" style="padding:2px 6px;margin-left:4px;">Measured*</span></span>
+            <span>500 sqft est.: <strong class="mono" style="color:var(--color-ink);">₹50,750/mo</strong></span>
+            <span>Model fair: <strong class="mono" style="color:var(--color-ink);">₹84.6/sqft</strong> <span style="font-size:12px;color:var(--color-text-hint);">(blended)</span></span>
+          </div>
+        </a>
+      </div>
     </section>
 
     <section class="locus-below-fold" aria-label="Key tools">
@@ -177,7 +284,7 @@
             </svg>
           </div>
           <h3 class="locus-feature-title">Site scoring</h3>
-          <p class="locus-feature-meta">Rank Chennai zones by rent, footfall, competition, and transit access based on what your shop needs most.</p>
+          <p class="locus-feature-meta">Rank Chennai zones by rent, footfall, competition fit, and distance to transit based on what your shop needs most.</p>
           <div class="locus-feature-metric">
             <span class="locus-feature-dot" aria-hidden="true"></span>
             <span>4,345 Chennai zones</span>
@@ -197,10 +304,10 @@
             </svg>
           </div>
           <h3 class="locus-feature-title">Rent model</h3>
-          <p class="locus-feature-meta">Check whether a zone's asking rent is fair, undervalued, or overpriced compared with similar neighborhoods.</p>
-          <div class="locus-feature-metric">
+          <p class="locus-feature-meta">Check whether a zone's rent looks fair, undervalued, or above nearby areas — with measured vs. estimated labels on every rent.</p>
+          <div class="locus-feature-metric" title="Whole-area GroupKFold R² on 916 estimated/interpolated rows; 78.5% on 128 direct market-estimate rows alone.">
             <span class="locus-feature-dot" aria-hidden="true"></span>
-            <span>90.1% R&sup2; accuracy</span>
+            <span>88.5% R&sup2; on estimated data</span>
           </div>
         </a>
 
@@ -215,10 +322,10 @@
             </svg>
           </div>
           <h3 class="locus-feature-title">Places and feasibility</h3>
-          <p class="locus-feature-meta">Review nearby shop counts, customer ratings, and practical lease checklists before committing to a space.</p>
+          <p class="locus-feature-meta">Review nearby shop counts, monthly rent estimates for your shop size, and practical lease checklists before signing.</p>
           <div class="locus-feature-metric">
             <span class="locus-feature-dot" aria-hidden="true"></span>
-            <span>143,473 places indexed</span>
+            <span>143,472 places indexed</span>
           </div>
         </a>
       </div>
@@ -228,12 +335,12 @@
   <footer data-shell="footer"></footer>
   <nav data-shell="mobile" data-active=""></nav>
 
-  <script src="js/dom.js?v=10.0"></script>
-  <script src="js/displacement-utils.js?v=10.0"></script>
-  <script src="js/glass-element.js?v=10.0"></script>
-  <script src="js/theme.js?v=10.0"></script>
-  <script src="js/api.js?v=10.0"></script>
-  <script src="js/shell.js?v=10.0"></script>
-  <script src="js/auth.js?v=10.0"></script>
+  <script src="js/dom.js?v=11.0"></script>
+  <script src="js/displacement-utils.js?v=11.0"></script>
+  <script src="js/glass-element.js?v=11.0"></script>
+  <script src="js/theme.js?v=11.0"></script>
+  <script src="js/api.js?v=11.0"></script>
+  <script src="js/shell.js?v=11.0"></script>
+  <script src="js/auth.js?v=11.0"></script>
 </body>
 </html>

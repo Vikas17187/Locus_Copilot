@@ -9,17 +9,15 @@ Features:
 
 import json
 import math
-import numpy as np
 from typing import Dict, List, Optional
 
-
-# Optional: sklearn for clustering (graceful fallback if not installed)
 try:
-    from sklearn.cluster import KMeans
-    from sklearn.preprocessing import StandardScaler
-    SKLEARN_AVAILABLE = True
+    import numpy as np
 except ImportError:
-    SKLEARN_AVAILABLE = False
+    np = None
+
+# Optional: sklearn imported lazily only when training (not when serving precomputed JSON)
+SKLEARN_AVAILABLE = False
 
 
 # ============================================================================
@@ -67,7 +65,11 @@ class LocationClusterer:
         Returns:
             Dict with cluster assignments and profiles
         """
-        if not SKLEARN_AVAILABLE:
+        try:
+            from sklearn.cluster import KMeans
+            from sklearn.preprocessing import StandardScaler
+            import numpy as _np
+        except ImportError:
             return self._fallback_clustering(localities_data)
 
         localities = localities_data.get("localities", {})
@@ -92,7 +94,7 @@ class LocationClusterer:
             features.append(row)
             ids.append(loc_id)
 
-        X = np.array(features)
+        X = _np.array(features)
 
         # Standardize features
         self.scaler = StandardScaler()
@@ -113,18 +115,19 @@ class LocationClusterer:
 
         return self.get_cluster_summary(localities_data)
 
-    def _assign_profiles(self, X: np.ndarray, labels: np.ndarray, n_clusters: int):
+    def _assign_profiles(self, X, labels, n_clusters: int):
         """Analyze cluster centroids and assign descriptive profiles."""
+        import numpy as _np
         centroids_raw = []
         for c in range(n_clusters):
             mask = labels == c
             if mask.sum() > 0:
                 centroid = X[mask].mean(axis=0)
             else:
-                centroid = np.zeros(len(self.feature_names))
+                centroid = _np.zeros(len(self.feature_names))
             centroids_raw.append(centroid)
 
-        centroids = np.array(centroids_raw)
+        centroids = _np.array(centroids_raw)
 
         # Feature indices
         idx = {name: i for i, name in enumerate(self.feature_names)}
@@ -670,14 +673,45 @@ class PersonalizedRecommender:
 class MLEngine:
     """Unified interface for all ML features."""
 
-    def __init__(self, localities_data: Dict):
+    def __init__(self, localities_data: Dict, precomputed_data: Optional[Dict] = None):
         self.localities_data = localities_data
         self.clusterer = LocationClusterer(n_clusters=5)
         self.weight_recommender = SmartWeightRecommender()
         self.personalizer = PersonalizedRecommender()
+        self.meta: Dict = {}
 
-        # Auto-train on initialization
+        if precomputed_data and self._load_precomputed(precomputed_data):
+            return
+
+        # Offline fallback: train on initialization
         self._train_all()
+
+    def _load_precomputed(self, data: Dict) -> bool:
+        try:
+            clusters = data.get("clusters") or {}
+            profiles = clusters.get("profiles") or {}
+            labels = clusters.get("labels") or {}
+            smart = data.get("smart_weights") or {}
+            if not profiles or not labels or not smart:
+                return False
+
+            self.clusterer.cluster_profiles = {int(k): v for k, v in profiles.items()}
+            self.clusterer.cluster_labels = {k: int(v) for k, v in labels.items()}
+            self.clusterer.is_trained = True
+
+            self.weight_recommender.recommendations = {
+                btype: info.get("weights", {}) for btype, info in smart.items()
+            }
+            self.weight_recommender.is_trained = True
+            self.meta = data.get("meta") or {}
+            print(
+                f"ML Engine loaded from precomputed JSON "
+                f"({len(self.clusterer.cluster_profiles)} profiles, {len(self.weight_recommender.recommendations)} weight presets)"
+            )
+            return True
+        except Exception as e:
+            print(f"Precomputed ML load failed, falling back to train: {e}")
+            return False
 
     def _train_all(self):
         """Train all models on startup."""

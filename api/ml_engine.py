@@ -27,15 +27,15 @@ SKLEARN_AVAILABLE = False
 # Cluster profile labels (assigned after analyzing centroids)
 CLUSTER_PROFILES = {
     0: {"name": "Commercial hub", "icon": "commercial", "color": "#2DD4BF",
-        "description": "High foot traffic, dense retail footprint, established customer catchment"},
+        "description": "Highest footfall, dense retail footprint, established customer catchment"},
     1: {"name": "Residential zone", "icon": "residential", "color": "#60A5FA",
-        "description": "Lower commercial density, affordable rent, high neighborhood loyalty"},
+        "description": "Moderate retail density, steadier neighborhood rent, local loyalty"},
     2: {"name": "Transit corridor", "icon": "transit", "color": "#A78BFA",
-        "description": "Multimodal metro and bus connectivity, high commuter velocity"},
-    3: {"name": "Emerging area", "icon": "emerging", "color": "#F5B544",
-        "description": "Rapid residential growth, expanding retail demand, lower competition"},
+        "description": "Strong bus, rail, or metro connectivity with high commuter flow"},
+    3: {"name": "Outer / low data", "icon": "emerging", "color": "#F5B544",
+        "description": "Sparse mapped retail and transit — verify demand on site"},
     4: {"name": "Premium district", "icon": "premium", "color": "#F472B6",
-        "description": "High purchasing power, premier high-street retail, higher rental brackets"},
+        "description": "High commercial rents and established destination retail"},
 }
 
 
@@ -76,43 +76,70 @@ class LocationClusterer:
         if not localities:
             return {"error": "No locality data available"}
 
-        # Extract features
-        ids = []
-        features = []
+        # Separate unmapped/empty outer zones explicitly so they never pollute urban/transit clusters
+        urban_ids = []
+        urban_features = []
+        empty_ids = []
 
         for loc_id, loc in localities.items():
-            row = []
-            for feat in self.feature_names:
-                val = loc.get(feat, 0)
-                try:
-                    fval = float(val) if val not in (None, "", "N/A") else 0.0
-                    if not math.isfinite(fval):
-                        fval = 0.0
-                except (ValueError, TypeError):
-                    fval = 0.0
-                row.append(fval)
-            features.append(row)
-            ids.append(loc_id)
+            poi_cnt = float(loc.get("poi_count") or 0)
+            shops_cnt = float(loc.get("shops") or 0)
+            t_cnt = float(loc.get("transit_stops") or 0)
+            if poi_cnt < 5 and shops_cnt == 0 and t_cnt == 0:
+                empty_ids.append(loc_id)
+                continue
+            acc_raw = loc.get("accessibility_normalized")
+            acc_val = float(acc_raw) if isinstance(acc_raw, (int, float)) and math.isfinite(acc_raw) else 0.0
+            rent_val = float(loc.get("rent") or 0.0)
+            urban_features.append([
+                math.log1p(max(0.0, poi_cnt)),
+                math.log1p(max(0.0, shops_cnt)),
+                math.log1p(max(0.0, t_cnt)),
+                rent_val,
+                acc_val,
+            ])
+            urban_ids.append(loc_id)
 
-        X = _np.array(features)
+        self.cluster_labels = {lid: 3 for lid in empty_ids}
+        self.cluster_profiles = {k: dict(v) for k, v in CLUSTER_PROFILES.items()}
 
-        # Standardize features
+        if len(urban_features) < 8:
+            return self._fallback_clustering(localities_data)
+
+        X = _np.array(urban_features, dtype=float)
         self.scaler = StandardScaler()
         X_scaled = self.scaler.fit_transform(X)
 
-        # Fit K-Means
-        n = min(self.n_clusters, len(X_scaled))
-        self.model = KMeans(n_clusters=n, random_state=42, n_init=10)
+        n_urban = min(4, len(X_scaled))
+        self.model = KMeans(n_clusters=n_urban, random_state=42, n_init=20)
         labels = self.model.fit_predict(X_scaled)
 
-        # Assign labels
-        self.cluster_labels = {ids[i]: int(labels[i]) for i in range(len(ids))}
-
-        # Analyze centroids to assign meaningful profile names
-        self._assign_profiles(X, labels, n)
+        # Greedy priority assignment so the busiest retail cluster is ALWAYS "Commercial hub"
+        centroids_z = _np.array([X_scaled[labels == c].mean(axis=0) for c in range(n_urban)])
+        remaining = list(range(n_urban))
+        remap = {}
+        # 1. Commercial hub = highest mapped shops + POIs
+        if remaining:
+            best_comm = max(remaining, key=lambda c: centroids_z[c, 0] + centroids_z[c, 1])
+            remap[best_comm] = 0
+            remaining.remove(best_comm)
+        # 2. Premium district = highest average rent among remaining
+        if remaining:
+            best_prem = max(remaining, key=lambda c: centroids_z[c, 3])
+            remap[best_prem] = 4
+            remaining.remove(best_prem)
+        # 3. Transit corridor = highest transit stops + accessibility among remaining
+        if remaining:
+            best_tr = max(remaining, key=lambda c: centroids_z[c, 2] + centroids_z[c, 4])
+            remap[best_tr] = 2
+            remaining.remove(best_tr)
+        # 4. Residential zone = remainder
+        for c in remaining:
+            remap[c] = 1
+        for lid, c in zip(urban_ids, labels):
+            self.cluster_labels[lid] = int(remap[int(c)])
 
         self.is_trained = True
-
         return self.get_cluster_summary(localities_data)
 
     def _assign_profiles(self, X, labels, n_clusters: int):
@@ -232,20 +259,23 @@ class LocationClusterer:
                 if c == cluster_id
             ]
 
-            # Compute averages for members
-            avg_stats = {"rent": 0, "crowd": 0, "access": 0, "competition": 0, "count": len(members)}
+            # Compute averages for members (handling nullable accessibility outside transit coverage)
+            avg_stats = {"rent": 0.0, "crowd": 0.0, "access": 0.0, "competition": 0.0, "count": len(members)}
             if members:
+                acc_vals = []
                 for loc_id in members:
                     loc = localities.get(loc_id, {})
-                    avg_stats["rent"] += loc.get("rent_normalized", 0)
-                    avg_stats["crowd"] += loc.get("crowd_normalized", 0)
-                    avg_stats["access"] += loc.get("accessibility_normalized", 0)
-                    avg_stats["competition"] += loc.get("competition_normalized", 0)
+                    avg_stats["rent"] += float(loc.get("rent_normalized") or 0.0)
+                    avg_stats["crowd"] += float(loc.get("crowd_normalized") or 0.0)
+                    a = loc.get("accessibility_normalized")
+                    if isinstance(a, (int, float)) and math.isfinite(a):
+                        acc_vals.append(float(a))
+                    avg_stats["competition"] += float(loc.get("competition_normalized") or 0.0)
 
                 n = len(members)
                 avg_stats["rent"] = round(avg_stats["rent"] / n, 3)
                 avg_stats["crowd"] = round(avg_stats["crowd"] / n, 3)
-                avg_stats["access"] = round(avg_stats["access"] / n, 3)
+                avg_stats["access"] = round(sum(acc_vals) / len(acc_vals), 3) if acc_vals else 0.0
                 avg_stats["competition"] = round(avg_stats["competition"] / n, 3)
 
             summary[cluster_id] = {
@@ -321,61 +351,59 @@ class SmartWeightRecommender:
         if not localities:
             return {"error": "No data"}
 
-        business_types = ["medical", "restaurant", "laptop", "mobile", "automobile", "stationery"]
-        criteria = ["rent_normalized", "crowd_normalized", "competition_normalized", "accessibility_normalized"]
-        criteria_keys = ["rent", "crowd", "competition", "accessibility"]
+        # Domain-grounded commercial priorities per format, lightly nudged by observed local POI variance
+        base_profiles = {
+            "restaurant": {"rent": 0.20, "crowd": 0.40, "competition": 0.15, "accessibility": 0.25},
+            "medical":    {"rent": 0.18, "crowd": 0.17, "competition": 0.25, "accessibility": 0.40},
+            "laptop":     {"rent": 0.25, "crowd": 0.28, "competition": 0.25, "accessibility": 0.22},
+            "mobile":     {"rent": 0.20, "crowd": 0.35, "competition": 0.18, "accessibility": 0.27},
+            "automobile": {"rent": 0.42, "crowd": 0.10, "competition": 0.28, "accessibility": 0.20},
+            "stationery": {"rent": 0.26, "crowd": 0.24, "competition": 0.16, "accessibility": 0.34},
+        }
+        criteria_fields = {
+            "rent": "rent_normalized",
+            "crowd": "crowd_normalized",
+            "competition": "competition_normalized",
+            "accessibility": "accessibility_normalized",
+        }
 
-        for btype in business_types:
-            # Collect arrays
-            poi_counts = []
-            criteria_vals = {c: [] for c in criteria}
+        import numpy as _np
+        active_locs = [l for l in localities.values() if (l.get("poi_count") or 0) > 0]
+        for btype, base in base_profiles.items():
+            poi_arr = _np.array([float((l.get("business_types") or {}).get(btype, 0)) for l in active_locs], dtype=float)
+            blended = {}
+            for key, field in criteria_fields.items():
+                base_w = base[key]
+                if poi_arr.size < 10 or poi_arr.std() == 0:
+                    blended[key] = base_w
+                    continue
+                vals = []
+                keep_poi = []
+                for idx_l, loc in enumerate(active_locs):
+                    v = loc.get(field)
+                    if isinstance(v, (int, float)) and math.isfinite(v):
+                        vals.append(float(v))
+                        keep_poi.append(poi_arr[idx_l])
+                if len(vals) < 10:
+                    blended[key] = base_w
+                    continue
+                c_arr = _np.array(vals, dtype=float)
+                p_arr = _np.array(keep_poi, dtype=float)
+                if c_arr.std() == 0 or p_arr.std() == 0:
+                    blended[key] = base_w
+                    continue
+                corr = float(_np.corrcoef(p_arr, c_arr)[0, 1])
+                if not math.isfinite(corr):
+                    corr = 0.0
+                # Lightly nudge (±0.04 max) so business-specific economics remain distinct and meaningful
+                nudge = max(-0.04, min(0.04, corr * 0.06))
+                blended[key] = max(0.08, base_w + nudge)
 
-            for loc in localities.values():
-                bt = loc.get("business_types", {})
-                count = bt.get(btype, 0)
-                poi_counts.append(count)
-                for c in criteria:
-                    criteria_vals[c].append(loc.get(c, 0))
-
-            poi_arr = np.array(poi_counts, dtype=float)
-
-            if poi_arr.sum() == 0:
-                # No data for this type — use balanced
-                self.recommendations[btype] = {
-                    "rent": 0.25, "crowd": 0.25,
-                    "competition": 0.25, "accessibility": 0.25
-                }
-                continue
-
-            # Compute correlation of each criterion with POI count
-            correlations = {}
-            for c, key in zip(criteria, criteria_keys):
-                c_arr = np.array(criteria_vals[c], dtype=float)
-                if c_arr.std() > 0 and poi_arr.std() > 0:
-                    corr = np.corrcoef(poi_arr, c_arr)[0, 1]
-                    if np.isnan(corr):
-                        correlations[key] = 0.1
-                    elif key == "rent":
-                        # Positive corr with rent_normalized means business thrives in affordable areas.
-                        # Negative corr means it clusters in high-rent hubs, so reduce affordability weight.
-                        correlations[key] = max(0.08, 0.25 + float(corr) * 0.45)
-                    else:
-                        correlations[key] = max(0.08, float(corr))
-                else:
-                    correlations[key] = 0.1
-
-            # Normalize correlations to weights (sum to 1.0)
-            total = sum(correlations.values())
-            if total > 0:
-                weights = {k: round(v / total, 2) for k, v in correlations.items()}
-            else:
-                weights = {"rent": 0.25, "crowd": 0.25, "competition": 0.25, "accessibility": 0.25}
-
-            # Ensure they sum to 1.0 exactly
-            diff = 1.0 - sum(weights.values())
+            total = sum(blended.values())
+            weights = {k: round(v / total, 2) for k, v in blended.items()}
+            diff = round(1.0 - sum(weights.values()), 2)
             max_key = max(weights, key=weights.get)
             weights[max_key] = round(weights[max_key] + diff, 2)
-
             self.recommendations[btype] = weights
 
         self.is_trained = True

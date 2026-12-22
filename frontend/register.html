@@ -24,10 +24,10 @@
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
-  <link rel="stylesheet" href="css/tokens.css?v=11.0">
-  <link rel="stylesheet" href="css/base.css?v=11.0">
-  <link rel="stylesheet" href="css/layout.css?v=11.0">
-  <link rel="stylesheet" href="css/components.css?v=11.0">
+  <link rel="stylesheet" href="css/tokens.css?v=12.0">
+  <link rel="stylesheet" href="css/base.css?v=12.0">
+  <link rel="stylesheet" href="css/layout.css?v=12.0">
+  <link rel="stylesheet" href="css/components.css?v=12.0">
   <style>
     .auth-main {
       flex: 1;
@@ -113,7 +113,7 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="passwordInput">Password (6–72 characters)</label>
+            <label class="form-label" for="passwordInput">Password (8–72 characters)</label>
             <div class="password-field-wrapper">
               <input
                 type="password"
@@ -122,7 +122,7 @@
                 class="form-control"
                 placeholder="Create a password"
                 required
-                minlength="6"
+                minlength="8"
                 maxlength="72"
                 autocomplete="new-password"
               >
@@ -148,7 +148,7 @@
                 class="form-control"
                 placeholder="Repeat your password"
                 required
-                minlength="6"
+                minlength="8"
                 maxlength="72"
                 autocomplete="new-password"
               >
@@ -178,13 +178,13 @@
 
   <footer data-shell="footer"></footer>
 
-  <script src="js/dom.js?v=11.0"></script>
-  <script src="js/displacement-utils.js?v=11.0"></script>
-  <script src="js/glass-element.js?v=11.0"></script>
-  <script src="js/theme.js?v=11.0"></script>
-  <script src="js/api.js?v=11.0"></script>
-  <script src="js/shell.js?v=11.0"></script>
-  <script src="js/auth.js?v=11.0"></script>
+  <script src="js/dom.js?v=12.0"></script>
+  <script src="js/displacement-utils.js?v=12.0"></script>
+  <script src="js/glass-element.js?v=12.0"></script>
+  <script src="js/theme.js?v=12.0"></script>
+  <script src="js/api.js?v=12.0"></script>
+  <script src="js/shell.js?v=12.0"></script>
+  <script src="js/auth.js?v=12.0"></script>
   <script>
     if (Auth.getToken()) {
       window.location.href = 'dashboard.html';
@@ -232,8 +232,8 @@
         showStatus('Please enter a valid email address.', 'error');
         return;
       }
-      if (password.length < 6 || password.length > 72) {
-        showStatus('Password must be between 6 and 72 characters.', 'error');
+      if (password.length < 8 || password.length > 72) {
+        showStatus('Password must be between 8 and 72 characters.', 'error');
         return;
       }
       if (password !== confirm) {

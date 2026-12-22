@@ -112,7 +112,7 @@
       footerHost.innerHTML = `
         <div class="footer-container">
           <div class="footer-copy">
-            &copy; 2026 Locus &middot; Commercial location intelligence
+            &copy; 2026 Locus &middot; Data: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" style="color:var(--color-text-secondary);">OpenStreetMap</a> &amp; <a href="https://overturemaps.org/" target="_blank" rel="noopener noreferrer" style="color:var(--color-text-secondary);">Overture Maps</a>
           </div>
           <ul class="footer-nav">
             <li><a href="about.html">About</a></li>

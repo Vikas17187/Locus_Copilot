@@ -35,10 +35,10 @@
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
-  <link rel="stylesheet" href="css/tokens.css?v=11.0">
-  <link rel="stylesheet" href="css/base.css?v=11.0">
-  <link rel="stylesheet" href="css/layout.css?v=11.0">
-  <link rel="stylesheet" href="css/components.css?v=11.0">
+  <link rel="stylesheet" href="css/tokens.css?v=12.0">
+  <link rel="stylesheet" href="css/base.css?v=12.0">
+  <link rel="stylesheet" href="css/layout.css?v=12.0">
+  <link rel="stylesheet" href="css/components.css?v=12.0">
   <style>
     .admin-header-row {
       display: flex;
@@ -212,13 +212,13 @@
   <footer data-shell="footer"></footer>
   <nav data-shell="mobile" data-active=""></nav>
 
-  <script src="js/dom.js?v=11.0"></script>
-  <script src="js/displacement-utils.js?v=11.0"></script>
-  <script src="js/glass-element.js?v=11.0"></script>
-  <script src="js/theme.js?v=11.0"></script>
-  <script src="js/api.js?v=11.0"></script>
-  <script src="js/shell.js?v=11.0"></script>
-  <script src="js/auth.js?v=11.0"></script>
+  <script src="js/dom.js?v=12.0"></script>
+  <script src="js/displacement-utils.js?v=12.0"></script>
+  <script src="js/glass-element.js?v=12.0"></script>
+  <script src="js/theme.js?v=12.0"></script>
+  <script src="js/api.js?v=12.0"></script>
+  <script src="js/shell.js?v=12.0"></script>
+  <script src="js/auth.js?v=12.0"></script>
   <script>
     window.addEventListener('locus:session-expired', () => {
       window.location.replace('login.html?reason=expired&returnTo=admin.html');
@@ -282,7 +282,7 @@
         const email = DOM.escapeHtml(u.email || '');
         const name = DOM.escapeHtml(u.full_name || '—');
         const isAdmin = !!u.is_admin;
-        const isActive = u.is_active !== false;
+        const isActive = Boolean(Number(u.is_active));
         const joined = u.created_at ? new Date(u.created_at).toLocaleDateString() : '—';
         const lastLogin = u.last_login ? new Date(u.last_login).toLocaleDateString() : 'Never';
         const safeId = DOM.escapeHtml(String(u.id ?? ''));

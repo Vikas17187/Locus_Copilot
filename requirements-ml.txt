@@ -1,0 +1,6 @@
+# Offline ML training & data rebuild dependencies (not needed on Vercel serverless runtime)
+pandas==3.0.0
+numpy==2.4.2
+scikit-learn==1.8.0
+joblib==1.5.2
+h3>=4.0.0

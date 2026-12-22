@@ -281,7 +281,7 @@ def test_analyze_decouples_places_and_includes_trust_fields(isolated_env):
     top = payload["results"][0]
     assert top["why_summary"]
     assert len(top["hex_boundary"]) >= 6
-    assert top["features"]["rent_quality"] in ("direct_benchmark", "estimated")
+    assert top["features"]["rent_quality"] in ("source_csv", "estimated")
     assert top["features"]["nearest_transit_km"] is not None
 
     # Decoupled endpoint responds cleanly
@@ -300,6 +300,116 @@ def test_kv_cache_roundtrip_and_predict_rent_honest_label(isolated_env):
     cmap = request(isolated_env["app"], "GET", "/api/ml/clusters/map").json()["localities"]
     loc_id = cmap[0]["id"]
     pred = request(isolated_env["app"], "GET", f"/api/ml/predict-rent/{loc_id}").json()
-    assert pred["model_metric_label"] == "Rent model R² on estimated data"
+    assert pred["model_metric_label"] == "Direct source CSV whole-area R²"
     assert "direct_only_group_area_cv" in pred["honest_evaluation"]
-    assert pred["rent_quality"] in ("direct_benchmark", "estimated")
+    assert pred["rent_quality"] in ("source_csv", "estimated")
+
+
+def test_audit_s3_s6_s7_and_f9_fixes(isolated_env):
+    app = isolated_env["app"]
+    idx = isolated_env["idx"]
+
+    # S6: Security headers present
+    h_res = request(app, "GET", "/health")
+    assert h_res.headers.get("x-frame-options") == "DENY"
+    assert h_res.headers.get("x-content-type-options") == "nosniff"
+    assert h_res.headers.get("referrer-policy") == "strict-origin-when-cross-origin"
+
+    # L2: Cache-Control on immutable zone list
+    loc_res = request(app, "GET", "/api/localities")
+    assert "max-age=3600" in loc_res.headers.get("cache-control", "")
+
+    # S7: Reject <8 char passwords on register
+    short_pw = request(app, "POST", "/api/auth/register", {
+        "email": f"short_{uuid.uuid4().hex[:6]}@example.com",
+        "password": "short7!",
+        "full_name": "Short PW",
+    })
+    assert short_pw.status_code == 422
+
+    # S3: Fail closed when user missing or DB raises
+    tok, user = _login(app, "demo@locuscopilot.com", "demo123")
+    headers = {"Authorization": f"Bearer {tok}"}
+    orig_get_user = idx.get_user_by_id
+    try:
+        idx.get_user_by_id = lambda uid: None
+        assert request(app, "GET", "/api/user/profile", headers=headers).status_code == 401
+
+        def _boom(uid):
+            raise RuntimeError("DB offline")
+        idx.get_user_by_id = _boom
+        assert request(app, "GET", "/api/user/profile", headers=headers).status_code == 503
+    finally:
+        idx.get_user_by_id = orig_get_user
+
+    # F9: Preset delete + favorite dedupe
+    assert request(app, "POST", "/api/user/preferences", {
+        "preference_name": "Delete Me",
+        "weights": {"rent": 0.4, "crowd": 0.2, "competition": 0.2, "accessibility": 0.2},
+        "business_type": "restaurant",
+        "search_radius": 5.0,
+    }, headers=headers).status_code == 200
+    prefs = request(app, "GET", "/api/user/preferences", headers=headers).json()["preferences"]
+    target_pref = next(p for p in prefs if p["preference_name"] == "Delete Me")
+    assert request(app, "DELETE", f"/api/user/preferences/{target_pref['id']}", headers=headers).status_code == 200
+
+    fav_body = {
+        "location_id": "test_hex_dedupe_1",
+        "location_name": "T Nagar",
+        "latitude": 13.0418,
+        "longitude": 80.2341,
+        "notes": "first",
+    }
+    f1 = request(app, "POST", "/api/user/favorites", fav_body, headers=headers).json()
+    f2 = request(app, "POST", "/api/user/favorites", fav_body, headers=headers).json()
+    assert f1["already_saved"] is False
+    assert f2["already_saved"] is True
+
+
+def test_audit_accuracy_a1_a2_a3_a4_a6_a7(isolated_env):
+    app = isolated_env["app"]
+    idx = isolated_env["idx"]
+
+    # A1: 100% rent weight around T Nagar yields meaningful nonzero rent scores
+    rent_res = request(app, "POST", "/api/analyze", {
+        "reference_lat": 13.0418,
+        "reference_lon": 80.2341,
+        "search_radius_km": 5.0,
+        "weights": {"rent": 1.0, "crowd": 0.0, "competition": 0.0, "accessibility": 0.0},
+        "business_type": "restaurant",
+        "limit": 20,
+    }).json()["results"]
+    assert sum(1 for r in rent_res if r["breakdown"]["rent"] > 0) >= 15
+
+    # A2: Exact source CSV rent for T Nagar (120, zero multipliers)
+    tn = next(v for v in idx.localities_data["localities"].values() if (v.get("locality_name") or "").lower() == "t nagar" and v.get("rent_source") == "direct")
+    assert tn["rent"] == 120.0
+    assert tn["rent_retail"] == 120.0
+    assert tn["rent_quality"] == "source_csv"
+
+    # A3: Top 10 default scores have real spread (no 92-94% compression)
+    def_res = request(app, "POST", "/api/analyze", {
+        "reference_lat": 13.0418,
+        "reference_lon": 80.2341,
+        "search_radius_km": 5.0,
+        "weights": {"rent": 0.2, "crowd": 0.45, "competition": 0.15, "accessibility": 0.2},
+        "business_type": "restaurant",
+        "limit": 10,
+    }).json()["results"]
+    scores = [r["score_percent"] for r in def_res]
+    assert (max(scores) - min(scores)) >= 5.0
+
+    # A4: Sparse zone with score=100 must NOT return Strong Buy / 91% conviction
+    memo = idx.generate_due_diligence_memo("Empty Outskirt", "restaurant", 100.0, {}, {"poi_count": 4, "shops": 0, "rent": 40}, {}, 5.0, None, None)
+    assert memo["verdict"] == "Limited data"
+    assert "Conviction" not in memo["confidence_score"]
+
+    # A6: Estimated rows must not carry ML price-gap verdicts
+    est_row = next(v for v in idx.localities_data["localities"].values() if v.get("rent_source") != "direct")
+    pred_est = idx.scoring_engine.precomputed_predictions.get(est_row["id"])
+    assert pred_est is None
+
+    # A7: Out-of-coverage transit zones mark nearest_transit_km as None
+    out_cov = next(v for v in idx.localities_data["localities"].values() if not v.get("transit_in_coverage"))
+    assert out_cov["nearest_transit_km"] is None
+    assert out_cov["accessibility_normalized"] is None

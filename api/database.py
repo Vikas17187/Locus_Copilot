@@ -37,7 +37,7 @@ if os.getenv("VERCEL"):
 else:
     DB_PATH = Path(__file__).parent / "locus_copilot.db"
 
-MIN_PASSWORD_LENGTH = 6
+MIN_PASSWORD_LENGTH = 8
 MAX_PASSWORD_LENGTH = 72
 MAX_BCRYPT_PASSWORD_BYTES = 72
 
@@ -722,10 +722,52 @@ def get_user_preferences(user_id: int) -> list:
     
     return prefs
 
+def delete_preference(pref_id, user_id: int) -> bool:
+    """Delete a saved weight preset owned by user_id."""
+    conn = None
+    try:
+        numeric_id = int(pref_id)
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute(
+            "DELETE FROM saved_preferences WHERE id = ? AND user_id = ?",
+            (numeric_id, user_id),
+        )
+        deleted = getattr(cursor.cursor, "rowcount", 0) > 0
+        conn.commit()
+        return deleted
+    except Exception as e:
+        logger.warning("Local DB delete_preference notice: %s", e)
+        return False
+    finally:
+        if conn is not None:
+            conn.close()
+
+
 # Favorites functions
+def favorite_exists(user_id: int, location_id: str) -> bool:
+    """Return True if location_id is already saved by user_id."""
+    conn = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT id FROM favorites WHERE user_id = ? AND location_id = ? LIMIT 1",
+            (user_id, str(location_id)),
+        )
+        return cursor.fetchone() is not None
+    except Exception:
+        return False
+    finally:
+        if conn is not None:
+            conn.close()
+
+
 def add_favorite(user_id: int, location_id: str, location_name: str, 
                 lat: float, lon: float, notes: str = "") -> bool:
-    """Add location to favorites (dual-written to Firestore and local DB)."""
+    """Add location to favorites, skipping duplicates per (user_id, location_id)."""
+    if favorite_exists(user_id, location_id):
+        return True
     remote_ok = False
     local_ok = False
     try:

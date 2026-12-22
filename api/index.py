@@ -9,7 +9,7 @@ Endpoints:
 - GET /health - Health check
 """
 
-from fastapi import FastAPI, HTTPException, Depends, Header, Query, Request
+from fastapi import FastAPI, HTTPException, Depends, Header, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 from typing import Dict, List, Optional, Any
@@ -47,8 +47,8 @@ try:
     from .scoring_engine import ScoringEngine, load_localities
     from .database import (
         init_database, create_user, get_user_by_email, get_user_by_id, verify_password,
-        save_search, get_user_searches, save_preference, get_user_preferences,
-        add_favorite, get_user_favorites, remove_favorite, get_all_users,
+        save_search, get_user_searches, save_preference, get_user_preferences, delete_preference,
+        add_favorite, favorite_exists, get_user_favorites, remove_favorite, get_all_users,
         get_user_stats, deactivate_user, activate_user, update_last_login,
         save_contact_message, get_contact_messages
     )
@@ -61,8 +61,8 @@ except ImportError:
     from scoring_engine import ScoringEngine, load_localities
     from database import (
         init_database, create_user, get_user_by_email, get_user_by_id, verify_password,
-        save_search, get_user_searches, save_preference, get_user_preferences,
-        add_favorite, get_user_favorites, remove_favorite, get_all_users,
+        save_search, get_user_searches, save_preference, get_user_preferences, delete_preference,
+        add_favorite, favorite_exists, get_user_favorites, remove_favorite, get_all_users,
         get_user_stats, deactivate_user, activate_user, update_last_login,
         save_contact_message, get_contact_messages
     )
@@ -96,6 +96,32 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
+    return response
+
+
+# L1: Lazy DB init so cold /api/health, /api/localities, and /api/analyze avoid DDL overhead
+_DB_INIT_LOCK = threading.Lock()
+_DB_INITIALIZED = False
+
+
+def ensure_db_ready() -> None:
+    global _DB_INITIALIZED
+    if _DB_INITIALIZED:
+        return
+    with _DB_INIT_LOCK:
+        if _DB_INITIALIZED:
+            return
+        init_database()
+        _DB_INITIALIZED = True
 
 # Load data & precomputed ML bundle (zero cold-start pandas/sklearn overhead)
 BACKEND_DIR = Path(__file__).parent
@@ -147,12 +173,13 @@ except Exception as e:
     localities_data = None
     scoring_engine = None
 
-# Initialize database
-try:
-    init_database()
-    print("Database initialized successfully")
-except Exception as e:
-    print(f"Error initializing database: {e}")
+# Skip blocking DB DDL on Vercel cold start; runs lazily on first DB-backed route
+if not os.getenv("VERCEL"):
+    try:
+        ensure_db_ready()
+        print("Database initialized successfully")
+    except Exception as e:
+        print(f"Error initializing database: {e}")
 
 # Initialize ML Engine from precomputed JSON (no sklearn fit on cold start)
 ml_engine = None
@@ -175,7 +202,7 @@ if localities_data:
 # ============================================================================
 
 def get_current_user(authorization: Optional[str] = Header(None)):
-    """Get current user from Authorization header and verify active/admin state against DB."""
+    """Get current user from Authorization header; FAIL CLOSED if DB unavailable or user missing (S3)."""
     if not authorization:
         raise HTTPException(status_code=401, detail="Not authenticated")
 
@@ -188,16 +215,19 @@ def get_current_user(authorization: Optional[str] = Header(None)):
         raise HTTPException(status_code=401, detail="Invalid or expired token")
 
     try:
+        ensure_db_ready()
         db_user = get_user_by_id(payload["user_id"])
-    except Exception:
-        db_user = None
+    except Exception as e:
+        logger.error("Auth DB check unavailable: %s", e)
+        raise HTTPException(status_code=503, detail="Authentication service temporarily unavailable")
 
-    if db_user is not None:
-        if not db_user.get("is_active", 1):
-            raise HTTPException(status_code=401, detail="User account is inactive")
-        payload["is_admin"] = bool(db_user.get("is_admin", 0))
-        payload["email"] = db_user.get("email", payload["email"])
+    if db_user is None:
+        raise HTTPException(status_code=401, detail="Account not found or session revoked")
+    if not db_user.get("is_active", 1):
+        raise HTTPException(status_code=401, detail="User account is inactive")
 
+    payload["is_admin"] = bool(db_user.get("is_admin", 0))
+    payload["email"] = db_user.get("email", payload["email"])
     return payload
 
 def get_admin_user(current_user: dict = Depends(get_current_user)):
@@ -284,7 +314,7 @@ class AnalyzeResponse(BaseModel):
 
 class RegisterRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=255)
-    password: str = Field(..., min_length=6, max_length=72)
+    password: str = Field(..., min_length=8, max_length=72)
     full_name: str = Field("", max_length=120)
 
     @field_validator("email")
@@ -362,11 +392,12 @@ async def health_check():
 
 
 @app.get("/api/localities", tags=["Data"])
-async def get_localities(full: bool = Query(False)):
-    """List processed Chennai zones (slim payload by default for fast autocomplete)."""
+async def get_localities(response: Response, full: bool = Query(False)):
+    """List processed Chennai zones (slim payload + cache headers for fast autocomplete)."""
     if not localities_data:
         raise HTTPException(status_code=503, detail="Data not loaded")
 
+    response.headers["Cache-Control"] = "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
     if full:
         locs = sorted(localities_data["localities"].values(), key=lambda x: x.get("name", ""))
         return {"count": len(locs), "localities": locs}
@@ -400,8 +431,9 @@ async def get_places_intelligence(
 
 
 @app.get("/api/criteria", tags=["Data"])
-async def get_criteria():
+async def get_criteria(response: Response):
     """Get criterion metadata."""
+    response.headers["Cache-Control"] = "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
     return {
         "criteria": ScoringEngine.CRITERIA,
         "description": "Weighted multi-criteria scoring for location ranking"
@@ -640,33 +672,33 @@ async def list_contact_messages(
 
 @app.post("/api/auth/register", tags=["Authentication"])
 async def register(request: RegisterRequest, raw_request: Request):
-    """Register new user"""
+    """Register new user (bcrypt hashing runs off the event loop)."""
     _check_rate_limit(raw_request, "register", max_calls=10, window_s=60)
-    result = create_user(request.email, request.password, request.full_name)
-    
+    ensure_db_ready()
+    result = await asyncio.to_thread(create_user, request.email, request.password, request.full_name)
+
     if not result["success"]:
         raise HTTPException(status_code=400, detail=result["message"])
-    
+
     return {"success": True, "message": "User registered successfully"}
 
 
 @app.post("/api/auth/login", tags=["Authentication"])
 async def login(request: LoginRequest, raw_request: Request):
-    """Login user and return JWT token"""
+    """Login user and return JWT token (bcrypt check runs off the event loop)."""
     _check_rate_limit(raw_request, "login", max_calls=15, window_s=60)
-    user = get_user_by_email(request.email)
-    if not user or not verify_password(request.email, request.password):
+    ensure_db_ready()
+    user = await asyncio.to_thread(get_user_by_email, request.email)
+    pw_ok = bool(user) and await asyncio.to_thread(verify_password, request.email, request.password)
+    if not user or not pw_ok:
         raise HTTPException(status_code=401, detail="Invalid email or password")
 
     if not user["is_active"]:
         raise HTTPException(status_code=401, detail="User account is inactive")
-    
-    # Update last login
-    update_last_login(user["id"])
-    
-    # Create token
+
+    await asyncio.to_thread(update_last_login, user["id"])
     token = create_token(user["id"], user["email"], bool(user["is_admin"]))
-    
+
     return {
         "success": True,
         "token": token,
@@ -759,10 +791,21 @@ async def get_preferences(current_user: dict = Depends(get_current_user)):
     return {"success": True, "preferences": prefs}
 
 
+@app.delete("/api/user/preferences/{preference_id}", tags=["User"])
+async def remove_user_preference(preference_id: str, current_user: dict = Depends(get_current_user)):
+    """Delete a saved weight preset owned by the current user (F9)."""
+    deleted = delete_preference(preference_id, user_id=current_user["user_id"])
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Saved preset not found")
+    return {"success": True, "message": "Preset deleted"}
+
+
 @app.post("/api/user/favorites", tags=["User"])
 async def add_user_favorite(request: AddFavoriteRequest, current_user: dict = Depends(get_current_user)):
-    """Add location to favorites"""
+    """Add location to favorites (deduplicated per user & H3 zone ID)."""
     try:
+        if favorite_exists(current_user["user_id"], request.location_id):
+            return {"success": True, "already_saved": True, "message": "Already saved"}
         ok = add_favorite(
             user_id=current_user["user_id"],
             location_id=request.location_id,
@@ -773,7 +816,7 @@ async def add_user_favorite(request: AddFavoriteRequest, current_user: dict = De
         )
         if not ok:
             raise HTTPException(status_code=500, detail="Could not persist favorite.")
-        return {"success": True, "message": "Added to favorites"}
+        return {"success": True, "already_saved": False, "message": "Added to favorites"}
     except HTTPException:
         raise
     except Exception as e:
@@ -932,21 +975,30 @@ async def get_due_diligence_report(req: DueDiligenceRequest, raw_request: Reques
         if server_loc:
             loc_id, raw_loc = server_loc
             loc_name = raw_loc.get("locality_name") or raw_loc.get("name") or loc_name
-            rent_raw_key = "rent_retail" if btype in ("restaurant", "stationery", "laptop") else "rent_office" if btype in ("medical", "mobile", "automobile") else "rent"
             loc_features = {
-                "rent": raw_loc.get(rent_raw_key, raw_loc.get("rent")),
+                "rent": raw_loc.get("rent"),
                 "blended_rent": raw_loc.get("rent"),
+                "rent_source": raw_loc.get("rent_source", "unknown"),
+                "rent_quality": raw_loc.get("rent_quality", "estimated"),
+                "poi_count": raw_loc.get("poi_count", 0),
                 "transit_stops": raw_loc.get("transit_stops", 0),
+                "transit_in_coverage": raw_loc.get("transit_in_coverage", False),
+                "nearest_transit_km": raw_loc.get("nearest_transit_km"),
+                "nearest_transit_name": raw_loc.get("nearest_transit_name", ""),
                 "shops": raw_loc.get("shops", 0),
             }
             if ml_engine:
                 c_info = ml_engine.get_locality_cluster(loc_id)
                 if c_info:
                     cluster_info = c_info
-            if hedonic_predictor and hedonic_predictor.is_available:
+            # A6: Only compare ML fair rent on direct source CSV rows
+            if raw_loc.get("rent_source") == "direct" and hedonic_predictor and hedonic_predictor.is_available:
                 ml_fair_rent, rent_arb_pct, _ = hedonic_predictor.predict_fair_rent(raw_loc)
+            else:
+                ml_fair_rent, rent_arb_pct = None, None
 
-        memo = generate_due_diligence_memo(
+        memo = await asyncio.to_thread(
+            generate_due_diligence_memo,
             locality_name=loc_name,
             business_type=btype,
             score=req.score,
@@ -990,12 +1042,12 @@ async def predict_locality_rent(locality_id: str):
         "locality_id": locality_id,
         "locality_name": loc.get("locality_name") or loc.get("name"),
         "actual_rent": loc.get("rent"),
-        "rent_quality": loc.get("rent_quality") or ("direct_benchmark" if loc.get("rent_source") == "direct" else "estimated"),
+        "rent_quality": loc.get("rent_quality") or ("source_csv" if loc.get("rent_source") == "direct" else "estimated"),
         "ml_fair_rent": pred_rent,
         "arbitrage_pct": arb_pct,
         "arbitrage_verdict": verdict,
         "model_algorithm": hedonic_predictor.algorithm,
-        "model_metric_label": "Rent model R² on estimated data",
+        "model_metric_label": "Direct source CSV whole-area R²",
         "model_accuracy": hedonic_predictor.metrics,
         "honest_evaluation": hedonic_predictor.honest_evaluation,
     }

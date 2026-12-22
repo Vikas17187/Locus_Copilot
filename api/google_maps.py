@@ -290,4 +290,4 @@ def fetch_live_competitors_and_footfall(
         return {"success": False, "source": "api_error", "error": f"Upstream Places API error (HTTP {e.code})"}
     except Exception as e:
         logger.warning("Google Places API exception: %s", e)
-        return {"success": False, "source": "exception", "error": "Unable to retrieve live Places telemetry"}
+        return {"success": False, "source": "exception", "error": "Unable to load live nearby shop data"}

@@ -30,10 +30,10 @@
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
-  <link rel="stylesheet" href="css/tokens.css?v=11.0">
-  <link rel="stylesheet" href="css/base.css?v=11.0">
-  <link rel="stylesheet" href="css/layout.css?v=11.0">
-  <link rel="stylesheet" href="css/components.css?v=11.0">
+  <link rel="stylesheet" href="css/tokens.css?v=12.0">
+  <link rel="stylesheet" href="css/base.css?v=12.0">
+  <link rel="stylesheet" href="css/layout.css?v=12.0">
+  <link rel="stylesheet" href="css/components.css?v=12.0">
   <style>
     .dash-header {
       display: flex;
@@ -211,13 +211,13 @@
   <footer data-shell="footer"></footer>
   <nav data-shell="mobile" data-active="dashboard"></nav>
 
-  <script src="js/dom.js?v=11.0"></script>
-  <script src="js/displacement-utils.js?v=11.0"></script>
-  <script src="js/glass-element.js?v=11.0"></script>
-  <script src="js/theme.js?v=11.0"></script>
-  <script src="js/api.js?v=11.0"></script>
-  <script src="js/shell.js?v=11.0"></script>
-  <script src="js/auth.js?v=11.0"></script>
+  <script src="js/dom.js?v=12.0"></script>
+  <script src="js/displacement-utils.js?v=12.0"></script>
+  <script src="js/glass-element.js?v=12.0"></script>
+  <script src="js/theme.js?v=12.0"></script>
+  <script src="js/api.js?v=12.0"></script>
+  <script src="js/shell.js?v=12.0"></script>
+  <script src="js/auth.js?v=12.0"></script>
   <script>
     let redirectingToLogin = false;
 
@@ -269,6 +269,7 @@
       if (!f) return {};
       return {
         id: f.id ?? f.favorite_id ?? '',
+        location_id: f.location_id ?? '',
         location_name: f.location_name ?? f.locality_name ?? f.name ?? 'Chennai zone',
         latitude: f.latitude ?? null,
         longitude: f.longitude ?? null,
@@ -332,7 +333,7 @@
               </div>
               <div class="item-actions">
                 ${hasCoords ? `
-                  <a href="app.html?locality=${encodeURIComponent(f.location_name || '')}&autorun=1" class="btn btn-secondary btn-sm">
+                  <a href="app.html?${f.location_id ? 'zone=' + encodeURIComponent(f.location_id) : 'locality=' + encodeURIComponent(f.location_name || '')}&autorun=1" class="btn btn-secondary btn-sm">
                     Open
                   </a>
                 ` : ''}
@@ -384,10 +385,11 @@
             const rawComp = Number(w.competition ?? w.comp ?? w.w_competition ?? 25);
             const totalRaw = rawRent + rawCrowd + rawAccess + rawComp;
             const scale = (totalRaw > 0 && totalRaw <= 1.05) ? 100 : 1;
-            summary = `Rent ${Math.round(rawRent * scale)}% · Footfall ${Math.round(rawCrowd * scale)}% · Competition fit ${Math.round(rawComp * scale)}% · Transit ${Math.round(rawAccess * scale)}%`;
+            summary = `Rent ${Math.round(rawRent * scale)}% · Footfall ${Math.round(rawCrowd * scale)}% · Competition ${Math.round(rawComp * scale)}% · Transit ${Math.round(rawAccess * scale)}%`;
           } catch {
             summary = 'Custom weight preset';
           }
+          const prefId = DOM.escapeHtml(String(p.id ?? ''));
           const weightsStr = encodeURIComponent(typeof p.weights === 'string' ? p.weights : JSON.stringify(p.weights));
 
           return `
@@ -400,6 +402,7 @@
                 <button type="button" class="btn btn-secondary btn-sm apply-pref-btn" data-weights="${weightsStr}">
                   Use preset
                 </button>
+                ${prefId ? `<button type="button" class="btn btn-ghost btn-sm delete-pref-btn" style="color:var(--color-error);" data-pref-id="${prefId}" data-pref-name="${name}" aria-label="Delete ${name}">Delete</button>` : ''}
               </div>
             </div>
           `;
@@ -577,6 +580,20 @@
       loadSearches();
     }
 
+    async function deleteSavedPreference(prefId, prefName) {
+      try {
+        await API.fetch(`/user/preferences/${encodeURIComponent(prefId)}`, { method: 'DELETE' });
+        DOM.showToast(`Deleted "${prefName}"`, 'success');
+        loadPreferences();
+      } catch (err) {
+        if (err && err.status === 401) {
+          redirectSessionExpired();
+          return;
+        }
+        DOM.showToast('Could not delete preset.', 'error');
+      }
+    }
+
     document.addEventListener('click', (e) => {
       const btn = e.target.closest('.fav-remove-btn');
       if (btn) {
@@ -586,6 +603,11 @@
       const prefBtn = e.target.closest('.apply-pref-btn');
       if (prefBtn) {
         applyPreferenceAndNavigate(prefBtn.getAttribute('data-weights'));
+        return;
+      }
+      const delPrefBtn = e.target.closest('.delete-pref-btn');
+      if (delPrefBtn) {
+        deleteSavedPreference(delPrefBtn.getAttribute('data-pref-id'), delPrefBtn.getAttribute('data-pref-name'));
       }
     });
 

@@ -405,7 +405,7 @@ html.liquid-glass .compare-tray {
   flex-wrap: wrap;
   gap: 4px 12px;
   margin-bottom: 12px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-hint);
 }
 

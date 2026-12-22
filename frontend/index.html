@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Locus helps shop owners compare Chennai zones by rent, footfall, competition fit, and transit access.">
+  <meta name="description" content="Locus helps shop owners compare Chennai zones by rent, footfall, competition, and transit access.">
+  <meta property="og:title" content="LOCUS — Chennai shop location finder">
+  <meta property="og:description" content="Compare 4,345 Chennai zones using exact CSV rent benchmarks, footfall, competition, and mapped transit access.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://vikas-locus.vercel.app/og-locus.png">
+  <meta name="twitter:card" content="summary_large_image">
   <title>LOCUS</title>
 
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -27,10 +32,10 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="css/tokens.css?v=11.0">
-  <link rel="stylesheet" href="css/base.css?v=11.0">
-  <link rel="stylesheet" href="css/layout.css?v=11.0">
-  <link rel="stylesheet" href="css/components.css?v=11.0">
+  <link rel="stylesheet" href="css/tokens.css?v=12.0">
+  <link rel="stylesheet" href="css/base.css?v=12.0">
+  <link rel="stylesheet" href="css/layout.css?v=12.0">
+  <link rel="stylesheet" href="css/components.css?v=12.0">
 
   <style>
     .locus-hero-stage {
@@ -63,9 +68,7 @@
       border-radius: var(--radius-pill);
       text-decoration: none;
     }
-    .locus-launch-wrap:hover {
-      text-decoration: none;
-    }
+    .locus-launch-wrap:hover { text-decoration: none; }
 
     .locus-launch-pill {
       display: inline-flex;
@@ -81,40 +84,21 @@
       color: var(--color-primary-text);
       transition: background-color 0.16s var(--ease-locus), transform 0.16s var(--ease-locus);
     }
-    .locus-launch-wrap:hover .locus-launch-pill {
-      background: var(--color-primary-hover);
-    }
-    .locus-launch-wrap:active .locus-launch-pill {
-      transform: scale(0.98);
-    }
-    .locus-launch-pill .locus-arrow {
-      display: inline-block;
-      transition: transform 0.16s var(--ease-locus);
-    }
-    .locus-launch-wrap:hover .locus-arrow {
-      transform: translateX(4px);
-    }
+    .locus-launch-wrap:hover .locus-launch-pill { background: var(--color-primary-hover); }
+    .locus-launch-wrap:active .locus-launch-pill { transform: scale(0.98); }
+    .locus-launch-pill .locus-arrow { display: inline-block; transition: transform 0.16s var(--ease-locus); }
+    .locus-launch-wrap:hover .locus-arrow { transform: translateX(4px); }
 
-    .locus-cta-lens {
-      border-radius: var(--radius-pill);
-    }
+    .locus-cta-lens { border-radius: var(--radius-pill); }
     html.dark-theme.liquid-glass .locus-launch-pill {
       background: transparent;
       color: var(--color-ink);
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     }
-    html.dark-theme.liquid-glass .locus-launch-wrap:hover .locus-launch-pill {
-      background: rgba(241, 245, 249, 0.06);
-    }
-    html:not(.dark-theme).liquid-glass .locus-launch-pill {
-      background: transparent;
-      color: var(--color-ink);
-    }
-    html:not(.dark-theme).liquid-glass .locus-launch-wrap:hover .locus-launch-pill {
-      background: rgba(15, 23, 42, 0.04);
-    }
+    html.dark-theme.liquid-glass .locus-launch-wrap:hover .locus-launch-pill { background: rgba(241, 245, 249, 0.06); }
+    html:not(.dark-theme).liquid-glass .locus-launch-pill { background: transparent; color: var(--color-ink); }
+    html:not(.dark-theme).liquid-glass .locus-launch-wrap:hover .locus-launch-pill { background: rgba(15, 23, 42, 0.04); }
 
-    /* Sample T. Nagar result preview */
     .sample-preview-wrap {
       width: 100%;
       max-width: 720px;
@@ -186,16 +170,9 @@
     }
 
     @media (max-width: 767px) {
-      .locus-hero-stage {
-        min-height: auto;
-        padding: 56px 16px 32px;
-      }
-      .sample-preview-card {
-        padding: 20px;
-      }
-      .locus-below-fold {
-        padding: 16px 16px 64px;
-      }
+      .locus-hero-stage { min-height: auto; padding: 56px 16px 32px; }
+      .sample-preview-card { padding: 20px; }
+      .locus-below-fold { padding: 16px 16px 64px; }
     }
   </style>
 </head>
@@ -206,7 +183,7 @@
   <main>
     <section class="locus-hero-stage" aria-label="LOCUS">
       <h1 class="locus-wordmark">LOCUS</h1>
-      <a href="app.html?locality=T+Nagar&amp;business=restaurant&amp;size=500&amp;autorun=1" class="locus-launch-wrap">
+      <a href="app.html?locality=T+Nagar&amp;business=restaurant&amp;size=500" class="locus-launch-wrap">
         <glass-element
           class="locus-cta-lens"
           auto-size
@@ -227,43 +204,37 @@
       </a>
 
       <div class="sample-preview-wrap">
-        <a href="app.html?locality=T+Nagar&amp;business=restaurant&amp;size=500&amp;autorun=1" class="sample-preview-card" aria-label="Open T Nagar sample restaurant result in Locus">
+        <a id="livePreviewLink" href="app.html?locality=T+Nagar&amp;business=restaurant&amp;size=500" class="sample-preview-card" aria-label="Open live T Nagar sample result in Locus">
           <div class="sample-preview-kicker">
-            <span>Sample result &middot; Restaurant near T. Nagar (500 sqft)</span>
-            <span class="badge badge-primary">Live interactive map</span>
+            <span id="previewKicker">Live result &middot; Restaurant near T. Nagar (500 sqft)</span>
+            <span class="badge badge-primary" id="previewStatusBadge">Loading live</span>
           </div>
 
           <div class="sample-preview-main">
             <div>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <span class="badge badge-top-pick">#1</span>
-                <strong style="font-size:18px;font-weight:500;color:var(--color-ink);">Gandhinagar</strong>
-                <span style="font-size:13px;color:var(--color-text-hint);">Anna Salai</span>
+                <strong id="previewName" style="font-size:18px;font-weight:500;color:var(--color-ink);">Loading top zone…</strong>
+                <span id="previewSublabel" style="font-size:13px;color:var(--color-text-hint);"></span>
               </div>
-              <div style="font-size:13px;color:var(--color-text-secondary);margin-top:6px;">
-                2.53 km away &middot; 769 nearby places &middot; 0.1 km to metro stop
+              <div id="previewMeta" style="font-size:13px;color:var(--color-text-secondary);margin-top:6px;">
+                Fetching latest scores from the ranking engine
               </div>
             </div>
             <div style="text-align:right;">
-              <div class="mono" style="font-size:28px;font-weight:500;line-height:1.1;color:var(--color-accent);">94.0%</div>
+              <div id="previewScore" class="mono" style="font-size:28px;font-weight:500;line-height:1.1;color:var(--color-accent);">—</div>
               <div style="font-size:12px;color:var(--color-text-hint);margin-top:2px;">fit score</div>
             </div>
           </div>
 
-          <div class="why-summary-line">
-            <strong>Why this score?</strong> Ranks well for strong footfall and close transit access &middot; 769 nearby places &middot; rent looks below similar zones.
+          <div class="why-summary-line" id="previewWhy">
+            <strong>Why this score?</strong> Pulling live breakdown for T. Nagar.
           </div>
 
-          <div class="why-rank-bar" aria-hidden="true">
-            <div class="why-bar-part seg-crowd" style="width:68%;"></div>
-            <div class="why-bar-part seg-access" style="width:18%;"></div>
-            <div class="why-bar-part seg-comp" style="width:14%;"></div>
-          </div>
+          <div class="why-rank-bar" id="previewBar" aria-hidden="true"></div>
 
-          <div class="sample-preview-metrics">
-            <span>Retail rent: <strong class="mono" style="color:var(--color-ink);">₹101.5/sqft</strong> <span class="badge badge-success" style="padding:2px 6px;margin-left:4px;">Measured*</span></span>
-            <span>500 sqft est.: <strong class="mono" style="color:var(--color-ink);">₹50,750/mo</strong></span>
-            <span>Model fair: <strong class="mono" style="color:var(--color-ink);">₹84.6/sqft</strong> <span style="font-size:12px;color:var(--color-text-hint);">(blended)</span></span>
+          <div class="sample-preview-metrics" id="previewMetrics">
+            <span>Open the live map to compare rents, footfall, competition, and transit access.</span>
           </div>
         </a>
       </div>
@@ -284,14 +255,14 @@
             </svg>
           </div>
           <h3 class="locus-feature-title">Site scoring</h3>
-          <p class="locus-feature-meta">Rank Chennai zones by rent, footfall, competition fit, and distance to transit based on what your shop needs most.</p>
+          <p class="locus-feature-meta">Rank Chennai zones relative to your search area by rent, footfall, competition, and mapped transit access.</p>
           <div class="locus-feature-metric">
             <span class="locus-feature-dot" aria-hidden="true"></span>
             <span>4,345 Chennai zones</span>
           </div>
         </a>
 
-        <a href="about.html#hedonic-model" class="locus-feature-card">
+        <a href="about.html#data-transparency" class="locus-feature-card">
           <div class="locus-feature-head">
             <svg class="locus-plain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="18" y1="20" x2="18" y2="10"></line>
@@ -304,10 +275,10 @@
             </svg>
           </div>
           <h3 class="locus-feature-title">Rent model</h3>
-          <p class="locus-feature-meta">Check whether a zone's rent looks fair, undervalued, or above nearby areas — with measured vs. estimated labels on every rent.</p>
-          <div class="locus-feature-metric" title="Whole-area GroupKFold R² on 916 estimated/interpolated rows; 78.5% on 128 direct market-estimate rows alone.">
+          <p class="locus-feature-meta">Exact 2025 CSV benchmarks on 128 core zones (zero hidden multipliers). Estimated zones are clearly labeled.</p>
+          <div class="locus-feature-metric" title="Whole-area GroupKFold R² on 128 direct source CSV rows (MAE ₹7.39/sqft).">
             <span class="locus-feature-dot" aria-hidden="true"></span>
-            <span>88.5% R&sup2; on estimated data</span>
+            <span>74.1% R&sup2; on 128 CSV zones</span>
           </div>
         </a>
 
@@ -321,8 +292,8 @@
               <polyline points="12 5 19 12 12 19"></polyline>
             </svg>
           </div>
-          <h3 class="locus-feature-title">Places and feasibility</h3>
-          <p class="locus-feature-meta">Review nearby shop counts, monthly rent estimates for your shop size, and practical lease checklists before signing.</p>
+          <h3 class="locus-feature-title">Places and checks</h3>
+          <p class="locus-feature-meta">Monthly rent estimates for your shop size, budget flags, shareable zone links, PDF export, and lease checklists.</p>
           <div class="locus-feature-metric">
             <span class="locus-feature-dot" aria-hidden="true"></span>
             <span>143,472 places indexed</span>
@@ -335,12 +306,68 @@
   <footer data-shell="footer"></footer>
   <nav data-shell="mobile" data-active=""></nav>
 
-  <script src="js/dom.js?v=11.0"></script>
-  <script src="js/displacement-utils.js?v=11.0"></script>
-  <script src="js/glass-element.js?v=11.0"></script>
-  <script src="js/theme.js?v=11.0"></script>
-  <script src="js/api.js?v=11.0"></script>
-  <script src="js/shell.js?v=11.0"></script>
-  <script src="js/auth.js?v=11.0"></script>
+  <script src="js/dom.js?v=12.0"></script>
+  <script src="js/displacement-utils.js?v=12.0"></script>
+  <script src="js/glass-element.js?v=12.0"></script>
+  <script src="js/theme.js?v=12.0"></script>
+  <script src="js/api.js?v=12.0"></script>
+  <script src="js/shell.js?v=12.0"></script>
+  <script src="js/auth.js?v=12.0"></script>
+  <script>
+    // A10: Hydrate the homepage sample card live from POST /api/analyze so it never drifts
+    (async function loadLiveSample() {
+      const badge = document.getElementById('previewStatusBadge');
+      try {
+        const res = await API.fetch('/analyze', {
+          method: 'POST',
+          body: {
+            reference_lat: 13.0418,
+            reference_lon: 80.2341,
+            search_radius_km: 5,
+            business_type: 'restaurant',
+            weights: { rent: 0.2, crowd: 0.45, competition: 0.15, accessibility: 0.2 },
+            limit: 1
+          }
+        });
+        const top = (res && res.results && res.results[0]) || null;
+        if (!top) throw new Error('No sample result');
+
+        const name = top.locality_name || top.name || 'Chennai zone';
+        const sub = top.sublabel || '';
+        const score = Number(top.score_percent || 0).toFixed(1);
+        const f = top.features || {};
+        const rentNum = (f.rent != null && f.rent !== 'N/A') ? Number(f.rent) : null;
+        const isCsv = f.rent_quality === 'source_csv';
+        const bd = top.breakdown || {};
+        const tot = (bd.rent || 0) + (bd.crowd || 0) + (bd.competition || 0) + (bd.accessibility || 0) || 1;
+        const pct = (v) => Math.round(((v || 0) / tot) * 100);
+
+        document.getElementById('previewName').textContent = name;
+        document.getElementById('previewSublabel').textContent = sub;
+        document.getElementById('previewScore').textContent = score + '%';
+        document.getElementById('previewMeta').textContent =
+          `${Number(top.distance_km || 0).toFixed(2)} km away · ${Number(f.poi_count || 0).toLocaleString('en-IN')} mapped places` +
+          (f.transit_in_coverage && f.nearest_transit_km != null ? ` · ${Number(f.nearest_transit_km).toFixed(1)} km to ${f.nearest_transit_name || 'stop'}` : '');
+        document.getElementById('previewWhy').innerHTML =
+          `<strong>Why this score?</strong> ${DOM.escapeHtml(top.why_summary || '')}`;
+        document.getElementById('previewBar').innerHTML = `
+          <div class="why-bar-part seg-rent" style="width:${pct(bd.rent)}%;"></div>
+          <div class="why-bar-part seg-crowd" style="width:${pct(bd.crowd)}%;"></div>
+          <div class="why-bar-part seg-comp" style="width:${pct(bd.competition)}%;"></div>
+          <div class="why-bar-part seg-access" style="width:${pct(bd.accessibility)}%;"></div>
+        `;
+        document.getElementById('previewMetrics').innerHTML = rentNum != null
+          ? `<span>Rent: <strong class="mono" style="color:var(--color-ink);">₹${rentNum.toFixed(0)}/sqft</strong> <span class="badge ${isCsv ? 'badge-success' : 'badge-warning'}" style="padding:2px 6px;margin-left:4px;">${isCsv ? 'CSV estimate' : 'Estimated'}</span></span>
+             <span>500 sqft est.: <strong class="mono" style="color:var(--color-ink);">₹${Math.round(rentNum * 500).toLocaleString('en-IN')}/mo</strong></span>`
+          : `<span>Rent unavailable for this zone</span>`;
+        if (badge) badge.textContent = 'Live interactive map';
+      } catch (e) {
+        if (badge) badge.textContent = 'Interactive map';
+        document.getElementById('previewName').textContent = 'Explore Chennai zones';
+        document.getElementById('previewMeta').textContent = 'Open the map to rank zones around T. Nagar, Anna Nagar, Velachery, and more.';
+        document.getElementById('previewWhy').innerHTML = '<strong>Live preview unavailable.</strong> Click to run analysis directly in the workbench.';
+      }
+    })();
+  </script>
 </body>
 </html>

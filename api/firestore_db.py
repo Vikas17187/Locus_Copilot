@@ -16,6 +16,7 @@ from typing import Dict, List
 
 logger = logging.getLogger(__name__)
 
+ENABLE_FIRESTORE = os.getenv("ENABLE_FIRESTORE", "").strip() == "1"
 PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "").strip()
 API_KEY = os.getenv("FIREBASE_API_KEY", "").strip()
 BASE_URL = (
@@ -29,7 +30,8 @@ _JSON_STRING_FIELDS = {"weights"}
 
 
 def _is_configured() -> bool:
-    return bool(PROJECT_ID and API_KEY and BASE_URL)
+    """Firestore REST calls are disabled by default (S5) unless ENABLE_FIRESTORE=1 is set explicitly."""
+    return bool(ENABLE_FIRESTORE and PROJECT_ID and API_KEY and BASE_URL)
 
 
 def _validate_doc_id(doc_id: str) -> str:

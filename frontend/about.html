@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="How Locus helps shop owners evaluate Chennai zones with rent benchmarks, footfall, and nearby competition.">
   <title>About — Locus</title>
+  <meta property="og:title" content="About — Locus">
+  <meta property="og:description" content="How Locus scores Chennai shop zones using exact CSV rent benchmarks, open map footfall, and transit coverage.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://vikas-locus.vercel.app/og-locus.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,10 +29,10 @@
       document.documentElement.setAttribute('data-glass', isGlass ? 'on' : 'off');
     })();
   </script>
-  <link rel="stylesheet" href="css/tokens.css?v=11.0">
-  <link rel="stylesheet" href="css/base.css?v=11.0">
-  <link rel="stylesheet" href="css/layout.css?v=11.0">
-  <link rel="stylesheet" href="css/components.css?v=11.0">
+  <link rel="stylesheet" href="css/tokens.css?v=12.0">
+  <link rel="stylesheet" href="css/base.css?v=12.0">
+  <link rel="stylesheet" href="css/layout.css?v=12.0">
+  <link rel="stylesheet" href="css/components.css?v=12.0">
   <style>
     .about-hero {
       margin-bottom: 96px;
@@ -141,8 +146,8 @@
           <div class="about-stat-label">Transit stops mapped</div>
         </div>
         <div class="about-stat">
-          <div class="about-stat-num">88.5%</div>
-          <div class="about-stat-label">Rent model R&sup2; on estimated data</div>
+          <div class="about-stat-num">74.1%</div>
+          <div class="about-stat-label">Rent model R&sup2; (128 CSV zones)</div>
         </div>
       </div>
     </section>
@@ -188,16 +193,16 @@
       </p>
       <div class="pillars-grid" style="margin-top:24px;">
         <article class="pillar-card">
-          <h3>Measured* vs. estimated rents</h3>
-          <p><strong>128 zones</strong> directly match our 2025 area market-estimate CSV (badged <em>Measured*</em>). The remaining <strong>4,217 zones</strong> are interpolated or density-estimated (badged <em>Estimated</em>). Always verify actual signed leases before committing.</p>
+          <h3>Source CSV vs. estimated rents</h3>
+          <p><strong>128 zones</strong> use exact, un-multiplied 2025 area estimates from our CSV file (badged <em>CSV estimate</em>). The remaining <strong>4,217 zones</strong> are interpolated or density-estimated (badged <em>Estimated</em>) and never receive price-gap verdicts.</p>
         </article>
         <article class="pillar-card">
-          <h3>Whole-area model retest</h3>
-          <p>Using 5-fold whole-area holdout (GroupKFold) instead of a random split, the rent model achieves <strong>R&sup2; 88.5%</strong> (MAE ₹5.58/sqft) on 916 estimated/interpolated rows, and <strong>R&sup2; 78.5%</strong> (MAE ₹8.87/sqft) on the 128 direct benchmark rows alone.</p>
+          <h3>Direct whole-area model retest</h3>
+          <p>On the <strong>128 direct CSV rows</strong> using whole-area holdout (GroupKFold), the rent model achieves <strong>R&sup2; 74.1%</strong> (MAE ₹7.39/sqft). On 916 mostly interpolated rows, R&sup2; rises to 95.6% only because interpolation smooths neighboring values.</p>
         </article>
         <article class="pillar-card">
-          <h3>Transit proximity scoring</h3>
-          <p>Only 257 zones contain a transit stop inside the hexagon itself, so transit access now measures distance to the nearest of <strong>1,234</strong> mapped bus, rail, and metro stops across Chennai.</p>
+          <h3>Transit coverage limits</h3>
+          <p>Our stop file covers <strong>1,004 zones</strong> across urban Chennai (1,234 stops: bus, rail, and metro kept separate). The remaining <strong>3,341 outer zones</strong> are marked unmapped for transit and scored on the other active criteria.</p>
         </article>
       </div>
     </section>
@@ -206,12 +211,12 @@
   <footer data-shell="footer"></footer>
   <nav data-shell="mobile" data-active="about"></nav>
 
-  <script src="js/dom.js?v=11.0"></script>
-  <script src="js/displacement-utils.js?v=11.0"></script>
-  <script src="js/glass-element.js?v=11.0"></script>
-  <script src="js/theme.js?v=11.0"></script>
-  <script src="js/api.js?v=11.0"></script>
-  <script src="js/shell.js?v=11.0"></script>
-  <script src="js/auth.js?v=11.0"></script>
+  <script src="js/dom.js?v=12.0"></script>
+  <script src="js/displacement-utils.js?v=12.0"></script>
+  <script src="js/glass-element.js?v=12.0"></script>
+  <script src="js/theme.js?v=12.0"></script>
+  <script src="js/api.js?v=12.0"></script>
+  <script src="js/shell.js?v=12.0"></script>
+  <script src="js/auth.js?v=12.0"></script>
 </body>
 </html>

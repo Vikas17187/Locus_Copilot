@@ -3,25 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Manage your saved Chennai zones, weight presets, recommendations, and recent searches on Locus.">
-  <title>Dashboard — Locus</title>
+  <meta name="description" content="Your locally saved Chennai zones, weight presets, and recent searches on Locus.">
+  <title>Saved — Locus</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
   <script>
     (function () {
-      var savedGlass = null, token = null;
+      var savedTheme = null, savedGlass = null;
       try {
+        savedTheme = localStorage.getItem('theme');
         savedGlass = localStorage.getItem('liquidGlass');
-        token = localStorage.getItem('token');
       } catch (e) {}
-      if (!token) {
-        window.location.replace('login.html?returnTo=dashboard.html');
-        return;
-      }
-      var savedTheme = null;
-      try { savedTheme = localStorage.getItem('theme'); } catch (e) {}
       var isDark = savedTheme !== 'light';
       document.documentElement.classList.toggle('dark-theme', isDark);
       document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
@@ -88,6 +82,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
+      padding: 12px 14px;
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      background: var(--color-surface-2, transparent);
     }
     .item-main {
       flex: 1;
@@ -136,6 +134,10 @@
       .dash-header {
         margin-bottom: 32px;
       }
+      .list-item-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
     }
   </style>
 </head>
@@ -145,8 +147,8 @@
   <main class="dashboard-container">
     <div class="dash-header">
       <div>
-        <h1 id="userDisplayName">Welcome back</h1>
-        <p id="userEmailMeta">Your saved zones, presets, and recent searches</p>
+        <h1>Saved items</h1>
+        <p>Stored right in this browser — no account or sign-in needed.</p>
       </div>
       <a href="app.html" class="btn btn-primary btn-sm">Open analysis &rarr;</a>
     </div>
@@ -155,11 +157,9 @@
       <section class="section-card">
         <div class="section-header-row">
           <svg class="locus-plain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-          <h2>Saved locations</h2>
+          <h2>Saved zones</h2>
         </div>
-        <div id="favoritesList" class="items-list">
-          <div class="empty-state"><p>Loading saved locations</p></div>
-        </div>
+        <div id="favoritesList" class="items-list"></div>
       </section>
 
       <section class="section-card">
@@ -167,46 +167,18 @@
           <svg class="locus-plain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
           <h2>Saved presets</h2>
         </div>
-        <div id="preferencesList" class="items-list">
-          <div class="empty-state"><p>Loading saved presets</p></div>
-        </div>
-      </section>
-
-      <section class="section-card dashboard-grid-full">
-        <div class="section-header-row">
-          <svg class="locus-plain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>
-          <h2>Recommended zones</h2>
-        </div>
-        <div id="personalizedList" class="items-list">
-          <div class="empty-state"><p>Loading recommended zones</p></div>
-        </div>
+        <div id="preferencesList" class="items-list"></div>
       </section>
 
       <section class="section-card dashboard-grid-full">
         <div class="section-header-row">
           <svg class="locus-plain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-          <h2>Recent searches</h2>
+          <h2>Recent saved searches</h2>
         </div>
-        <div id="searchesList" class="items-list">
-          <div class="empty-state"><p>Loading recent searches</p></div>
-        </div>
+        <div id="searchesList" class="items-list"></div>
       </section>
     </div>
   </main>
-
-  <div id="confirmModal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
-      <div class="modal-header">
-        <h3 id="confirmTitle" class="modal-title">Remove saved zone</h3>
-        <button type="button" class="modal-close-btn" onclick="DOM.closeModal('confirmModal')" aria-label="Close dialog">&times;</button>
-      </div>
-      <p id="confirmMessage" style="font-size:var(--text-sm);color:var(--color-text-secondary);margin-bottom:24px;"></p>
-      <div style="display:flex;justify-content:flex-end;gap:12px;">
-        <button type="button" class="btn btn-secondary btn-sm" onclick="DOM.closeModal('confirmModal')">Cancel</button>
-        <button type="button" class="btn btn-danger btn-sm" id="confirmActionBtn">Remove</button>
-      </div>
-    </div>
-  </div>
 
   <footer data-shell="footer"></footer>
   <nav data-shell="mobile" data-active="dashboard"></nav>
@@ -215,412 +187,129 @@
   <script src="js/displacement-utils.js?v=12.0"></script>
   <script src="js/glass-element.js?v=12.0"></script>
   <script src="js/theme.js?v=12.0"></script>
-  <script src="js/api.js?v=12.0"></script>
-  <script src="js/shell.js?v=12.0"></script>
   <script src="js/auth.js?v=12.0"></script>
+  <script src="js/shell.js?v=12.0"></script>
   <script>
-    let redirectingToLogin = false;
-
-    function redirectSessionExpired() {
-      if (redirectingToLogin) return;
-      redirectingToLogin = true;
-      if (window.Auth && typeof window.Auth.clearSessionKeys === 'function') {
-        window.Auth.clearSessionKeys();
-      }
-      window.location.replace('login.html?reason=expired&returnTo=dashboard.html');
-    }
-
-    window.addEventListener('locus:session-expired', redirectSessionExpired);
-
-    if (!Auth.getToken()) {
-      redirectSessionExpired();
-    }
-
-    function applyGreetingFromLocal() {
-      const user = Auth.getUser();
-      if (user && user.firstName) {
-        document.getElementById('userDisplayName').textContent = `Welcome back, ${user.firstName}`;
-        if (user.email) {
-          document.getElementById('userEmailMeta').textContent = user.email;
-        }
-      }
-    }
-
-    function formatCoord(val) {
-      if (val === null || val === undefined || val === '') return '—';
-      const num = Number(val);
-      return Number.isFinite(num) ? num.toFixed(4) : '—';
-    }
-
-    function normalizeSearchRecord(s) {
-      if (!s) return {};
-      return {
-        id: s.id ?? s.search_id ?? '',
-        locality_name: s.locality_name ?? s.location_name ?? s.locality ?? 'Chennai zone',
-        business_type: s.business_type ?? s.business ?? 'General retail',
-        search_radius: s.search_radius ?? s.radius ?? 5,
-        latitude: s.latitude ?? null,
-        longitude: s.longitude ?? null,
-        created_at: s.created_at ?? s.timestamp ?? null
-      };
-    }
-
-    function normalizeFavoriteRecord(f) {
-      if (!f) return {};
-      return {
-        id: f.id ?? f.favorite_id ?? '',
-        location_id: f.location_id ?? '',
-        location_name: f.location_name ?? f.locality_name ?? f.name ?? 'Chennai zone',
-        latitude: f.latitude ?? null,
-        longitude: f.longitude ?? null,
-        notes: f.notes ?? ''
-      };
-    }
-
-    async function loadUserProfile() {
+    function readList(key) {
       try {
-        const data = await API.fetch('/user/profile');
-        const u = (data && data.user) ? data.user : data;
-        if (u && u.email) {
-          if (u.full_name) {
-            try { localStorage.setItem('full_name', u.full_name); } catch (e) {}
-            if (window.Auth && typeof window.Auth.renderNavAuth === 'function') {
-              window.Auth.renderNavAuth();
-            }
-          }
-          const first = Auth.getFirstName(u.full_name, u.email);
-          document.getElementById('userDisplayName').textContent = `Welcome back, ${first}`;
-          document.getElementById('userEmailMeta').textContent = u.email;
-        }
-      } catch (err) {
-        if (err && err.status === 401) {
-          redirectSessionExpired();
-        }
+        var raw = localStorage.getItem(key);
+        var parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
       }
     }
 
-    async function loadFavorites() {
-      const container = document.getElementById('favoritesList');
+    function writeList(key, items) {
+      try { localStorage.setItem(key, JSON.stringify(items)); } catch (e) {}
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '';
       try {
-        const data = await API.fetch('/user/favorites');
-        if (redirectingToLogin) return;
-        const list = ((data && data.favorites) || []).map(normalizeFavoriteRecord);
-
-        if (!list.length) {
-          container.innerHTML = `
-            <div class="empty-state">
-              <p>No saved zones yet.</p>
-              <a href="app.html" class="btn btn-secondary btn-sm">Explore zones &rarr;</a>
-            </div>
-          `;
-          return;
-        }
-
-        container.innerHTML = list.map(f => {
-          const name = DOM.escapeHtml(f.location_name || 'Chennai zone');
-          const notes = DOM.escapeHtml(f.notes || '');
-          const id = DOM.escapeHtml(f.id);
-          const latStr = formatCoord(f.latitude);
-          const lngStr = formatCoord(f.longitude);
-          const hasCoords = f.latitude != null && f.longitude != null && Number.isFinite(Number(f.latitude)) && Number.isFinite(Number(f.longitude));
-          const coords = hasCoords ? `${latStr}, ${lngStr}` : 'Chennai';
-
-          return `
-            <div class="list-item-card">
-              <div class="item-main">
-                <div class="item-title">${name}</div>
-                <div class="item-subtitle">${coords}${notes ? ' &middot; ' + notes : ''}</div>
-              </div>
-              <div class="item-actions">
-                ${hasCoords ? `
-                  <a href="app.html?${f.location_id ? 'zone=' + encodeURIComponent(f.location_id) : 'locality=' + encodeURIComponent(f.location_name || '')}&autorun=1" class="btn btn-secondary btn-sm">
-                    Open
-                  </a>
-                ` : ''}
-                <button type="button" class="btn btn-ghost btn-sm fav-remove-btn" style="color:var(--color-error);" data-fav-id="${id}" data-fav-name="${name}" aria-label="Remove ${name}">
-                  Remove
-                </button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      } catch (err) {
-        if (err && err.status === 401) {
-          redirectSessionExpired();
-          return;
-        }
-        container.innerHTML = `
-          <div class="empty-state">
-            <p style="color:var(--color-error);">Could not load saved locations.</p>
-          </div>
-        `;
+        return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      } catch (e) {
+        return '';
       }
     }
 
-    async function loadPreferences() {
-      const container = document.getElementById('preferencesList');
+    function removeItem(key, id) {
+      writeList(key, readList(key).filter(function (item) { return String(item.id) !== String(id); }));
+      renderAll();
+      if (window.DOM && DOM.showToast) DOM.showToast('Removed', 'success');
+    }
+
+    function applyPreset(id) {
+      var p = readList('locus_saved_presets').find(function (item) { return String(item.id) === String(id); });
+      if (!p) return;
       try {
-        const data = await API.fetch('/user/preferences');
-        if (redirectingToLogin) return;
-        const list = (data && data.preferences) || [];
-
-        if (!list.length) {
-          container.innerHTML = `
-            <div class="empty-state">
-              <p>No saved presets yet.</p>
-              <a href="app.html" class="btn btn-secondary btn-sm">Set priorities &rarr;</a>
-            </div>
-          `;
-          return;
-        }
-
-        container.innerHTML = list.map(p => {
-          const name = DOM.escapeHtml(p.preference_name || 'Saved preset');
-          let summary = '';
-          try {
-            const w = typeof p.weights === 'string' ? JSON.parse(p.weights) : (p.weights || {});
-            const rawRent = Number(w.rent ?? w.w_rent ?? 25);
-            const rawCrowd = Number(w.crowd ?? w.footfall ?? w.w_footfall ?? 25);
-            const rawAccess = Number(w.accessibility ?? w.transit ?? w.w_transit ?? 25);
-            const rawComp = Number(w.competition ?? w.comp ?? w.w_competition ?? 25);
-            const totalRaw = rawRent + rawCrowd + rawAccess + rawComp;
-            const scale = (totalRaw > 0 && totalRaw <= 1.05) ? 100 : 1;
-            summary = `Rent ${Math.round(rawRent * scale)}% · Footfall ${Math.round(rawCrowd * scale)}% · Competition ${Math.round(rawComp * scale)}% · Transit ${Math.round(rawAccess * scale)}%`;
-          } catch {
-            summary = 'Custom weight preset';
-          }
-          const prefId = DOM.escapeHtml(String(p.id ?? ''));
-          const weightsStr = encodeURIComponent(typeof p.weights === 'string' ? p.weights : JSON.stringify(p.weights));
-
-          return `
-            <div class="list-item-card">
-              <div class="item-main">
-                <div class="item-title">${name}</div>
-                <div class="item-subtitle">${DOM.escapeHtml(summary)}</div>
-              </div>
-              <div class="item-actions">
-                <button type="button" class="btn btn-secondary btn-sm apply-pref-btn" data-weights="${weightsStr}">
-                  Use preset
-                </button>
-                ${prefId ? `<button type="button" class="btn btn-ghost btn-sm delete-pref-btn" style="color:var(--color-error);" data-pref-id="${prefId}" data-pref-name="${name}" aria-label="Delete ${name}">Delete</button>` : ''}
-              </div>
-            </div>
-          `;
-        }).join('');
-      } catch (err) {
-        if (err && err.status === 401) {
-          redirectSessionExpired();
-          return;
-        }
-        container.innerHTML = `
-          <div class="empty-state">
-            <p style="color:var(--color-error);">Could not load saved presets.</p>
-          </div>
-        `;
-      }
+        localStorage.setItem('resumePreference', JSON.stringify(p));
+      } catch (e) {}
+      window.location.href = 'app.html';
     }
 
-    async function loadSearches() {
-      const container = document.getElementById('searchesList');
-      try {
-        const data = await API.fetch('/user/searches');
-        if (redirectingToLogin) return;
-        const list = ((data && data.searches) || []).map(normalizeSearchRecord);
-
-        if (!list.length) {
-          container.innerHTML = `
-            <div class="empty-state">
-              <p>No recent searches yet.</p>
-              <a href="app.html" class="btn btn-secondary btn-sm">Run an analysis &rarr;</a>
-            </div>
-          `;
-          return;
-        }
-
-        container.innerHTML = list.map(s => {
-          const loc = DOM.escapeHtml(s.locality_name || 'Chennai zone');
-          const biz = DOM.escapeHtml(s.business_type || 'General retail');
-          const rad = DOM.escapeHtml(String(s.search_radius || 5));
-          const date = s.created_at ? new Date(s.created_at).toLocaleDateString() : 'Recent';
-
-          return `
-            <div class="list-item-card">
-              <div class="item-main">
-                <div class="item-title">${loc} · ${biz}</div>
-                <div class="item-subtitle">${rad} km radius · ${date}</div>
-              </div>
-              <div class="item-actions">
-                <a href="app.html?locality=${encodeURIComponent(s.locality_name || '')}&business=${encodeURIComponent(s.business_type || '')}&radius=${encodeURIComponent(s.search_radius || 5)}&autorun=1" class="btn btn-secondary btn-sm">
-                  Run again
-                </a>
-              </div>
-            </div>
-          `;
-        }).join('');
-      } catch (err) {
-        if (err && err.status === 401) {
-          redirectSessionExpired();
-          return;
-        }
-        container.innerHTML = `
-          <div class="empty-state">
-            <p style="color:var(--color-error);">Could not load recent searches.</p>
-          </div>
-        `;
-      }
-    }
-
-    function applyPreferenceAndNavigate(encodedWeights) {
-      try {
-        localStorage.setItem('resumePreference', decodeURIComponent(encodedWeights));
-        window.location.href = 'app.html?appliedPref=1';
-      } catch (err) {
-        window.location.href = 'app.html';
-      }
-    }
-
-    let pendingDeleteFavoriteId = null;
-
-    function promptRemoveFavorite(id, name) {
-      pendingDeleteFavoriteId = id;
-      document.getElementById('confirmMessage').textContent = `Remove "${name}" from your saved locations?`;
-      document.getElementById('confirmActionBtn').onclick = executeRemoveFavorite;
-      DOM.openModal('confirmModal');
-    }
-
-    async function executeRemoveFavorite() {
-      if (!pendingDeleteFavoriteId) return;
-      const id = pendingDeleteFavoriteId;
-      DOM.closeModal('confirmModal');
-
-      try {
-        await API.fetch(`/user/favorites/${id}`, { method: 'DELETE' });
-        DOM.showToast('Zone removed', 'success');
-        loadFavorites();
-      } catch (err) {
-        if (err && err.status === 401) {
-          redirectSessionExpired();
-          return;
-        }
-        DOM.showToast('Could not remove zone.', 'error');
-      } finally {
-        pendingDeleteFavoriteId = null;
-      }
-    }
-
-    async function loadPersonalizedPicks() {
-      const container = document.getElementById('personalizedList');
-      if (!container) return;
-      try {
-        const data = await API.fetch('/ml/personalized?limit=4');
-        if (redirectingToLogin) return;
-        const recs = (data && data.recommendations) || [];
-
-        if (!recs.length) {
-          container.innerHTML = `
-            <div class="empty-state">
-              <p>Run or save a few searches to get zone suggestions here.</p>
-              <a href="app.html" class="btn btn-secondary btn-sm">Open analysis &rarr;</a>
-            </div>
-          `;
-          return;
-        }
-
-        container.innerHTML = recs.map(rec => {
-          const rawName = rec.locality_name || rec.name || 'Chennai zone';
-          const title = DOM.escapeHtml(rawName);
-          const matchVal = rec.match_score != null ? Number(rec.match_score) : null;
-          const matchPct = matchVal != null && Number.isFinite(matchVal)
-            ? Math.round(matchVal <= 1 ? matchVal * 100 : matchVal)
-            : null;
-          const match = matchPct != null ? `${matchPct}% match` : 'Suggested';
-          const reason = DOM.escapeHtml(rec.reason || 'Matches your saved search activity.');
-          const rentLabel = rec.features && rec.features.rent && rec.features.rent !== 'N/A'
-            ? `₹${DOM.escapeHtml(String(rec.features.rent))}/sqft`
-            : '';
-
-          return `
-            <div class="list-item-card">
-              <div class="item-main">
-                <div class="item-title" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <span>${title}</span>
-                  <span class="badge badge-primary">${DOM.escapeHtml(match)}</span>
-                  ${rentLabel ? `<span class="mono" style="font-size:12px;color:var(--color-text-secondary);">${rentLabel}</span>` : ''}
-                </div>
-                <div class="item-subtitle">${reason}</div>
-              </div>
-              <div class="item-actions">
-                <a href="app.html?locality=${encodeURIComponent(rawName)}&autorun=1" class="btn btn-secondary btn-sm">
-                  Open
-                </a>
-              </div>
-            </div>
-          `;
-        }).join('');
-      } catch (err) {
-        if (err && err.status === 401) {
-          redirectSessionExpired();
-          return;
-        }
-        container.innerHTML = `
-          <div class="empty-state">
-            <p>Suggestions will appear after your first search.</p>
-            <a href="app.html" class="btn btn-secondary btn-sm">Open analysis &rarr;</a>
-          </div>
-        `;
-      }
-    }
-
-    function loadAllDashboard() {
-      if (redirectingToLogin || !Auth.getToken()) return;
-      loadUserProfile();
-      loadFavorites();
-      loadPreferences();
-      loadPersonalizedPicks();
-      loadSearches();
-    }
-
-    async function deleteSavedPreference(prefId, prefName) {
-      try {
-        await API.fetch(`/user/preferences/${encodeURIComponent(prefId)}`, { method: 'DELETE' });
-        DOM.showToast(`Deleted "${prefName}"`, 'success');
-        loadPreferences();
-      } catch (err) {
-        if (err && err.status === 401) {
-          redirectSessionExpired();
-          return;
-        }
-        DOM.showToast('Could not delete preset.', 'error');
-      }
-    }
-
-    document.addEventListener('click', (e) => {
-      const btn = e.target.closest('.fav-remove-btn');
-      if (btn) {
-        promptRemoveFavorite(btn.getAttribute('data-fav-id'), btn.getAttribute('data-fav-name'));
+    function renderFavorites() {
+      var container = document.getElementById('favoritesList');
+      var items = readList('locus_saved_zones');
+      if (!items.length) {
+        container.innerHTML = '<div class="empty-state"><p>No saved zones yet.</p><a href="app.html" class="btn btn-secondary btn-sm">Explore zones</a></div>';
         return;
       }
-      const prefBtn = e.target.closest('.apply-pref-btn');
-      if (prefBtn) {
-        applyPreferenceAndNavigate(prefBtn.getAttribute('data-weights'));
+      container.innerHTML = items.map(function (f) {
+        var name = DOM.escapeHtml(f.location_name || 'Chennai zone');
+        var notes = DOM.escapeHtml(f.notes || '');
+        var href = 'app.html?zone=' + encodeURIComponent(f.location_id || '') + '&locality=' + encodeURIComponent(f.location_name || '');
+        return '<div class="list-item-card">' +
+          '<div class="item-main">' +
+            '<div class="item-title">' + name + '</div>' +
+            '<div class="item-subtitle">' + (notes || formatDate(f.created_at)) + '</div>' +
+          '</div>' +
+          '<div class="item-actions">' +
+            '<a class="btn btn-secondary btn-sm" href="' + href + '">Open</a>' +
+            '<button type="button" class="btn btn-ghost btn-sm" onclick="removeItem(\'locus_saved_zones\', \'' + DOM.escapeHtml(String(f.id)) + '\')">Remove</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function renderPresets() {
+      var container = document.getElementById('preferencesList');
+      var items = readList('locus_saved_presets');
+      if (!items.length) {
+        container.innerHTML = '<div class="empty-state"><p>No saved presets yet.</p><a href="app.html" class="btn btn-secondary btn-sm">Create a preset</a></div>';
         return;
       }
-      const delPrefBtn = e.target.closest('.delete-pref-btn');
-      if (delPrefBtn) {
-        deleteSavedPreference(delPrefBtn.getAttribute('data-pref-id'), delPrefBtn.getAttribute('data-pref-name'));
-      }
-    });
+      container.innerHTML = items.map(function (p) {
+        var title = DOM.escapeHtml(p.preference_name || 'Preset');
+        var w = p.weights || {};
+        var summary = 'Rent ' + Math.round((w.rent || 0) * 100) + '% · Footfall ' + Math.round((w.crowd || 0) * 100) + '% · Comp ' + Math.round((w.competition || 0) * 100) + '% · Transit ' + Math.round((w.accessibility || 0) * 100) + '%';
+        return '<div class="list-item-card">' +
+          '<div class="item-main">' +
+            '<div class="item-title">' + title + '</div>' +
+            '<div class="item-subtitle">' + DOM.escapeHtml(summary) + '</div>' +
+          '</div>' +
+          '<div class="item-actions">' +
+            '<button type="button" class="btn btn-secondary btn-sm" onclick="applyPreset(\'' + DOM.escapeHtml(String(p.id)) + '\')">Apply</button>' +
+            '<button type="button" class="btn btn-ghost btn-sm" onclick="removeItem(\'locus_saved_presets\', \'' + DOM.escapeHtml(String(p.id)) + '\')">Remove</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        loadAllDashboard();
+    function renderSearches() {
+      var container = document.getElementById('searchesList');
+      var items = readList('locus_saved_searches');
+      if (!items.length) {
+        container.innerHTML = '<div class="empty-state"><p>No saved searches yet.</p><a href="app.html" class="btn btn-secondary btn-sm">Run an analysis</a></div>';
+        return;
       }
-    });
+      container.innerHTML = items.map(function (s) {
+        var name = DOM.escapeHtml(s.locality_name || 'Chennai zone');
+        var bType = DOM.escapeHtml(s.business_type || 'restaurant');
+        var r = Number(s.search_radius || 5);
+        var w = s.weights || {};
+        var wParam = [Math.round((w.rent || 0.2) * 100), Math.round((w.crowd || 0.45) * 100), Math.round((w.competition || 0.15) * 100), Math.round((w.accessibility || 0.2) * 100)].join(',');
+        var href = 'app.html?zone=' + encodeURIComponent(s.zone_id || '') + '&locality=' + encodeURIComponent(s.locality_name || '') + '&business=' + encodeURIComponent(s.business_type || 'restaurant') + '&radius=' + encodeURIComponent(String(r)) + '&w=' + encodeURIComponent(wParam);
+        return '<div class="list-item-card">' +
+          '<div class="item-main">' +
+            '<div class="item-title">' + name + '</div>' +
+            '<div class="item-subtitle">' + bType + ' · ' + r + ' km · ' + (s.result_count || 0) + ' zones' + (s.created_at ? ' · ' + formatDate(s.created_at) : '') + '</div>' +
+          '</div>' +
+          '<div class="item-actions">' +
+            '<a class="btn btn-secondary btn-sm" href="' + href + '">Open</a>' +
+            '<button type="button" class="btn btn-ghost btn-sm" onclick="removeItem(\'locus_saved_searches\', \'' + DOM.escapeHtml(String(s.id)) + '\')">Remove</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      applyGreetingFromLocal();
-      loadAllDashboard();
-    });
+    function renderAll() {
+      renderFavorites();
+      renderPresets();
+      renderSearches();
+    }
+
+    renderAll();
   </script>
 </body>
 </html>

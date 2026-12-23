@@ -40,7 +40,7 @@
   function renderNavItems(activeKey) {
     const items = [
       { key: 'analysis', href: 'app.html', label: 'Analysis' },
-      { key: 'dashboard', href: 'dashboard.html', label: 'Dashboard' }
+      { key: 'dashboard', href: 'dashboard.html', label: 'Saved' }
     ];
 
     return items.map(item => {
@@ -77,12 +77,13 @@
           </nav>
           <div class="nav-actions">
             ${THEME_BTN_HTML}
-            <div id="navAuthContainer" data-auth-mode="minimal">
-              <div class="nav-auth-pair">
-                <a href="login.html" class="nav-auth-link">Sign in</a>
-                <a href="register.html" class="btn btn-primary btn-sm nav-signup-btn">Sign up</a>
-              </div>
-            </div>
+            <button type="button" class="theme-icon-btn" data-glass-toggle-btn onclick="Theme && Theme.toggleLiquidGlass && Theme.toggleLiquidGlass()" aria-label="Toggle liquid glass" title="Toggle liquid glass">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <polyline points="2 17 12 22 22 17"></polyline>
+                <polyline points="2 12 12 17 22 12"></polyline>
+              </svg>
+            </button>
           </div>
         </div>
       `;
@@ -137,7 +138,7 @@
         </a>
         <a href="dashboard.html" class="phone-tab-item${active === 'dashboard' ? ' active" aria-current="page' : ''}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
-          <span>Dashboard</span>
+          <span>Saved</span>
         </a>
         <a href="about.html" class="phone-tab-item${active === 'about' ? ' active" aria-current="page' : ''}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
@@ -148,9 +149,6 @@
 
     if (window.Theme && typeof window.Theme.syncSwitches === 'function') {
       window.Theme.syncSwitches();
-    }
-    if (window.Auth && typeof window.Auth.renderNavAuth === 'function') {
-      window.Auth.renderNavAuth();
     }
     if (window.LocusGlass && typeof window.LocusGlass.refresh === 'function') {
       window.LocusGlass.refresh();

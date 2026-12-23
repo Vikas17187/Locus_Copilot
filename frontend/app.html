@@ -777,17 +777,7 @@
     }
 
     function saveDraftStateAndRedirectToLogin() {
-      try {
-        sessionStorage.setItem('locusDraftAnalysis', JSON.stringify({
-          localityId: selectedLocality ? selectedLocality.id : null,
-          businessType: document.getElementById('businessTypeSelect').value,
-          radius: parseFloat(document.getElementById('radiusSlider').value) || 5,
-          size: getShopSizeSqft(),
-          budget: getMonthlyBudget(),
-          weights: { ...weights }
-        }));
-      } catch (e) {}
-      window.location.href = 'login.html?returnTo=app.html';
+      // Accounts removed — no login redirect needed.
     }
 
     function findDefaultLocality() {
@@ -1213,7 +1203,7 @@
         }
 
         const saveBtn = document.getElementById('saveSearchBtn');
-        if (saveBtn && Auth.getToken()) saveBtn.style.display = 'inline-flex';
+        if (saveBtn) saveBtn.style.display = 'inline-flex';
         if (window.LocusGlass) window.LocusGlass.refresh();
 
         fetchPlacesIntelAsync(lat, lon, radiusKm, businessType);
@@ -1807,31 +1797,45 @@
       }
     }
 
+    function _readLocalList(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function _writeLocalList(key, items) {
+      try { localStorage.setItem(key, JSON.stringify(items)); } catch (e) {}
+    }
+
     async function saveCurrentPreferences() {
-      if (!Auth.getToken()) { saveDraftStateAndRedirectToLogin(); return; }
       const bType = document.getElementById('businessTypeSelect').value;
       const locName = selectedLocality ? (selectedLocality.locality_name || selectedLocality.name) : 'Chennai';
       const prefName = `${bType.charAt(0).toUpperCase() + bType.slice(1)} · ${locName}`;
       const btn = document.getElementById('saveProfileBtn');
       if (btn) { btn.disabled = true; btn.textContent = 'Saving'; }
       try {
-        await API.fetch('/user/preferences', {
-          method: 'POST',
-          body: {
-            preference_name: prefName,
-            weights: {
-              rent: weights.rent / 100, crowd: weights.crowd / 100,
-              competition: weights.comp / 100, accessibility: weights.access / 100
-            },
-            business_type: bType,
-            search_radius: parseFloat(document.getElementById('radiusSlider').value) || 5,
-            description: `Saved from Locus around ${locName}`
-          }
+        const list = _readLocalList('locus_saved_presets');
+        list.unshift({
+          id: 'preset_' + Date.now(),
+          preference_name: prefName,
+          weights: {
+            rent: weights.rent / 100, crowd: weights.crowd / 100,
+            competition: weights.comp / 100, accessibility: weights.access / 100
+          },
+          business_type: bType,
+          search_radius: parseFloat(document.getElementById('radiusSlider').value) || 5,
+          description: `Saved around ${locName}`,
+          created_at: new Date().toISOString()
         });
+        _writeLocalList('locus_saved_presets', list.slice(0, 50));
         if (btn) btn.textContent = 'Saved';
-        DOM.showToast('Preset saved to dashboard', 'success');
+        DOM.showToast('Preset saved locally', 'success');
       } catch (err) {
-        DOM.showToast('Could not save preset: ' + (err.message || 'Please try again'), 'error');
+        DOM.showToast('Could not save preset', 'error');
         if (btn) btn.textContent = 'Save preset';
       } finally {
         if (btn) { btn.disabled = false; setTimeout(() => { btn.textContent = 'Save preset'; }, 1800); }
@@ -1839,29 +1843,33 @@
     }
 
     async function bookmarkCandidate(rank) {
-      if (!Auth.getToken()) { saveDraftStateAndRedirectToLogin(); return; }
       const cand = currentResults[rank - 1];
       if (!cand) return;
       const btn = document.getElementById(`favBtn_${rank}`);
       const bType = document.getElementById('businessTypeSelect').value;
       const locName = cand.locality_name || cand.name;
+      const locId = String(cand.id || locName);
       const scorePct = (cand.score_percent || (cand.score * 100)).toFixed(1);
       if (btn) btn.disabled = true;
       try {
-        const res = await API.fetch('/user/favorites', {
-          method: 'POST',
-          body: {
-            location_id: String(cand.id || locName),
+        const list = _readLocalList('locus_saved_zones');
+        const exists = list.some(item => String(item.location_id) === locId);
+        if (!exists) {
+          list.unshift({
+            id: 'fav_' + Date.now(),
+            location_id: locId,
             location_name: locName,
             latitude: cand.lat || 13.0418,
             longitude: cand.lon || 80.2341,
-            notes: `${bType} · Rank #${rank} (${scorePct}% fit)${cand.sublabel ? ' · ' + cand.sublabel : ''}`
-          }
-        });
-        if (btn) btn.querySelector('span').textContent = 'Saved';
-        DOM.showToast(res && res.already_saved ? `${locName} is already saved` : `${locName} saved to dashboard`, 'success');
+            notes: `${bType} · Rank #${rank} (${scorePct}% fit)${cand.sublabel ? ' · ' + cand.sublabel : ''}`,
+            created_at: new Date().toISOString()
+          });
+          _writeLocalList('locus_saved_zones', list.slice(0, 100));
+        }
+        if (btn && btn.querySelector('span')) btn.querySelector('span').textContent = 'Saved';
+        DOM.showToast(exists ? `${locName} is already saved` : `${locName} saved`, 'success');
       } catch (err) {
-        DOM.showToast('Could not save zone: ' + (err.message || 'Please try again'), 'error');
+        DOM.showToast('Could not save zone', 'error');
         if (btn) btn.disabled = false;
       }
     }
@@ -1869,24 +1877,26 @@
     async function saveCurrentSearch() {
       if (!selectedLocality || currentResults.length === 0) return;
       try {
-        await API.fetch('/user/save-search', {
-          method: 'POST',
-          body: {
-            locality_name: selectedLocality.locality_name || selectedLocality.name,
-            latitude: selectedLocality.actual_lat || selectedLocality.lat || 13.0418,
-            longitude: selectedLocality.actual_lon || selectedLocality.lon || 80.2341,
-            search_radius: parseFloat(document.getElementById('radiusSlider').value) || 5,
-            business_type: document.getElementById('businessTypeSelect').value,
-            weights: {
-              rent: weights.rent / 100, crowd: weights.crowd / 100,
-              competition: weights.comp / 100, accessibility: weights.access / 100
-            },
-            result_count: currentResults.length
-          }
+        const list = _readLocalList('locus_saved_searches');
+        list.unshift({
+          id: 'search_' + Date.now(),
+          locality_name: selectedLocality.locality_name || selectedLocality.name,
+          zone_id: selectedLocality.id || '',
+          latitude: selectedLocality.actual_lat || selectedLocality.lat || 13.0418,
+          longitude: selectedLocality.actual_lon || selectedLocality.lon || 80.2341,
+          search_radius: parseFloat(document.getElementById('radiusSlider').value) || 5,
+          business_type: document.getElementById('businessTypeSelect').value,
+          weights: {
+            rent: weights.rent / 100, crowd: weights.crowd / 100,
+            competition: weights.comp / 100, accessibility: weights.access / 100
+          },
+          result_count: currentResults.length,
+          created_at: new Date().toISOString()
         });
-        DOM.showToast('Search saved to dashboard', 'success');
+        _writeLocalList('locus_saved_searches', list.slice(0, 50));
+        DOM.showToast('Search saved', 'success');
       } catch (err) {
-        DOM.showToast(err.message || 'Could not save search.', 'error');
+        DOM.showToast('Could not save search.', 'error');
       }
     }
 

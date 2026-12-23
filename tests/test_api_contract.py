@@ -413,3 +413,10 @@ def test_audit_accuracy_a1_a2_a3_a4_a6_a7(isolated_env):
     out_cov = next(v for v in idx.localities_data["localities"].values() if not v.get("transit_in_coverage"))
     assert out_cov["nearest_transit_km"] is None
     assert out_cov["accessibility_normalized"] is None
+
+
+def test_places_quota_lock_does_not_deadlock(isolated_env):
+    import api.google_maps as gm
+    allowed, count = gm._reserve_daily_quota()
+    assert isinstance(allowed, bool)
+    assert count >= 1

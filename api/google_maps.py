@@ -56,7 +56,7 @@ PLACES_TIMEOUT_SECONDS = float(os.getenv("PLACES_TIMEOUT_SECONDS", "5"))
 GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "").strip()
 REDIS_URL = os.getenv("REDIS_URL", "").strip()
 
-_io_lock = threading.Lock()
+_io_lock = threading.RLock()
 _mem_cache: Dict[str, Tuple[float, Dict]] = {}
 _redis_client = None
 _redis_attempted = False
